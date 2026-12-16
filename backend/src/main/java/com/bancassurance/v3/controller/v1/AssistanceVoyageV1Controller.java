@@ -6,6 +6,7 @@ import com.bancassurance.v3.dto.AvDtos.AvContratPage;
 import com.bancassurance.v3.dto.AvDtos.AvDevisCreateRequest;
 import com.bancassurance.v3.dto.AvDtos.AvDevisDto;
 import com.bancassurance.v3.dto.AvDtos.AvDevisPage;
+import com.bancassurance.v3.dto.AvDtos.AvStatutRequest;
 import com.bancassurance.v3.dto.AvDtos.AvTarifRequest;
 import com.bancassurance.v3.security.UserPrincipal;
 import com.bancassurance.v3.service.AssistanceVoyageService;
@@ -182,9 +183,9 @@ public class AssistanceVoyageV1Controller {
     @PreAuthorize("hasAuthority('CONTRATS_VALIDER')")
     public ResponseEntity<AvContratDto> changerStatutContrat(
             @PathVariable @Positive Long id,
-            @RequestParam String nouveauStatut,
+            @Valid @RequestBody AvStatutRequest request,
             @AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(service.changerStatutContrat(id, nouveauStatut, principal));
+        return ResponseEntity.ok(service.changerStatutContrat(id, request.statutValidation(), request.commentaire(), principal));
     }
 
     /**

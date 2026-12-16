@@ -72,6 +72,28 @@ public class GlobalExceptionHandler {
         return build(status, ex.getReason() != null ? ex.getReason() : status.getReasonPhrase(), req.getRequestURI(), List.of());
     }
 
+    // --- Step 8 : handlers explicites pour les exceptions métier Assistance Voyage ---
+    // (plus spécifiques que handleStatus ci-dessus ; Spring les privilégie par type)
+    // Spring Security gère déjà 401/403 au niveau des filtres : ces handlers ne les écrasent pas.
+
+    @ExceptionHandler(TarifNonDisponibleException.class)
+    public ResponseEntity<ApiErrorResponse> handleTarifNonDisponible(TarifNonDisponibleException ex, HttpServletRequest req) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        return build(status, ex.getReason() != null ? ex.getReason() : status.getReasonPhrase(), req.getRequestURI(), List.of());
+    }
+
+    @ExceptionHandler(DevisNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleDevisNotFound(DevisNotFoundException ex, HttpServletRequest req) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        return build(status, ex.getReason() != null ? ex.getReason() : status.getReasonPhrase(), req.getRequestURI(), List.of());
+    }
+
+    @ExceptionHandler(DevisDejaConvertiException.class)
+    public ResponseEntity<ApiErrorResponse> handleDevisDejaConverti(DevisDejaConvertiException ex, HttpServletRequest req) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        return build(status, ex.getReason() != null ? ex.getReason() : status.getReasonPhrase(), req.getRequestURI(), List.of());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpected(Exception ex, HttpServletRequest req) {
         log.error("Erreur technique non gérée sur {}", req.getRequestURI(), ex);

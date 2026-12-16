@@ -11,6 +11,9 @@ import com.bancassurance.v3.security.JwtService;
 import com.bancassurance.v3.security.SecurityConfiguration;
 import com.bancassurance.v3.security.UserPrincipal;
 import com.bancassurance.v3.service.AssistanceVoyageService;
+import com.bancassurance.v3.exception.TarifNonDisponibleException;
+import com.bancassurance.v3.exception.DevisNotFoundException;
+import com.bancassurance.v3.exception.DevisDejaConvertiException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -269,25 +272,82 @@ class AssistanceVoyageV1ControllerIntegrationTest {
         dto = new AvContratDto(
             10L, null, null, "POL-AV-1", "2026-12-16", null, null,
             null, null, new BigDecimal("50.00"), null, null, null, null,
-            null, null, "ANNULE", null, null, null, null, null,
+            null, null, "VALIDE", null, null, null, null, null,
             null, null, null, null,
             null, null
         );
-        when(service.changerStatutContrat(eq(10L), eq("ANNULE"), any(UserPrincipal.class))).thenReturn(dto);
+        when(service.changerStatutContrat(eq(10L), eq("VALIDE"), eq(null), any(UserPrincipal.class))).thenReturn(dto);
         authAs(admin());
 
         mockMvc.perform(put("/api/v1/assistance-voyage/contrat/10/status")
-                .param("nouveauStatut", "ANNULE")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"statutValidation\":\"VALIDE\"}")
                 .with(csrf()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.etatSource").value("ANNULE"));
+            .andExpect(jsonPath("$.etatSource").value("VALIDE"));
+    }
+
+    @Test
+    void changerStatutStatutInvalideRenvoie400() throws Exception {
+        authAs(admin());
+        mockMvc.perform(put("/api/v1/assistance-voyage/contrat/10/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"statutValidation\":\"FOO\"}")
+                .with(csrf()))
+            .andExpect(status().isBadRequest());
+    }
+
+    // ------------------------------------------------------------ HANDLERS GLOBAUX (Step 8)
+
+    @Test
+    void tarifierGrilleAbsenteHandlerRetourne501() throws Exception {
+        TarifNonDisponibleException ex = new TarifNonDisponibleException(
+            "Aucune grille tarifaire Assistance Voyage pour cette durée/type d'abonnement.");
+        when(service.tariferDevis(any(AvTarifRequest.class), any())).thenThrow(ex);
+        authAs(admin());
+
+        String body = "{\"dateNaissance\":\"1990-01-01\",\"dureeJours\":30,\"formule\":\"30J\",\"nombrePersonnes\":1}";
+        mockMvc.perform(post("/api/v1/assistance-voyage/devis/tarifier")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .with(csrf()))
+            .andExpect(status().isNotImplemented())
+            .andExpect(jsonPath("$.status").value(501))
+            .andExpect(jsonPath("$.message").value("Aucune grille tarifaire Assistance Voyage pour cette durée/type d'abonnement."));
+    }
+
+    @Test
+    void getDevisInexistantHandlerRetourne404() throws Exception {
+        DevisNotFoundException ex = new DevisNotFoundException("Devis Assistance Voyage introuvable : id=999");
+        when(service.getDevis(eq(999L), any(UserPrincipal.class))).thenThrow(ex);
+        authAs(readOnly());
+
+        mockMvc.perform(get("/api/v1/assistance-voyage/devis/999"))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.status").value(404))
+            .andExpect(jsonPath("$.message").value("Devis Assistance Voyage introuvable : id=999"));
+    }
+
+    @Test
+    void fromDevisDejaConvertiHandlerRetourne409() throws Exception {
+        DevisDejaConvertiException ex = new DevisDejaConvertiException(
+            "Ce devis est déjà converti en contrat : id=1");
+        when(service.creerContratFromDevis(eq(1L), any(UserPrincipal.class))).thenThrow(ex);
+        authAs(admin());
+
+        mockMvc.perform(post("/api/v1/assistance-voyage/contrat/from-devis/1")
+                .with(csrf()))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.status").value(409))
+            .andExpect(jsonPath("$.message").value("Ce devis est déjà converti en contrat : id=1"));
     }
 
     @Test
     void changerStatutSansPermissionRenvoie403() throws Exception {
         authAs(noCreatePerm());
         mockMvc.perform(put("/api/v1/assistance-voyage/contrat/10/status")
-                .param("nouveauStatut", "ANNULE")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"statutValidation\":\"REJETE\"}")
                 .with(csrf()))
             .andExpect(status().isForbidden());
     }

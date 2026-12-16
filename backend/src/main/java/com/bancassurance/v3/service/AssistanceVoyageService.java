@@ -378,12 +378,12 @@ public class AssistanceVoyageService {
 
     /** Change le statut d'un contrat (audit). */
     @Transactional
-    public AvContratDto changerStatutContrat(Long id, String nouveauStatut, UserPrincipal user) {
+    public AvContratDto changerStatutContrat(Long id, String statut, String commentaire, UserPrincipal user) {
         ContratAssistanceVoyage contrat = contratRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Contrat Assistance Voyage introuvable."));
 
         String ancien = contrat.getEtatSource();
-        contrat.setEtatSource(nouveauStatut);
+        contrat.setEtatSource(statut);
         contrat.setUpdatedAt(LocalDateTime.now().format(FMT));
         contratRepository.save(contrat);
 
@@ -397,7 +397,7 @@ public class AssistanceVoyageService {
             "CHANGER_STATUT_CONTRAT",
             "CONTRAT",
             contrat.getNumeroContrat(),
-            "ancien=" + ancien + ", nouveau=" + nouveauStatut
+            "ancien=" + ancien + ", nouveau=" + statut + (commentaire != null ? ", commentaire=" + commentaire : "")
         );
 
         return toContratDto(contrat);

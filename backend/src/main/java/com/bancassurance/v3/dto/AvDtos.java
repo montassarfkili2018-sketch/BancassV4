@@ -1,6 +1,8 @@
 package com.bancassurance.v3.dto;
 
 import com.bancassurance.v3.entity.DevisAssistanceVoyage;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -317,5 +319,11 @@ public final class AvDtos {
         Integer nombrePersonnes,
         String personneAPrevenir,
         String telephone
+    ) {}
+
+    /** Requête de changement de statut d'un contrat Assistance Voyage ({@code PUT /contrat/{id}/status}). */
+    public record AvStatutRequest(
+        @NotBlank @Pattern(regexp = "VALIDE|REJETE") String statutValidation,
+        String commentaire
     ) {}
 }

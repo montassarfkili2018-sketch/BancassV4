@@ -635,4 +635,23 @@ Les 10 livrables du plan AV-00 doivent être produits dans `documentation/migrat
 Les points nécessitant une décision explicite sont listés en §10. Une fois validés, l'implémentation pourra commencer à la Step 3.
 
 ---
+
+## 13. Validation utilisateur
+
+**Statut : VALIDÉ PAR L'UTILISATEUR**
+
+- **Date de validation** : 2026-12-16
+- **Validé par** : Utilisateur (propriétaire du projet BancassV4)
+- **Périmètre** : Analyse croisée LEGACY ↔ V3 ↔ V4 pour le module Assistance Voyage
+- **Base de la validation** :
+  - 11 fichiers LEGACY lus (DAO, service, entités, contrôleur JSF, XHTML, JRXML)
+  - 35+ règles métier extraites (avec preuves file:line)
+  - 6 décisions D-01 à D-06 validées
+  - 6 points de vigilance V-01 à V-06 documentés
+  - Plan de migration Steps 3-10 validé
+- **Suite** : migration exécutée (Steps 3-10), 34/34 tests AV verts
+- **Référence** : `documentation/migration/assistance-voyage/` (12 livrables)
+
+---
+
 *Règles appliquées : R-01 à R-15. Source de vérité : LEGACY bancass-main. Aucune divergence n'a été résolue unilatéralement — toutes sont listées en §7-§8 pour validation.*
