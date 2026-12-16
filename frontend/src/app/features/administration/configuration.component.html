@@ -1,0 +1,347 @@
+<div class="configuration-container">
+  <!-- Header with actions -->
+  <div class="config-header">
+    <h1 class="config-title">Configuration</h1>
+    <div class="config-actions">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="refreshParametres()"
+        [disabled]="isLoading()"
+        title="Rafraîchir la liste des paramètres"
+      >
+        <span class="btn-icon">↻</span> Rafraîchir
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="clearGlobalCache()"
+        [disabled]="isLoading()"
+        title="Vider le cache global de l'application"
+      >
+        <span class="btn-icon">🗑</span> Cache global
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="openAddDialog()"
+        [disabled]="isLoading()"
+      >
+        <span class="btn-icon">+</span> Ajouter
+      </button>
+    </div>
+  </div>
+
+  <!-- Cache global message (indisponibilité explicite si l'endpoint n'existe pas) -->
+  @if (cacheMessage()) {
+    <div class="notice" [ngClass]="cacheMessage()?.includes('indisponible') ? 'error' : 'success'" role="alert">{{ cacheMessage() }}</div>
+  }
+
+  <!-- Search and filter toolbar -->
+  <div class="config-toolbar">
+    <div class="search-box">
+      <label for="searchParam" class="visually-hidden">Rechercher un paramètre</label>
+      <input
+        id="searchParam"
+        type="text"
+        class="form-control"
+        placeholder="Rechercher (code, description, valeur)..."
+        [value]="searchTerm()"
+        (input)="onSearchInput($event)"
+      />
+    </div>
+    <div class="filter-box">
+      <label for="filterGroupe" class="visually-hidden">Filtrer par groupe</label>
+      <select
+        id="filterGroupe"
+        class="form-control"
+        [value]="selectedGroupe()"
+        (change)="onGroupeChange($event)"
+      >
+        <option value="">Tous les groupes</option>
+        @for (groupe of groupes(); track groupe) {
+          <option [value]="groupe">{{ groupe }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Load errors: état d'indisponibilité explicite (jamais masqué) -->
+  @if (loadError()) {
+    <div class="notice error" role="alert">{{ loadError() }}</div>
+  }
+
+  <!-- Save errors -->
+  @if (saveError()) {
+    <div class="notice error" role="alert">{{ saveError() }}</div>
+  }
+
+  <!-- Parameters table -->
+  <div class="config-table-wrapper">
+    @if (isLoading()) {
+      <div class="loading-overlay">
+        <div class="spinner"></div>
+        <p>Chargement des paramètres...</p>
+      </div>
+    }
+
+    <table class="config-table" [class.loading]="isLoading()">
+      <thead>
+        <tr>
+          <th class="col-ordre">Ordre</th>
+          <th class="col-code">Code</th>
+          <th class="col-type">Type</th>
+          <th class="col-valeur">Valeur</th>
+          <th class="col-groupe">Groupe</th>
+          <th class="col-description">Description</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (param of filteredParametres(); track param.cle) {
+          <tr [class.editing]="editingRow() === param.cle">
+            <td class="col-ordre">
+              @if (editingRow() === param.cle) {
+                <input
+                  type="number"
+                  class="form-control form-control-sm"
+                  [value]="editOrdre(param)"
+                  (change)="onOrdreChange(param, $event)"
+                  min="0"
+                  style="width: 70px;"
+                />
+              } @else {
+                {{ param.ordre ?? '-' }}
+              }
+            </td>
+            <td class="col-code">{{ param.cle }}</td>
+            <td class="col-type">
+              <span class="type-badge" [class.boolean]="param.valeur === 'true' || param.valeur === 'false'">
+                {{ param.valeur === 'true' || param.valeur === 'false' ? 'BOOLEAN' : 'STRING' }}
+              </span>
+            </td>
+            <td class="col-valeur">
+              @if (editingRow() === param.cle) {
+                @if (param.valeur === 'true' || param.valeur === 'false') {
+                  <select
+                    class="form-control form-control-sm"
+                    [value]="editValeur(param)"
+                    (change)="onValeurChange(param, $event)"
+                    style="width: 120px;"
+                  >
+                    <option value="true">true</option>
+                    <option value="false">false</option>
+                  </select>
+                } @else {
+                  <input
+                    type="text"
+                    class="form-control form-control-sm"
+                    [value]="editValeur(param)"
+                    (change)="onValeurChange(param, $event)"
+                  />
+                }
+              } @else {
+                <code class="valeur-code">{{ param.valeur }}</code>
+              }
+            </td>
+            <td class="col-groupe">{{ param.groupe }}</td>
+            <td class="col-description">{{ param.description }}</td>
+            <td class="col-actions">
+              @if (editingRow() === param.cle) {
+                <div class="action-buttons">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-success"
+                    (click)="saveEdit(param)"
+                    [disabled]="isSaving() === param.cle"
+                    title="Enregistrer"
+                  >
+                    @if (isSaving() === param.cle) {
+                      <span class="spinner-sm"></span>
+                    } @else {
+                      ✓
+                    }
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-secondary"
+                    (click)="cancelEdit(param)"
+                    [disabled]="isSaving() === param.cle"
+                    title="Annuler"
+                  >
+                    ✕
+                  </button>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  (click)="startEdit(param)"
+                  title="Modifier"
+                >
+                  ✎
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="empty-state">
+              @if (searchTerm() || selectedGroupe()) {
+                Aucun paramètre ne correspond aux critères de recherche.
+              } @else {
+                Aucun paramètre configuré.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add Parameter Dialog -->
+  <dialog class="config-dialog" #addDialog [open]="showAddDialog()">
+    <form [formGroup]="addForm" (ngSubmit)="submitAdd()">
+      <div class="dialog-header">
+        <h2>Ajouter un paramètre</h2>
+        <button
+          type="button"
+          class="dialog-close"
+          (click)="closeAddDialog()"
+          aria-label="Fermer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        @if (addError()) {
+          <div class="notice error" role="alert">{{ addError() }}</div>
+        }
+        <div class="form-row">
+          <div class="form-group">
+            <label for="addCle">Code *</label>
+            <input
+              id="addCle"
+              type="text"
+              class="form-control"
+              formControlName="cle"
+              placeholder="Ex: NOUVEAU_PARAM"
+              maxlength="100"
+            />
+            @if (addForm.get('cle')?.invalid && addForm.get('cle')?.touched) {
+              <div class="field-error">
+                Code requis, majuscules et underscores uniquement
+              </div>
+            }
+          </div>
+          <div class="form-group">
+            <label for="addOrdre">Ordre *</label>
+            <input
+              id="addOrdre"
+              type="number"
+              class="form-control"
+              formControlName="ordre"
+              min="0"
+            />
+            @if (addForm.get('ordre')?.invalid && addForm.get('ordre')?.touched) {
+              <div class="field-error">Ordre requis (entier >= 0)</div>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="addGroupe">Groupe *</label>
+            <select
+              id="addGroupe"
+              class="form-control"
+              formControlName="groupe"
+            >
+              <option value="">-- Sélectionner --</option>
+              @for (groupe of groupes(); track groupe) {
+                <option [value]="groupe">{{ groupe }}</option>
+              }
+              <option value="NOUVEAU">— Nouveau groupe —</option>
+            </select>
+            @if (addForm.get('groupe')?.invalid && addForm.get('groupe')?.touched) {
+              <div class="field-error">Groupe requis</div>
+            }
+          </div>
+          <div class="form-group">
+            <label for="addType">Type *</label>
+            <select
+              id="addType"
+              class="form-control"
+              formControlName="type"
+              (change)="onTypeChange()"
+            >
+              <option value="STRING">STRING</option>
+              <option value="BOOLEAN">BOOLEAN</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="addValeur">Valeur *</label>
+          @if (addForm.get('type')?.value === 'BOOLEAN') {
+            <select
+              id="addValeur"
+              class="form-control"
+              formControlName="valeur"
+            >
+              <option value="true">true</option>
+              <option value="false">false</option>
+            </select>
+          } @else {
+            <input
+              id="addValeur"
+              type="text"
+              class="form-control"
+              formControlName="valeur"
+              placeholder="Valeur du paramètre"
+            />
+          }
+          @if (addForm.get('valeur')?.invalid && addForm.get('valeur')?.touched) {
+            <div class="field-error">Valeur requise</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="addDescription">Description *</label>
+          <textarea
+            id="addDescription"
+            class="form-control"
+            formControlName="description"
+            rows="3"
+            placeholder="Description du paramètre"
+          ></textarea>
+          @if (addForm.get('description')?.invalid && addForm.get('description')?.touched) {
+            <div class="field-error">Description requise</div>
+          }
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="closeAddDialog()"
+        >
+          Annuler
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="addForm.invalid || isSaving() === 'new'"
+        >
+          @if (isSaving() === 'new') {
+            <span class="spinner-sm"></span> Création...
+          } @else {
+            Créer
+          }
+        </button>
+      </div>
+    </form>
+  </dialog>
+</div>

@@ -1,0 +1,179 @@
+<section class="module-page">
+  <header class="module-heading">
+    <div>
+      <div class="module-kicker">Tarification</div>
+      <h1>Tarification Incendie</h1>
+      <p>Saisie d’un devis Incendie (identité client, bien assuré, capital, durée).</p>
+    </div>
+  </header>
+
+  <div class="notice error" role="status">
+    <strong>Moteur tarifaire Incendie indisponible</strong> — la grille tarifaire officielle
+    n’est pas encore validée (réserve R1 ouverte). Aucune prime n’est calculée ni affichée :
+    le devis saisi peut être enregistré (état BROUILLON), mais les montants (prime nette,
+    taxe, frais, prime TTC) sont à 0 tant que le moteur tarifaire officiel ne sera pas disponible.
+  </div>
+
+  <section class="module-card">
+    <h2>Saisie du devis</h2>
+    <form [formGroup]="tarifForm" (ngSubmit)="onSubmit()" novalidate>
+      <h3>Client</h3>
+      <div class="form-grid">
+        <label class="field">
+          Type de pièce *
+          <select formControlName="typePiece">
+            @for (tp of typePieces; track tp) {
+              <option [value]="tp">{{ tp === 'CIN' ? 'CIN' : 'Passeport' }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          Identifiant *
+          <input type="text" formControlName="identifiant" placeholder="N° pièce (4 caractères min.)">
+        </label>
+        <label class="field">
+          Nom *
+          <input type="text" formControlName="nomClient" placeholder="Nom du client">
+        </label>
+        <label class="field">
+          Prénom *
+          <input type="text" formControlName="prenomClient" placeholder="Prénom du client">
+        </label>
+        <label class="field">
+          Sexe *
+          <select formControlName="sexe">
+            @for (s of sexes; track s) {
+              <option [value]="s">{{ s === 'M' ? 'Masculin' : 'Féminin' }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          Date de naissance
+          <input type="date" formControlName="dateNaissance">
+        </label>
+        <label class="field">
+          Passeport
+          <input type="text" formControlName="passeport">
+        </label>
+        <label class="field">
+          Profil
+          <input type="text" formControlName="profil">
+        </label>
+      </div>
+
+      <h3>Bien assuré</h3>
+      <div class="form-grid">
+        <label class="field">
+          Nature du bien *
+          <select formControlName="natureBien">
+            @for (nb of typeNatureBien; track nb) {
+              <option [value]="nb">
+                {{ nb === 'ENTREPOT_COMMERCIAL' ? 'Entrepôt commercial'
+                   : nb === 'HABITATION' ? 'Habitation'
+                   : nb === 'LOCAL_COMMERCIAL' ? 'Local commercial' : 'Terrain' }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          Localisation *
+          <input type="text" formControlName="localisation" placeholder="Adresse complète">
+        </label>
+        <label class="field">
+          Valeur du bâtiment *
+          <input type="number" formControlName="valeurBatie" min="0" step="1000">
+        </label>
+        <label class="field">
+          Valeur des biens *
+          <input type="number" formControlName="valeurBiens" min="0" step="1000">
+        </label>
+        <label class="field">
+          Durée du contrat (années) *
+          <input type="number" formControlName="dureeContrat" min="1">
+        </label>
+        <label class="field">
+          Capital assuré *
+          <input type="number" formControlName="capitalAssure" min="1000" step="1000">
+        </label>
+        <label class="field">
+          Forme du contrat
+          <select formControlName="formeContrat">
+            <option value="">—</option>
+            <option value="PREMIERE">Première</option>
+            <option value="CONFORT">Confort</option>
+            <option value="ECONOMIE">Économie</option>
+          </select>
+        </label>
+      </div>
+
+      @if (submitted && tarifForm.invalid) {
+        <p class="form-error" role="alert">Veuillez renseigner les champs obligatoires (*).</p>
+      }
+      @if (erreur) {
+        <p class="form-error" role="alert">{{ erreur }}</p>
+      }
+
+      <div class="form-actions">
+        <button type="button" class="module-button secondary" (click)="onReset()">Réinitialiser</button>
+        <button type="submit" class="module-button" [disabled]="isLoading">
+          {{ isLoading ? 'Enregistrement…' : 'Enregistrer le devis' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  @if (resultat) {
+    <section class="module-card" aria-label="Devis Incendie enregistré">
+      <h2>Devis enregistré — Montants</h2>
+      <dl class="result-grid">
+        <div>
+          <dt>Prime nette</dt>
+          <dd>{{ (resultat.primeNette ?? 0) | number:'1.3-3' }} <small>(non calculée — grille officielle absente)</small></dd>
+        </div>
+        <div>
+          <dt>Taxe</dt>
+          <dd>{{ (resultat.taxe ?? 0) | number:'1.3-3' }} <small>(non calculée)</small></dd>
+        </div>
+        <div>
+          <dt>Frais de dossier</dt>
+          <dd>{{ (resultat.fraisDossier ?? 0) | number:'1.3-3' }} <small>(non calculés)</small></dd>
+        </div>
+        <div>
+          <dt>Prime globale</dt>
+          <dd><strong>{{ resultat.primeTtc | number:'1.3-3' }}</strong> <small>(non calculée)</small></dd>
+        </div>
+        @if (resultat.numeroPolice) {
+          <div>
+            <dt>N° de devis / police</dt>
+            <dd>{{ resultat.numeroPolice }}</dd>
+          </div>
+        }
+        <div>
+          <dt>Client</dt>
+          <dd>{{ resultat.prenomClient }} {{ resultat.nomClient }}</dd>
+        </div>
+        <div>
+          <dt>Bien</dt>
+          <dd>{{ resultat.natureBien }} — {{ resultat.localisation }}</dd>
+        </div>
+        <div>
+          <dt>Capital assuré</dt>
+          <dd>{{ resultat.capitalAssure | number:'1.0-0' }}</dd>
+        </div>
+      </dl>
+      @if (moteurIndisponible) {
+        <div class="notice error" role="status">
+          <strong>Erreur 501 — moteur tarifaire indisponible</strong> : la grille officielle
+          Incendie n’est pas chargée ; aucun montant n’a pu être calculé.
+        </div>
+      }
+      <p class="form-hint">
+        Les montants affichés sont ceux retournés par le backend à la création du devis
+        (0 — aucune grille tarifaire Incendie chargée, réserve R1 ouverte) ; aucune prime
+        n’est calculée ni approchée par le frontend.
+        Actions legacy (Imprimer Devis, Valider Proposition, Encaissement, FDR,
+        Notice) : voir les onglets Devis / Contrat de la page Incendie.
+      </p>
+    </section>
+  }
+</section>

@@ -1,0 +1,173 @@
+<div class="attente-agence-container">
+  <!-- Loading overlay during initial load -->
+  @if (!utilisateur() && !erreur()) {
+    <div class="loading-fullscreen">
+      <div class="spinner-large"></div>
+      <p>Chargement de votre session...</p>
+    </div>
+  }
+
+  @if (utilisateur()) {
+    <div class="attente-card">
+      <!-- Header -->
+      <div class="attente-header">
+        <div class="logo-section">
+          <div class="logo-icon">🏦</div>
+          <div class="logo-text">
+            <h1>Bancassurance V3</h1>
+            <p class="subtitle">Vérification de l'agence</p>
+          </div>
+        </div>
+        <div class="status-badge" [class.verifiee]="verifiee()" [class.en-cours]="!verifiee() && !erreur()">
+          @if (verifiee()) {
+            <span class="badge-success">✓ Agence vérifiée</span>
+          } @else {
+            <span class="badge-warning">⟳ Vérification en cours</span>
+          }
+        </div>
+      </div>
+
+      <!-- User Info -->
+      <div class="user-info-panel">
+        <div class="user-avatar">
+          {{ getInitials(utilisateur()!.nomComplet) }}
+        </div>
+        <div class="user-details">
+          <h2>{{ utilisateur()!.nomComplet }}</h2>
+          <p class="user-matricule">{{ utilisateur()!.matricule }}</p>
+          <div class="user-meta">
+            <span class="meta-item">
+              <strong>Profil :</strong> {{ utilisateur()!.profilLibelle }}
+            </span>
+            <span class="meta-item">
+              <strong>Société :</strong> {{ utilisateur()!.societeNom }}
+            </span>
+            <span class="meta-item">
+              <strong>Agence :</strong> {{ utilisateur()!.agenceLibelle }} ({{ utilisateur()!.agenceCode }})
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Section -->
+      <div class="progress-section">
+        <div class="progress-header">
+          <h3>Progression de la vérification</h3>
+          <span class="progress-counter">{{ compteurEssais() }} / {{ maxEssais }} essais</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              [style.width.%]="progressionPourcent()"
+              [class.complete]="verifiee()"
+            ></div>
+          </div>
+        </div>
+        <div class="progress-info">
+          <span class="temps-restant">
+            @if (!verifiee() && !erreur()) {
+              Temps estimé restant : {{ formaterTemps(tempsRestant()) }}
+            } @else if (verifiee()) {
+              Vérification terminée
+            } @else {
+              Vérification interrompue
+            }
+          </span>
+          @if (dernierEssai()) {
+            <span class="dernier-essai">Dernier essai : {{ formaterHeure(dernierEssai()!) }}</span>
+          }
+        </div>
+      </div>
+
+      <!-- Message / Status -->
+      <div class="message-panel" [class.success]="verifiee()" [class.error]="erreur()">
+        @if (message()) {
+          <div class="message-content">
+            @if (verifiee()) {
+              <span class="message-icon">✓</span>
+            } @else if (erreur()) {
+              <span class="message-icon">⚠</span>
+            } @else {
+              <span class="message-icon spinner-inline"></span>
+            }
+            <p>{{ message() }}</p>
+          </div>
+        }
+        @if (erreur()) {
+          <div class="error-details">
+            <p>{{ erreur() }}</p>
+          </div>
+        }
+      </div>
+
+      <!-- Actions -->
+      <div class="actions-panel">
+        @if (!verifiee() && !erreur()) {
+          <button
+            type="button"
+            class="btn btn-secondary btn-lg"
+            (click)="reessayerManuellement()"
+            [disabled]="verificationEnCours()"
+          >
+            @if (verificationEnCours()) {
+              <span class="spinner-sm"></span> Vérification en cours...
+            } @else {
+              <span class="btn-icon">⟳</span> Réessayer maintenant
+            }
+          </button>
+        } @else if (verifiee()) {
+          <button
+            type="button"
+            class="btn btn-primary btn-lg"
+            (click)="router.navigate(['/dashboard'])"
+          >
+            <span class="btn-icon">→</span> Accéder au tableau de bord
+          </button>
+        } @else if (erreur()) {
+          <div class="error-actions">
+            <button
+              type="button"
+              class="btn btn-primary btn-lg"
+              (click)="reessayerManuellement()"
+              [disabled]="compteurEssais() >= maxEssais"
+            >
+              <span class="btn-icon">⟳</span> Réessayer
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary btn-lg"
+              (click)="annulerEtDeconnecter()"
+            >
+              <span class="btn-icon">🚪</span> Se déconnecter
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- Info footer -->
+      <div class="info-footer">
+        <p class="info-text">
+          Le système vérifie automatiquement votre agence toutes les 20 secondes.
+          <br />
+          Maximum {{ maxEssais }} tentatives (environ 10 minutes).
+        </p>
+      </div>
+    </div>
+  }
+
+  @if (erreur() && !utilisateur()) {
+    <div class="error-card">
+      <div class="error-icon">⚠</div>
+      <h2>Erreur de chargement</h2>
+      <p>{{ erreur() }}</p>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="annulerEtDeconnecter()"
+      >
+        Retour à la connexion
+      </button>
+    </div>
+  }
+</div>

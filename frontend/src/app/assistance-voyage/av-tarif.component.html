@@ -1,0 +1,560 @@
+
+<div class="module-page av-tarif-page">
+
+  <!-- ================================================ -->
+  <!-- HEADER                                           -->
+  <!-- ================================================ -->
+
+  <header class="module-heading">
+    <div>
+      <div class="module-kicker">
+        Assistance Voyage / Souscription
+      </div>
+
+      <h1>Tarif / Proposition</h1>
+
+      <p>
+        Consultation de la proposition, récapitulatif des garanties
+        et validation de la souscription.
+      </p>
+    </div>
+
+    <div class="av-module-indicator">
+      <span class="indicator-icon">AV</span>
+      <div>
+        <strong>Étape 3 / 3</strong>
+        <small>Client → Devis → Tarif</small>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ================================================ -->
+  <!-- PROGRESSION                                      -->
+  <!-- ================================================ -->
+
+  <div class="progress-container">
+
+    <div class="progress-step completed">
+      <span class="progress-number">✓</span>
+      <span>Client</span>
+    </div>
+
+    <div class="progress-line active"></div>
+
+    <div class="progress-step completed">
+      <span class="progress-number">✓</span>
+      <span>Devis</span>
+    </div>
+
+    <div class="progress-line active"></div>
+
+    <div class="progress-step current">
+      <span class="progress-number">03</span>
+      <span>Tarif / Proposition</span>
+    </div>
+
+  </div>
+
+
+  <!-- ================================================ -->
+  <!-- INFORMATIONS DU PARCOURS                         -->
+  <!-- ================================================ -->
+
+  <div class="client-banner" *ngIf="client && devis">
+
+    <div class="client-banner-icon">✓</div>
+
+    <div class="client-banner-content">
+
+      <strong>Parcours de souscription conservé</strong>
+
+      <p>
+        Client :
+        <strong>
+          {{ client.nomClient }} {{ client.prenomClient }}
+        </strong>
+
+        <span class="banner-separator">|</span>
+
+        Identifiant :
+        <strong>{{ client.identifiant }}</strong>
+
+        <span class="banner-separator">|</span>
+
+        Couverture :
+        <strong>{{ devis.couverture }} TND</strong>
+
+        <span class="banner-separator">|</span>
+
+        Type :
+        <strong>{{ devis.typeContrat }}</strong>
+      </p>
+
+      <p>
+        {{ devis.nombrePersonne }} personne(s)
+        — Destination : {{ devis.destination }}
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="module-button secondary"
+      (click)="onRetourDevis()"
+    >
+      <span class="button-icon">✎</span>
+      Modifier le devis
+    </button>
+
+  </div>
+
+
+  <!-- ================================================ -->
+  <!-- CONTENU PRINCIPAL                                -->
+  <!-- ================================================ -->
+
+  <section class="module-card">
+
+    <div class="card-heading">
+
+      <div class="section-title">
+
+        <span class="section-number">01</span>
+
+        <div>
+          <h2>Résultat de la proposition Assistance Voyage</h2>
+
+          <p>
+            Consultez le montant de la prime et les informations
+            relatives à votre proposition.
+          </p>
+        </div>
+
+      </div>
+
+      <span class="required-info">
+        Récapitulatif de souscription
+      </span>
+
+    </div>
+
+
+    <!-- ============================================== -->
+    <!-- PRIME ET RÉCAPITULATIF                         -->
+    <!-- ============================================== -->
+
+    <div class="tarif-grid">
+
+
+      <!-- ============================================ -->
+      <!-- PRIME GLOBALE                                -->
+      <!-- ============================================ -->
+
+      <div class="prime-card">
+
+        <div class="prime-card-header">
+
+          <div class="prime-icon">
+            TND
+          </div>
+
+          <div>
+            <h2>Prime globale</h2>
+            <p>Montant total de la proposition</p>
+          </div>
+
+        </div>
+
+
+        <div class="prime-content">
+
+          <ng-container
+            *ngIf="primeTotale !== null; else primeIndisponible"
+          >
+
+            <div class="prime-valeur">
+              {{ formaterPrime(primeTotale) }}
+              <span>TND</span>
+            </div>
+
+            <div class="prime-status">
+              <span class="status-dot"></span>
+              Montant calculé
+            </div>
+
+          </ng-container>
+
+
+          <ng-template #primeIndisponible>
+
+            <div class="prime-unavailable">
+
+              <div class="unavailable-icon">!</div>
+
+              <strong>Tarification indisponible</strong>
+
+              <p>
+                Calcul tarifaire indisponible – grille officielle
+                en attente.
+              </p>
+
+              <small>
+                Aucune prime nulle n'est affichée comme calculée.
+                Aucune simulation.
+              </small>
+
+            </div>
+
+          </ng-template>
+
+        </div>
+
+
+        <div class="prime-note" *ngIf="moteurIndisponible">
+          <strong>Information :</strong>
+          {{ moteurMessage }}
+        </div>
+
+      </div>
+
+
+      <!-- ============================================ -->
+      <!-- RÉCAPITULATIF DU DEVIS                       -->
+      <!-- ============================================ -->
+
+      <div class="recap-card">
+
+        <div class="recap-heading">
+
+          <div class="recap-icon">01</div>
+
+          <div>
+            <h2>Récapitulatif du devis</h2>
+            <p>Informations du client et du voyage.</p>
+          </div>
+
+        </div>
+
+
+        <!-- IDENTIFICATION CLIENT -->
+
+        <div class="recap-section">
+
+          <div class="recap-section-title">
+            Identification du client
+          </div>
+
+          <div class="recap-row">
+            <span>Nom et prénom</span>
+            <strong>
+              {{ client?.nomClient }} {{ client?.prenomClient }}
+            </strong>
+          </div>
+
+          <div class="recap-row">
+            <span>Identifiant client</span>
+            <strong>{{ client?.identifiant }}</strong>
+          </div>
+
+        </div>
+
+
+        <!-- PARAMÈTRES DU CONTRAT -->
+
+        <div class="recap-section">
+
+          <div class="recap-section-title">
+            Paramètres du contrat
+          </div>
+
+          <div class="recap-row">
+            <span>Couverture</span>
+            <strong>{{ devis?.couverture }} TND</strong>
+          </div>
+
+          <div class="recap-row">
+            <span>Type de contrat</span>
+            <strong>{{ devis?.typeContrat }}</strong>
+          </div>
+
+          <div class="recap-row">
+            <span>Durée</span>
+            <strong>{{ devis?.duree }} jour(s)</strong>
+          </div>
+
+          <div class="recap-row">
+            <span>Nombre de personnes</span>
+            <strong>{{ devis?.nombrePersonne }}</strong>
+          </div>
+
+        </div>
+
+
+        <!-- PÉRIODE DU VOYAGE -->
+
+        <div class="recap-section">
+
+          <div class="recap-section-title">
+            Période et destination
+          </div>
+
+          <div class="recap-row">
+            <span>Date de début</span>
+            <strong>{{ devis?.dateDebut }}</strong>
+          </div>
+
+          <div class="recap-row">
+            <span>Date de fin</span>
+            <strong>{{ devis?.dateFin }}</strong>
+          </div>
+
+          <div class="recap-row">
+            <span>Destination</span>
+            <strong>{{ devis?.destination }}</strong>
+          </div>
+
+        </div>
+
+
+        <!-- PERSONNE À PRÉVENIR -->
+
+        <div class="recap-section">
+
+          <div class="recap-section-title">
+            Coordonnées de contact
+          </div>
+
+          <div class="recap-row">
+            <span>Personne à prévenir</span>
+            <strong>
+              {{ devis?.personneAPrevenir || '—' }}
+            </strong>
+          </div>
+
+          <div class="recap-row">
+            <span>Téléphone</span>
+            <strong>{{ devis?.telephone || '—' }}</strong>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ============================================== -->
+    <!-- ACTIONS                                        -->
+    <!-- ============================================== -->
+
+    <div class="actions-card">
+
+      <div class="card-heading">
+
+        <div class="section-title">
+
+          <span class="section-number">02</span>
+
+          <div>
+            <h2>Actions de souscription</h2>
+
+            <p>
+              Imprimez les documents, validez la proposition
+              ou procédez à l'encaissement.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- BOUTONS -->
+
+      <div class="actions-grid">
+
+        <button
+          type="button"
+          class="action-button secondary"
+          (click)="onImprimerDevis()"
+          [disabled]="loading || !devis"
+        >
+
+          <span class="action-icon">▤</span>
+
+          <span class="action-content">
+            <strong>Imprimer devis</strong>
+            <small>Document de proposition</small>
+          </span>
+
+        </button>
+
+
+        <button
+          type="button"
+          class="action-button primary"
+          (click)="onValiderProposition()"
+          [disabled]="loading || !devis || moteurIndisponible"
+        >
+
+          <span class="action-icon">✓</span>
+
+          <span class="action-content">
+            <strong>Valider proposition</strong>
+            <small>Confirmation de la proposition</small>
+          </span>
+
+        </button>
+
+
+        <button
+          type="button"
+          class="action-button secondary"
+          (click)="onEncaissement()"
+          [disabled]="loading || !encaissementAutorise"
+        >
+
+          <span class="action-icon">TND</span>
+
+          <span class="action-content">
+            <strong>Encaissement</strong>
+            <small>Procédure d'encaissement</small>
+          </span>
+
+        </button>
+
+
+        <button
+          type="button"
+          class="action-button secondary"
+          (click)="onImprimerNotice()"
+          [disabled]="loading"
+        >
+
+          <span class="action-icon">▧</span>
+
+          <span class="action-content">
+            <strong>Imprimer notice</strong>
+            <small>Document d'information</small>
+          </span>
+
+        </button>
+
+      </div>
+
+
+      <!-- ============================================ -->
+      <!-- INFORMATIONS ET RESTRICTIONS                 -->
+      <!-- ============================================ -->
+
+      <div class="action-informations">
+
+        <div
+          class="action-legende warning"
+          *ngIf="moteurIndisponible"
+        >
+
+          <span class="legende-icon">!</span>
+
+          <div>
+            <strong>Moteur tarifaire indisponible</strong>
+
+            <p>
+              Calcul tarifaire indisponible (Réserve R2 :
+              grille officielle non chargée).
+              La proposition ne peut pas être validée tant
+              que le moteur tarifaire n'est pas disponible.
+            </p>
+          </div>
+
+        </div>
+
+
+        <div
+          class="action-legende info"
+          *ngIf="!encaissementAutorise"
+        >
+
+          <span class="legende-icon">i</span>
+
+          <div>
+            <strong>Encaissement non autorisé</strong>
+
+            <p>
+              L'encaissement est réservé à la société
+              002707PPM000.
+              Société de session :
+              {{ user?.societeId || '—' }}.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ============================================ -->
+      <!-- MESSAGES                                     -->
+      <!-- ============================================ -->
+
+      <div
+        class="notice notice-error"
+        *ngIf="error"
+        role="alert"
+      >
+        <strong>Erreur</strong>
+        <p>{{ error }}</p>
+      </div>
+
+
+      <div
+        class="notice notice-info"
+        *ngIf="info"
+        role="status"
+      >
+        {{ info }}
+      </div>
+
+
+      <!-- ============================================ -->
+      <!-- RETOUR                                       -->
+      <!-- ============================================ -->
+
+      <div class="form-actions">
+
+        <div class="actions-info">
+          Assistance Voyage — Parcours de souscription
+        </div>
+
+        <button
+          type="button"
+          class="module-button secondary"
+          (click)="onRetourDevis()"
+        >
+          <span class="button-icon">←</span>
+          Retour au devis
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================================================ -->
+  <!-- FOOTER                                           -->
+  <!-- ================================================ -->
+
+  <footer class="av-footer">
+
+    <span>Assistance Voyage — Souscription</span>
+
+    <small>
+      Étape 3 / 3 — Tarif et proposition.
+    </small>
+
+  </footer>
+
+</div>

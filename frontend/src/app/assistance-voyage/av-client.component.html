@@ -1,0 +1,487 @@
+
+<section class="module-page av-client-page">
+
+  <!-- En-tête -->
+  <header class="module-heading">
+    <div>
+      <div class="module-kicker">
+        Assistance Voyage / Souscription
+      </div>
+      <h1>Adhésion Client / Souscription</h1>
+      <p>
+        Saisie des informations du client avant passage au devis Assistance Voyage.
+      </p>
+    </div>
+
+    <div class="av-step-indicator">
+      <span class="step-number">01</span>
+      <div>
+        <strong>Identification du client</strong>
+        <small>Étape 1 sur 2</small>
+      </div>
+    </div>
+  </header>
+
+  <!-- Erreur générale -->
+  @if (error) {
+    <div class="notice error" role="alert">
+      {{ error }}
+    </div>
+  }
+
+  <section class="module-card">
+
+    <div class="card-heading">
+      <div>
+        <h2>Informations du client</h2>
+        <p>Veuillez renseigner les champs obligatoires marqués d'un astérisque (*).</p>
+      </div>
+      <span class="required-info">
+        * Champs obligatoires
+      </span>
+    </div>
+
+    <form
+      class="form-grid"
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      novalidate
+    >
+
+      <!-- ================================================= -->
+      <!-- SECTION 1 : IDENTIFICATION DU CLIENT              -->
+      <!-- ================================================= -->
+
+      <div class="form-section">
+
+        <div class="section-heading">
+          <div class="section-icon">01</div>
+          <div>
+            <h3>Identification du client</h3>
+            <p>Informations relatives à la pièce d'identité du client.</p>
+          </div>
+        </div>
+
+        <div class="section-content">
+
+          <!-- Client STB -->
+          <div class="field stb-field">
+            <label class="checkbox-wrapper">
+              <input
+                type="checkbox"
+                formControlName="clientStb"
+              />
+              <span class="checkbox-label">
+                Client STB
+              </span>
+            </label>
+            <small class="hint">
+              Activer si le client possède un compte STB.
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="typeDoc">
+              Type de document <span class="required">*</span>
+            </label>
+            <select id="typeDoc" formControlName="typeDoc">
+              <option value="CIN">CIN</option>
+              <option value="Passport">Passeport</option>
+              <option value="CarteSejour">Carte de séjour</option>
+            </select>
+          </div>
+
+          <!-- Numéro document et recherche -->
+          <div class="field field-search">
+            <label for="identifiant">
+              N° Document <span class="required">*</span>
+            </label>
+
+            <div class="input-action">
+              <input
+                id="identifiant"
+                type="text"
+                formControlName="identifiant"
+                placeholder="Ex : A1234567"
+              />
+
+              <button
+                type="button"
+                class="module-button secondary search-button"
+                (click)="onRechercherDocument()"
+                [disabled]="loading || !form.get('identifiant')?.value"
+              >
+                <span class="button-icon">⌕</span>
+                Rechercher
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================= -->
+      <!-- SECTION 2 : INFORMATIONS PERSONNELLES             -->
+      <!-- ================================================= -->
+
+      <div class="form-section">
+
+        <div class="section-heading">
+          <div class="section-icon">02</div>
+          <div>
+            <h3>Informations personnelles</h3>
+            <p>Identité et renseignements personnels du client.</p>
+          </div>
+        </div>
+
+        <div class="section-content">
+
+          <div class="field">
+            <label for="nomClient">
+              Nom <span class="required">*</span>
+            </label>
+            <input
+              id="nomClient"
+              type="text"
+              formControlName="nomClient"
+              placeholder="Nom du client"
+              maxlength="100"
+            />
+            <small class="hint">Saisie en majuscules.</small>
+          </div>
+
+          <div class="field">
+            <label for="prenomClient">
+              Prénom <span class="required">*</span>
+            </label>
+            <input
+              id="prenomClient"
+              type="text"
+              formControlName="prenomClient"
+              placeholder="Prénom du client"
+              maxlength="100"
+            />
+            <small class="hint">Saisie en majuscules.</small>
+          </div>
+
+          <div class="field">
+            <label for="dateNaissance">
+              Date de naissance <span class="required">*</span>
+            </label>
+            <input
+              id="dateNaissance"
+              type="date"
+              formControlName="dateNaissance"
+              [max]="today"
+            />
+          </div>
+
+          <div class="field">
+            <label for="sexe">
+              Sexe <span class="required">*</span>
+            </label>
+            <select id="sexe" formControlName="sexe">
+              <option value="">Sélectionner le sexe</option>
+              <option value="F">Féminin</option>
+              <option value="M">Masculin</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="profession">Profession</label>
+            <input
+              id="profession"
+              type="text"
+              formControlName="profession"
+              placeholder="Profession du client"
+              maxlength="100"
+            />
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================= -->
+      <!-- SECTION 3 : ADRESSE ET LOCALISATION               -->
+      <!-- ================================================= -->
+
+      <div class="form-section">
+
+        <div class="section-heading">
+          <div class="section-icon">03</div>
+          <div>
+            <h3>Adresse et localisation</h3>
+            <p>Coordonnées géographiques et adresse du client.</p>
+          </div>
+        </div>
+
+        <div class="section-content">
+
+          <div class="field">
+            <label for="numAdr">N° Adresse</label>
+            <input
+              id="numAdr"
+              type="text"
+              formControlName="numAdr"
+              placeholder="Numéro"
+              maxlength="10"
+            />
+          </div>
+
+          <div class="field">
+            <label for="typeVoie">
+              Type de voie <span class="required">*</span>
+            </label>
+            <select id="typeVoie" formControlName="typeVoie">
+              <option value="">Sélectionner le type de voie</option>
+              @for (voie of typeVoies; track $index) {
+                <option [value]="voie">{{ voie.libelle }}</option>
+              }
+            </select>
+
+            @if (typeVoies.length === 0) {
+              <small class="hint">
+                Référentiel non chargé (à brancher sur le backend).
+              </small>
+            }
+          </div>
+
+          <div class="field full-width">
+            <label for="adrClient">
+              Adresse <span class="required">*</span>
+            </label>
+            <input
+              id="adrClient"
+              type="text"
+              formControlName="adrClient"
+              placeholder="Adresse complète du client"
+              maxlength="200"
+            />
+          </div>
+
+          <div class="field">
+            <label for="gouver">
+              Gouvernorat
+            </label>
+            <select id="gouver" formControlName="gouver">
+              <option value="">Sélectionner le gouvernorat</option>
+              @for (gouvernorat of gouvernorats; track $index) {
+                <option [value]="gouvernorat">
+                  {{ gouvernorat }}
+                </option>
+              }
+            </select>
+
+            @if (gouvernorats.length === 0) {
+              <small class="hint">
+                Référentiel non chargé (à brancher sur le backend).
+              </small>
+            }
+          </div>
+
+          <div class="field">
+            <label for="codePostal">Code postal</label>
+            <select id="codePostal" formControlName="codePostal">
+              <option value="">Sélectionner le code postal</option>
+              @for (code of codePostals; track $index) {
+                <option [value]="code">{{ code }}</option>
+              }
+            </select>
+
+            @if (codePostals.length === 0) {
+              <small class="hint">
+                Rempli depuis le gouvernorat (cascade à brancher).
+              </small>
+            }
+          </div>
+
+          <div class="field">
+            <label for="localite">
+              Localité <span class="required">*</span>
+            </label>
+            <input
+              id="localite"
+              type="text"
+              formControlName="localite"
+              placeholder="Localité"
+              maxlength="100"
+              [disabled]="!form.get('codePostal')?.value"
+            />
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================= -->
+      <!-- SECTION 4 : COORDONNÉES DE CONTACT                -->
+      <!-- ================================================= -->
+
+      <div class="form-section">
+
+        <div class="section-heading">
+          <div class="section-icon">04</div>
+          <div>
+            <h3>Coordonnées de contact</h3>
+            <p>Informations permettant de contacter le client.</p>
+          </div>
+        </div>
+
+        <div class="section-content">
+
+          <div class="field">
+            <label for="tel">
+              Téléphone <span class="required">*</span>
+            </label>
+            <input
+              id="tel"
+              type="text"
+              formControlName="tel"
+              placeholder="Ex : 20123456"
+              maxlength="8"
+              pattern="[0-9]{8}"
+              inputmode="numeric"
+            />
+            <small class="hint">
+              Numéro de téléphone composé de 8 chiffres.
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="mail">E-mail</label>
+            <input
+              id="mail"
+              type="email"
+              formControlName="mail"
+              placeholder="exemple@domaine.com"
+              maxlength="200"
+            />
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================= -->
+      <!-- SECTION 5 : INFORMATIONS BANCAIRES STB            -->
+      <!-- ================================================= -->
+
+      @if (form.get('clientStb')?.value) {
+
+        <div class="form-section bank-section">
+
+          <div class="section-heading">
+            <div class="section-icon">05</div>
+            <div>
+              <h3>Informations bancaires STB</h3>
+              <p>Informations du compte bancaire du client.</p>
+            </div>
+          </div>
+
+          <div class="section-content">
+
+            <div class="field field-search full-width">
+              <label for="ncompte">
+                N° Compte bancaire (20 chiffres)
+              </label>
+
+              <div class="input-action">
+                <input
+                  id="ncompte"
+                  type="text"
+                  formControlName="ncompte"
+                  placeholder="Saisir les 20 chiffres du compte"
+                  maxlength="20"
+                  inputmode="numeric"
+                />
+
+                <button
+                  type="button"
+                  class="module-button secondary search-button"
+                  (click)="onRechercherWS()"
+                  [disabled]="
+                    wsSearching ||
+                    !form.get('clientStb')?.value ||
+                    !form.get('ncompte')?.value
+                  "
+                  title="Recherche WS du compte"
+                >
+                  <span class="ws-icon">WEB</span>
+                  Vérifier le compte
+                </button>
+              </div>
+            </div>
+
+            @if (wsSearching) {
+              <div class="notice info full-width" role="status">
+                Recherche Web Service en cours...
+              </div>
+            }
+
+            @if (wsError) {
+              <div class="notice error full-width" role="alert">
+                {{ wsError }}
+              </div>
+            }
+
+            @if (wsResult) {
+              <div class="notice success full-width" role="status">
+                {{ wsResult }}
+              </div>
+            }
+
+          </div>
+        </div>
+      }
+
+      <!-- ================================================= -->
+      <!-- ACTIONS DU FORMULAIRE                             -->
+      <!-- ================================================= -->
+
+      <div class="form-actions">
+
+        <div class="actions-info">
+          <span class="required">*</span>
+          Champs obligatoires
+        </div>
+
+        <div class="actions-buttons">
+
+          <button
+            type="button"
+            class="module-button secondary reset-button"
+            (click)="onReset()"
+          >
+            Réinitialiser
+          </button>
+
+          <button
+            type="submit"
+            class="module-button primary-button"
+            [disabled]="form.invalid || loading"
+          >
+            @if (loading) {
+              Traitement en cours...
+            } @else {
+              Suivant
+              <span class="button-arrow">→</span>
+            }
+          </button>
+
+        </div>
+
+      </div>
+
+    </form>
+  </section>
+
+  <!-- Pied de page -->
+  <footer class="av-footer">
+    <span>
+      Assistance Voyage — Gestion des adhésions clients
+    </span>
+    <small>
+      Les données sont conservées durant le parcours
+      (mémoire + sessionStorage, y compris après actualisation F5).
+    </small>
+  </footer>
+
+</section>

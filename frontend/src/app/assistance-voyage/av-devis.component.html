@@ -1,0 +1,625 @@
+
+<div class="module-page av-devis-page">
+
+  <!-- ================================================ -->
+  <!-- HEADER                                           -->
+  <!-- ================================================ -->
+
+  <header class="module-heading">
+    <div>
+      <div class="module-kicker">
+        Assistance Voyage / Souscription
+      </div>
+      <h1>Devis / Adhésion</h1>
+      <p>
+        Configuration du contrat et des garanties d'assistance voyage.
+      </p>
+    </div>
+
+    <div class="av-module-indicator">
+      <span class="indicator-icon">AV</span>
+      <div>
+        <strong>Étape 2 / 3</strong>
+        <small>Client → Devis → Tarif</small>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ================================================ -->
+  <!-- PROGRESSION                                      -->
+  <!-- ================================================ -->
+
+  <div class="progress-container">
+    <div class="progress-step completed">
+      <span class="progress-number">✓</span>
+      <span>Client</span>
+    </div>
+
+    <div class="progress-line active"></div>
+
+    <div class="progress-step current">
+      <span class="progress-number">02</span>
+      <span>Devis / Adhésion</span>
+    </div>
+
+    <div class="progress-line"></div>
+
+    <div class="progress-step">
+      <span class="progress-number">03</span>
+      <span>Tarif</span>
+    </div>
+  </div>
+
+
+  <!-- ================================================ -->
+  <!-- CLIENT CONSERVÉ                                  -->
+  <!-- ================================================ -->
+
+  <div class="client-banner" *ngIf="client && client.identifiant">
+
+    <div class="client-banner-icon">✓</div>
+
+    <div class="client-banner-content">
+      <strong>Fiche client récupérée</strong>
+      <p>
+        Client de l'étape 1 conservé :
+        <strong>{{ client.nomClient }} {{ client.prenomClient }}</strong>
+        (identifiant {{ client.identifiant }}).
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="module-button secondary"
+      (click)="onRetourClient()"
+    >
+      Modifier la fiche client
+    </button>
+
+  </div>
+
+
+  <!-- ================================================ -->
+  <!-- FORMULAIRE PRINCIPAL                             -->
+  <!-- ================================================ -->
+
+  <section class="module-card">
+
+    <div class="card-heading">
+      <div class="section-title">
+        <span class="section-number">01</span>
+        <div>
+          <h2>Configuration du devis Assistance Voyage</h2>
+          <p>
+            Renseignez les paramètres du contrat et les informations du voyage.
+          </p>
+        </div>
+      </div>
+
+      <span class="required-info">
+        * Champs obligatoires
+      </span>
+    </div>
+
+
+    <form
+      [formGroup]="form"
+      (ngSubmit)="onSuivantTarif()"
+      class="form-grid"
+    >
+
+
+      <!-- ============================================ -->
+      <!-- SECTION 1 : POLICE ET CLIENT                 -->
+      <!-- ============================================ -->
+
+      <div class="form-section">
+
+        <div class="section-heading">
+          <div class="section-icon">01</div>
+          <div>
+            <h3>Police et identification du client</h3>
+            <p>
+              Sélection de la police et identification du souscripteur.
+            </p>
+          </div>
+        </div>
+
+        <div class="section-content">
+
+          <div class="field">
+            <label for="police">
+              Police <span class="required">*</span>
+            </label>
+
+            <select
+              id="police"
+              formControlName="police"
+              required
+            >
+              <option value="">Sélectionner une police</option>
+
+              <option
+                *ngFor="let p of polices"
+                [value]="p"
+              >
+                {{ p }}
+              </option>
+
+              <option
+                *ngIf="polices.length === 0"
+                disabled
+              >
+                Aucun référentiel police disponible
+              </option>
+            </select>
+
+            <small
+              class="hint"
+              *ngIf="polices.length === 0"
+            >
+              Aucun référentiel police disponible.
+            </small>
+          </div>
+
+
+          <div class="field field-with-action">
+            <label for="identifiantClient">
+              Identifiant client
+            </label>
+
+            <div class="input-action-group">
+              <input
+                id="identifiantClient"
+                formControlName="identifiantClient"
+                [disabled]="true"
+                placeholder="Identifiant du client"
+              />
+
+              <button
+                type="button"
+                class="module-button secondary"
+                (click)="onRetourClient()"
+              >
+                <span class="button-icon">↩</span>
+                Client
+              </button>
+            </div>
+          </div>
+
+
+          <div class="field">
+            <label for="nomClient">
+              Nom du client
+            </label>
+
+            <input
+              id="nomClient"
+              formControlName="nomClient"
+              placeholder="Nom du client"
+              readonly
+            />
+
+            <small class="hint">
+              Informations issues de la fiche client.
+            </small>
+          </div>
+
+
+          <div class="field">
+            <label for="prenomClient">
+              Prénom du client
+            </label>
+
+            <input
+              id="prenomClient"
+              formControlName="prenomClient"
+              placeholder="Prénom du client"
+              readonly
+            />
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- ============================================ -->
+      <!-- SECTION 2 : PARAMÈTRES DU CONTRAT            -->
+      <!-- ============================================ -->
+
+      <div class="form-section">
+
+        <div class="section-heading">
+          <div class="section-icon">02</div>
+          <div>
+            <h3>Paramètres du contrat</h3>
+            <p>
+              Choix de la couverture et des caractéristiques de l'adhésion.
+            </p>
+          </div>
+        </div>
+
+        <div class="section-content">
+
+          <div class="field">
+            <label for="couverture">
+              Couverture (TND) <span class="required">*</span>
+            </label>
+
+            <select
+              id="couverture"
+              formControlName="couverture"
+              required
+            >
+              <option
+                *ngFor="let c of couvertures"
+                [value]="c"
+              >
+                {{ c }} TND
+              </option>
+            </select>
+          </div>
+
+
+          <div class="field">
+            <label for="typeContrat">
+              Type de contrat <span class="required">*</span>
+            </label>
+
+            <select
+              id="typeContrat"
+              formControlName="typeContrat"
+              required
+            >
+              <option
+                *ngFor="let t of typeContrats"
+                [value]="t"
+              >
+                {{ t }}
+              </option>
+            </select>
+
+            <small class="hint">
+              Le nombre de personnes dépend du type de contrat.
+            </small>
+          </div>
+
+
+          <div class="field">
+            <label for="duree">
+              Durée <span class="required">*</span>
+            </label>
+
+            <select
+              id="duree"
+              formControlName="duree"
+              required
+            >
+              <option value="">
+                Sélectionner une durée
+              </option>
+
+              <option
+                *ngFor="let d of durees"
+                [value]="d"
+              >
+                {{ d }} jours
+              </option>
+            </select>
+
+            <small class="hint">
+              La date de fin est recalculée selon la durée sélectionnée.
+            </small>
+          </div>
+
+
+          <div class="field">
+            <label for="nombrePersonne">
+              Nombre de personnes <span class="required">*</span>
+            </label>
+
+            <div class="input-action-group">
+              <input
+                id="nombrePersonne"
+                type="number"
+                formControlName="nombrePersonne"
+                required
+                min="1"
+                max="5"
+                placeholder="Nombre"
+              />
+
+              <button
+                type="button"
+                class="module-button secondary"
+                (click)="onAjouterAssure()"
+                [disabled]="form.get('nombrePersonne')?.disabled"
+              >
+                <span class="button-icon">+</span>
+                Ajouter assuré
+              </button>
+            </div>
+
+            <small class="hint">
+              Nombre de personnes selon le type de contrat.
+            </small>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- ============================================ -->
+      <!-- SECTION 3 : PÉRIODE ET DESTINATION           -->
+      <!-- ============================================ -->
+
+      <div class="form-section">
+
+        <div class="section-heading">
+          <div class="section-icon">03</div>
+          <div>
+            <h3>Période et destination du voyage</h3>
+            <p>
+              Définissez la période de couverture et le lieu de destination.
+            </p>
+          </div>
+        </div>
+
+        <div class="section-content">
+
+          <div class="field">
+            <label for="dateDebut">
+              Date de début <span class="required">*</span>
+            </label>
+
+            <input
+              id="dateDebut"
+              type="date"
+              formControlName="dateDebut"
+              required
+              [min]="minDate"
+            />
+
+            <small class="hint">
+              La date doit être supérieure ou égale à aujourd'hui.
+            </small>
+          </div>
+
+
+          <div class="field">
+            <label for="dateFin">
+              Date de fin
+              <span class="calculated-label">Calculée</span>
+            </label>
+
+            <input
+              id="dateFin"
+              type="date"
+              formControlName="dateFin"
+              [disabled]="true"
+              placeholder="Calcul automatique"
+            />
+
+            <small class="hint">
+              Calculée automatiquement selon la date de début et la durée.
+            </small>
+          </div>
+
+
+          <div class="field">
+            <label for="destination">
+              Destination <span class="required">*</span>
+            </label>
+
+            <input
+              id="destination"
+              type="text"
+              formControlName="destination"
+              required
+              placeholder="Pays ou destination"
+            />
+
+            <small class="hint">
+              Indiquez le pays de destination du voyage.
+            </small>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- ============================================ -->
+      <!-- SECTION 4 : CONTACT                          -->
+      <!-- ============================================ -->
+
+      <div class="form-section">
+
+        <div class="section-heading">
+          <div class="section-icon">04</div>
+          <div>
+            <h3>Personne à prévenir</h3>
+            <p>
+              Coordonnées de la personne à contacter en cas de besoin.
+            </p>
+          </div>
+        </div>
+
+        <div class="section-content">
+
+          <div class="field">
+            <label for="personneAPrevenir">
+              Nom et prénom
+            </label>
+
+            <input
+              id="personneAPrevenir"
+              type="text"
+              formControlName="personneAPrevenir"
+              placeholder="Nom et prénom de la personne"
+            />
+          </div>
+
+
+          <div class="field">
+            <label for="telephone">
+              Téléphone
+            </label>
+
+            <input
+              id="telephone"
+              type="tel"
+              formControlName="telephone"
+              maxlength="8"
+              pattern="[0-9]{8}"
+              inputmode="numeric"
+              placeholder="Ex : 20123456"
+            />
+
+            <small
+              class="hint error-hint"
+              *ngIf="form.get('telephone')?.dirty && form.get('telephone')?.errors?.['pattern']"
+            >
+              8 chiffres requis.
+            </small>
+
+            <small
+              class="hint"
+              *ngIf="!form.get('telephone')?.errors?.['pattern']"
+            >
+              Numéro de téléphone composé de 8 chiffres.
+            </small>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- ============================================ -->
+      <!-- MESSAGES ET TARIFICATION                     -->
+      <!-- ============================================ -->
+
+      <div class="form-messages">
+
+        <div
+          class="notice notice-error"
+          *ngIf="error"
+          role="alert"
+        >
+          <strong>Erreur</strong>
+          <p>{{ error }}</p>
+        </div>
+
+
+        <div
+          class="notice notice-error"
+          *ngIf="tarifError"
+          role="alert"
+        >
+          <strong>Erreur de tarification</strong>
+          <p>{{ tarifError }}</p>
+        </div>
+
+
+        <div
+          class="notice notice-warn"
+          *ngIf="tarifMoteurIndispo"
+          role="status"
+        >
+          <strong>Moteur tarifaire indisponible</strong>
+          <p>
+            Calcul tarifaire indisponible – grille officielle en attente.
+            Aucune prime n'est affichée ni simulée.
+            L'enregistrement du devis reste possible.
+          </p>
+        </div>
+
+
+        <div
+          class="notice notice-info"
+          *ngIf="tarifMessage && !tarifMoteurIndispo"
+          role="status"
+        >
+          {{ tarifMessage }}
+        </div>
+
+      </div>
+
+
+      <!-- ============================================ -->
+      <!-- ACTIONS                                       -->
+      <!-- ============================================ -->
+
+      <div class="form-actions">
+
+        <div class="actions-info">
+          <span class="required">*</span>
+          Champs obligatoires
+        </div>
+
+        <div class="actions-buttons">
+
+          <button
+            type="button"
+            class="module-button secondary"
+            (click)="onTarifier()"
+            [disabled]="loading"
+          >
+            <span class="button-icon">▤</span>
+            Tarifier
+          </button>
+
+
+          <button
+            type="button"
+            class="module-button secondary"
+            (click)="onRetourClient()"
+          >
+            <span class="button-icon">←</span>
+            Retour client
+          </button>
+
+
+          <button
+            type="reset"
+            class="module-button ghost"
+            (click)="onReset()"
+          >
+            Réinitialiser
+          </button>
+
+
+          <button
+            type="submit"
+            class="module-button primary"
+            [disabled]="loading"
+          >
+            @if (loading) {
+              Traitement en cours...
+            } @else {
+              Suivant : Tarif
+              <span class="button-arrow">→</span>
+            }
+          </button>
+
+        </div>
+
+      </div>
+
+    </form>
+
+  </section>
+
+
+  <!-- ================================================ -->
+  <!-- FOOTER                                           -->
+  <!-- ================================================ -->
+
+  <footer class="av-footer">
+    <span>Assistance Voyage — Parcours de souscription</span>
+    <small>
+      Étape 2 / 3 — Configuration du devis et du contrat.
+    </small>
+  </footer>
+
+</div>

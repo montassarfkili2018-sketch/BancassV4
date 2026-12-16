@@ -1,0 +1,85 @@
+<section class="module-page inc-aliment-page">
+  <header class="module-heading">
+    <div>
+      <div class="module-kicker">Incendie — Étape 4 : Aliment</div>
+      <h1>Alimentation Pack Incendie</h1>
+      <p>Page Legacy sec/incendieAliment.xhtml : données pack (lecture seule) et situation de risque.</p>
+    </div>
+  </header>
+
+  @if (!devisDisponible()) {
+    <div class="notice error" role="alert">
+      Aucun devis en cours du parcours Incendie. Revenez à l'étape 2 (Devis Incendie) pour saisir l'adhésion.
+    </div>
+  }
+
+  @if (devisDisponible()) {
+
+    <section class="module-card">
+      <h2>Données pack</h2>
+
+      <!-- Slots lecture seule : la source legacy (WS décision de crédit :
+           PackBean.prodspeculation / speculation / speculationDetail) n'existe
+           pas dans l'API V3 → « Indisponible », aucune valeur fictive. -->
+      <div class="result-grid">
+        <div class="result-row">
+          <span class="result-label">Produit Speculation&nbsp;:</span>
+          <span class="result-value unavailable">Indisponible</span>
+          <span class="slot-hint">Source legacy (WS décision de crédit) absente en V3</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Speculation&nbsp;:</span>
+          <span class="result-value unavailable">Indisponible</span>
+          <span class="slot-hint">Légacy : rendu uniquement pour les profils BNAA / BNA</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Speculation detail&nbsp;:</span>
+          <span class="result-value unavailable">Indisponible</span>
+          <span class="slot-hint">Source legacy (WS décision de crédit) absente en V3</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Situation de risque : required legacy, maxlength 255, message exact -->
+    <section class="module-card">
+      <h2>Situation de risque</h2>
+
+      <label class="field">Situation de risque <span class="req">*</span>
+        <textarea
+          [ngModel]="situationRisque()"
+          (ngModelChange)="onSituationInput($event)"
+          (blur)="situationTouchee.set(true)"
+          [class.ng-invalid]="situationTouchee() && situationRisque().trim().length === 0"
+          maxlength="255"
+          rows="4"
+          placeholder="Décrivez la situation du risque (255 caractères maximum)"
+        ></textarea>
+        <span class="char-count">{{ situationRisque().length }} / 255</span>
+      </label>
+
+      @if (situationErreur()) {
+        <div class="notice error" role="alert">{{ situationErreur() }}</div>
+      }
+    </section>
+
+    @if (noticeSauvegarde()) {
+      <div class="notice" role="note">{{ noticeSauvegarde() }}</div>
+    }
+
+    <!-- Actions de parcours (« Suivant » = legacy packBean.enregistrerIncendieAL() :
+         valide situation_risque puis avance vers l'onglet Contrat) -->
+    <div class="inc-actions">
+      <button type="button" class="module-button secondary" (click)="onRetour()">← Retour (Tarif)</button>
+      <button type="button" class="module-button" (click)="onSuivant()">Suivant → Contrat</button>
+    </div>
+
+  }
+
+  <footer class="inc-footer">
+    <small>
+      Aucune API d'enregistrement aliment/pack dans le backend V3 : l'étape est conservée uniquement
+      dans le parcours (mémoire + sessionStorage, survive au rafraîchissement F5) et la sauvegarde
+      n'est jamais présentée comme réussie. Blocage documenté au rapport CORRECTION_1_1_INCENDIE_COMPLET_RAPPORT.
+    </small>
+  </footer>
+</section>

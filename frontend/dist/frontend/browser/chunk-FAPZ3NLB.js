@@ -1,0 +1,1 @@
+import{oc as n}from"./chunk-JEVL53CZ.js";function s(r,t){if(r instanceof n){let e=r.error;return e&&typeof e=="object"&&typeof e.error=="string"?e.error:r.status===0?"Le backend ne r\xE9pond pas. V\xE9rifiez que le serveur API est d\xE9marr\xE9.":r.message}return t}export{s as a};

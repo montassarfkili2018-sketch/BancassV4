@@ -1,0 +1,195 @@
+<div class="tls-client-page">
+  <h2 class="page-title">Assistance Voyage TLS — Étape 1 : Identification Client</h2>
+  <div class="subtitle">Saisie des informations du client ou de la société pour le parcours Assistance Voyage TLS</div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="client-form">
+    <div class="form-grid">
+      <div class="field">
+        <label class="form-label" for="typePers">Type client</label>
+        <select id="typePers" class="form-control" formControlName="typePers">
+          <option value="SO">Société</option>
+          <option value="PA">Particulier</option>
+        </select>
+      </div>
+
+      @if (isPA) {
+        <div class="field">
+          <label class="form-label" for="typeDoc">Type de document</label>
+          <select id="typeDoc" class="form-control" formControlName="typeDoc">
+            <option value="CIN">CIN</option>
+            <option value="PASSEPORT">Passport</option>
+            <option value="CARTE_SEJOUR">Carte de séjour</option>
+          </select>
+          @if (submitted && form.get('typeDoc')?.invalid) {
+            <small class="field-error">Le type de document est obligatoire</small>
+          }
+        </div>
+      }
+
+      <div class="field field-with-btn">
+        <label class="form-label" for="identifiant">N° Document</label>
+        <div class="input-row">
+          <input id="identifiant" class="form-control" formControlName="identifiant" placeholder="8 chiffres (CIN) ou identifiant société" />
+          <button type="button" class="module-button" (click)="onRechercherDocument()" [disabled]="loading || form.get('identifiant')?.value.length < 4">
+            Rechercher
+          </button>
+        </div>
+        @if (submitted && form.get('identifiant')?.invalid) {
+          <small class="field-error">Le numéro de document est obligatoire</small>
+        }
+        @if (!isPA && submitted && form.get('identifiant')?.hasError('minlength')) {
+          <small class="field-error">L'identifiant société doit comporter au moins 4 caractères</small>
+        }
+        @if (submitted && form.get('identifiant')?.hasError('pattern') && isPA) {
+          <small class="field-error">Le numéro de CIN doit commencer par 0 ou 1 et comporter 8 chiffres</small>
+        }
+        @if (clientNotice) {
+          <div class="notice">{{ clientNotice }}</div>
+        }
+        @if (error) {
+          <div class="notice error">{{ error }}</div>
+        }
+      </div>
+
+      <div class="field">
+        <label class="form-label" for="nomClient">{{ isPA ? "Nom" : "Raison Sociale" }}</label>
+        <input id="nomClient" class="form-control" formControlName="nomClient" placeholder="Nom complet ou raison sociale" style="text-transform: uppercase" />
+        @if (submitted && form.get('nomClient')?.invalid) {
+          <small class="field-error">Le nom est obligatoire</small>
+        }
+      </div>
+
+      @if (isPA) {
+        <div class="field">
+          <label class="form-label" for="prenomClient">Prénom</label>
+          <input id="prenomClient" class="form-control" formControlName="prenomClient" placeholder="Prénom" />
+          @if (submitted && form.get('prenomClient')?.invalid) {
+            <small class="field-error">Le prenom est obligatoire</small>
+          }
+        </div>
+
+        <div class="field">
+          <label class="form-label" for="datNaissance">Date de naissance</label>
+          <input id="datNaissance" type="date" class="form-control" formControlName="datNaissance" [max]="maxDate" />
+          @if (submitted && form.get('datNaissance')?.invalid) {
+            <small class="field-error">La date de naissance est obligatoire</small>
+          }
+        </div>
+
+        <div class="field">
+          <label class="form-label" for="profession">Profession</label>
+          <select id="profession" class="form-control" formControlName="profession">
+            <option value="">— Sélectionner —</option>
+            @for (p of professions; track p.code) {
+              <option [value]="p.code">{{ p.libelle }}</option>
+            }
+          </select>
+          @if (submitted && form.get('profession')?.invalid) {
+            <small class="field-error">La profession est obligatoire</small>
+          }
+        </div>
+
+        <div class="field">
+          <label class="form-label" for="sexe">Sexe</label>
+          <select id="sexe" class="form-control" formControlName="sexe">
+            <option value="">— Sélectionner —</option>
+            <option value="F">Feminin</option>
+            <option value="M">Masculin</option>
+          </select>
+          @if (submitted && form.get('sexe')?.invalid) {
+            <small class="field-error">Le sexe est obligatoire</small>
+          }
+        </div>
+      }
+
+      <div class="field">
+        <label class="form-label" for="numAdr">N° Adresse</label>
+        <input id="numAdr" class="form-control" formControlName="numAdr" placeholder="N° / Bâtiment" />
+      </div>
+
+      <div class="field">
+        <label class="form-label" for="typeVoie">Type de voie</label>
+        <select id="typeVoie" class="form-control" formControlName="typeVoie">
+          <option value="">— Sélectionner —</option>
+          @for (t of typesRue; track t.code) {
+            <option [value]="t.code">{{ t.libelle }}</option>
+          }
+        </select>
+        @if (submitted && form.get('typeVoie')?.invalid) {
+          <small class="field-error">le type voie est obligatoire</small>
+        }
+      </div>
+
+      <div class="field">
+        <label class="form-label" for="adrClient">Adresse</label>
+        <input id="adrClient" class="form-control" formControlName="adrClient" placeholder="Adresse complète" />
+        @if (submitted && form.get('adrClient')?.invalid) {
+          <small class="field-error">L'Adresse est obligatoire</small>
+        }
+      </div>
+
+      <div class="field">
+        <label class="form-label" for="gouver">Gouvernorat</label>
+        <select id="gouver" class="form-control" formControlName="gouver">
+          <option value="">— Sélectionner —</option>
+          @for (g of gouvernorats; track g) {
+            <option [value]="g">{{ g }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="form-label" for="codePostal">Code postal</label>
+        <select id="codePostal" class="form-control" formControlName="codePostal" [disabled]="!form.get('gouver')?.value">
+          <option value="">— Sélectionner —</option>
+          @for (cp of codePostals; track cp) {
+            <option [value]="cp">{{ cp }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="form-label" for="localite">Localité</label>
+        <input id="localite" class="form-control" formControlName="localite" readonly />
+        @if (submitted && form.get('localite')?.invalid) {
+          <small class="field-error">La localité est obligatoire</small>
+        }
+      </div>
+
+      <div class="field">
+        <label class="form-label" for="tel">Téléphone</label>
+        <input id="tel" type="tel" class="form-control" formControlName="tel" placeholder="8 chiffres" />
+        @if (submitted && form.get('tel')?.invalid) {
+          <small class="field-error">Le numéro de téléphone portable est obligatoire</small>
+        }
+        @if (submitted && form.get('tel')?.hasError('pattern')) {
+          <small class="field-error">Le numéro de téléphone doit être composé de 8 chiffres</small>
+        }
+      </div>
+
+      <div class="field">
+        <label class="form-label" for="mail">E-mail</label>
+        <input id="mail" type="email" class="form-control" formControlName="mail" placeholder="Email (optionnel)" />
+        @if (submitted && form.get('mail')?.hasError('pattern')) {
+          <small class="field-error">format de l'adresse email invalide</small>
+        }
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="module-button" (click)="onReset()">Réinitialiser</button>
+      <button type="submit" class="module-button primary" [disabled]="false">Suivant</button>
+    </div>
+
+    @if (submitError) {
+      <div class="notice error">{{ submitError }}</div>
+    }
+
+    @if (apiBlockedNotice) {
+      <div class="notice blocked-notice">
+        <p><strong>Étape suivante non disponible :</strong> {{ apiBlockedNotice }}</p>
+        <p class="footer-note">Les données saisies sont conservées localement pour l'étape suivante.</p>
+      </div>
+    }
+  </form>
+</div>

@@ -1,0 +1,214 @@
+<section class="module-page">
+  <header class="module-heading">
+    <div>
+      <div class="module-kicker">Incendie &amp; multirisque</div>
+      <h1>Nouveau devis</h1>
+      <p>Formation du devis d'incendie et multirisque.</p>
+    </div>
+  </header>
+
+  @if (savedDevis) {
+    <div class="notice success" role="status">
+      <strong>Devis créé !</strong> Numéro de police : {{ savedDevis.numeroPolice ?? 'non attribué' }} — Montant TTC : {{ savedDevis.primeTtc }} TND
+    </div>
+  }
+
+  @if (createError) {
+    <div class="notice error" role="alert">{{ createError }}</div>
+  }
+
+  @if (moteurIndisponible()) {
+    <div class="notice warning" role="status">
+      <strong>Réserve R1 — Moteur de tarification indisponible</strong>
+      Les grilles tarifaires officielles (incendie_tarif_officiel, incendie_taxe_officielle, produit 110) ne sont pas chargées.
+      La tarification renvoie HTTP 501. Aucune prime n'est calculée.
+    </div>
+  }
+
+  @if (ppmIndetermination) {
+    <div class="notice warning" role="status">{{ ppmIndetermination }}</div>
+  }
+
+  @if (ppmCodeExact()) {
+    <div class="notice info" role="status">
+      <strong>Société PPM détectée (code exact 002707PPM000)</strong>
+      Règle PPM appliquée : durée (années/mois) et montant du prêt en lecture seule.
+    </div>
+  }
+
+  @if (referentielsIndisponible()) {
+    <div class="notice warning" role="status">
+      <strong>Référentiels gouvernorats / codes postaux indisponibles</strong>
+      L'API V3 n'expose pas ces référentiels : les listes sont vides et la cascade legacy (gouvernorat → code postal → localité)
+      restera active dès leur exposition. Aucune valeur simulée n'est affichée.
+    </div>
+  }
+
+  @if (tarificationResult) {
+    <div class="notice info" role="status">
+      <strong>Tarification calculée</strong>
+      Prime nette : {{ tarificationResult.primeNette | number:'1.3-3' }} TND |
+      Taxe : {{ tarificationResult.taxe | number:'1.3-3' }} TND |
+      Frais : {{ tarificationResult.fraisDossier | number:'1.3-3' }} TND |
+      <strong>Prime TTC : {{ tarificationResult.primeTtc | number:'1.3-3' }} TND</strong>
+    </div>
+  }
+
+  <section class="module-card">
+    <h2>Formation du devis Incendie</h2>
+    <form class="form-grid" [formGroup]="devisForm" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- LIGNE 1 : Police (Legacy numpol / listnumplc) -->
+      <label class="field">Police
+        <select formControlName="numpol">
+          <option value="">Sélectionner une police</option>
+          @for (pol of listNumplc; track pol) {
+            <option [value]="pol">{{ pol }}</option>
+          }
+        </select>
+      </label>
+
+      <!-- LIGNE 2 : Référence crédit + bouton WS (Legacy refCredit + btnRef) — R-1 : mock supprimé, WS STB non intégré -->
+      <label class="field">Référence crédit
+        <div class="input-with-btn">
+          <input type="text" formControlName="refCredit" placeholder="Référence crédit STB" />
+          <button type="button" class="module-button secondary" [disabled]="true"
+            title="WS STB (GetCreditInfobyContractCode) non intégré dans l'API V3 — recherche indisponible, saisie manuelle requise (R-1)">
+            <span class="ws-icon" aria-hidden="true">🌐</span>
+          </button>
+        </div>
+        <small class="field-hint">WS STB indisponible : le montant du prêt et la durée ne peuvent pas être recherchés automatiquement — saisir manuellement. Aucun résultat fictif n'est affiché (R-1).</small>
+      </label>
+
+      <!-- LIGNE 3 : Identifiant client (readonly + lien navigation) -->
+      <label class="field">Identifiant client
+        <div class="input-with-btn">
+          <input type="text" formControlName="identifiantClient" readonly />
+          <button type="button" class="module-button secondary" (click)="navigateToClientPage()">Client</button>
+        </div>
+      </label>
+
+      <!-- LIGNE 4 : Type de pièce + Identifiant -->
+      <label class="field">Type de pièce <span style="color:#a14a3f">*</span>
+        <select formControlName="typePiece">
+          <option *ngFor="let tp of typePieces" [value]="tp">{{ tp }}</option>
+        </select>
+      </label>
+      <label class="field">Identifiant <span style="color:#a14a3f">*</span>
+        <input type="text" formControlName="identifiant" placeholder="Ex: 01234567" />
+      </label>
+
+      <!-- LIGNE 5 : Nom / Prénom -->
+      <label class="field">Nom client <span style="color:#a14a3f">*</span>
+        <input type="text" formControlName="nomClient" placeholder="Nom complet" />
+      </label>
+      <label class="field">Prénom <span style="color:#a14a3f">*</span>
+        <input type="text" formControlName="prenomClient" placeholder="Prénom" />
+      </label>
+
+      <!-- LIGNE 6 : Passeport / Date naissance / Sexe / Profil -->
+      <label class="field">Passeport
+        <input type="text" formControlName="passeport" placeholder="Numéro passeport" />
+      </label>
+      <label class="field">Date naissance
+        <input type="date" formControlName="dateNaissance" />
+      </label>
+      <label class="field">Sexe <span style="color:#a14a3f">*</span>
+        <select formControlName="sexe">
+          <option value="M">Masculin</option>
+          <option value="F">Féminin</option>
+        </select>
+      </label>
+      <label class="field">Profil
+        <input type="text" formControlName="profil" placeholder="Profil client" />
+      </label>
+
+      <!-- LIGNE 7 : Nature du bien + Localisation -->
+      <label class="field">Nature du bien <span style="color:#a14a3f">*</span>
+        <select formControlName="natureBien">
+          <option *ngFor="let nb of typeNatureBien" [value]="nb">{{ nb }}</option>
+        </select>
+      </label>
+      <label class="field">Localisation <span style="color:#a14a3f">*</span>
+        <input type="text" formControlName="localisation" placeholder="Ex: Immeuble El Menzah" />
+      </label>
+
+      <!-- LIGNE 8 : Adresse risque + Gouvernorat (cascade) -->
+      <label class="field">Adresse du risque
+        <input type="text" formControlName="adresseRisque" />
+      </label>
+      <label class="field">Gouvernorat du risque
+        <select formControlName="gouvernerat" (change)="onGouvernoratChange($event)">
+          <option value="">Sélectionnez gouvernorat...</option>
+          @for (g of allGouverneras; track g) {
+            <option [value]="g">{{ g }}</option>
+          }
+        </select>
+      </label>
+
+      <!-- LIGNE 9 : Code postal (cascade depuis gouvernorat) + Ville (auto) -->
+      <label class="field">Code postal du risque
+        <select formControlName="codePostalRisque" (change)="onCodePostalChange($event)">
+          <option value="">Sélectionnez code postal...</option>
+          @for (cp of allCodePostalByGouvernera; track cp.code) {
+            <option [value]="cp.code">{{ cp.code }} {{ cp.localite }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">Ville du risque
+        <input type="text" formControlName="localiteRisque" readonly />
+      </label>
+
+      <!-- LIGNE 10 : Date d'effet (obligatoire) + Durée (années/mois) + Date expiration (calculée) -->
+      <label class="field">Date d'effet <span style="color:#a14a3f">*</span>
+        <input type="date" formControlName="dateEffet" [min]="todayString" />
+      </label>
+      <label class="field">Durée - Année(s) <span style="color:#a14a3f">*</span>
+        <input type="number" formControlName="nbannee" min="0" max="99" placeholder="Années" />
+      </label>
+      <label class="field">Durée - Mois <span style="color:#a14a3f">*</span>
+        <input type="number" formControlName="nbmois" min="0" max="11" placeholder="Mois" />
+      </label>
+      <label class="field">Date d'expiration
+        <input type="date" formControlName="dateExpiration" readonly />
+      </label>
+
+      <!-- LIGNE 11 : Montant du prêt + Valeur bâtiment + Valeur biens -->
+      <label class="field">Montant du prêt <span style="color:#a14a3f">*</span>
+        <input type="number" formControlName="montantPret" min="0.001" step="0.001" placeholder="Ex: 150000.000" />
+      </label>
+      <label class="field">Valeur du bâtiment <span style="color:#a14a3f">*</span>
+        <input type="number" formControlName="valeurBatie" min="0" step="100000" />
+      </label>
+      <label class="field">Valeur des biens <span style="color:#a14a3f">*</span>
+        <input type="number" formControlName="valeurBiens" min="0" step="10000" />
+      </label>
+
+      <!-- LIGNE 12 : Durée contrat + Capital assuré + Forme contrat -->
+      <label class="field">Durée du contrat (années) <span style="color:#a14a3f">*</span>
+        <input type="number" formControlName="dureeContrat" min="1" />
+      </label>
+      <label class="field">Capital assuré <span style="color:#a14a3f">*</span>
+        <input type="number" formControlName="capitalAssure" min="100000" step="100000" />
+      </label>
+      <label class="field" style="grid-column:1 / -1">Forme du contrat
+        <select formControlName="formeContrat">
+          <option value="">Sélectionner une formule</option>
+          <option value="PREMIERE">Premiere</option>
+          <option value="CONFORT">Confort</option>
+          <option value="ECONOMIE">Economy</option>
+        </select>
+      </label>
+
+      <!-- ACTIONS : Réinitialiser + Tarifier (R1) + Enregistrer -->
+      <div class="form-actions" style="grid-column:1 / -1; display:flex; gap:12px; flex-wrap:wrap; justify-content:flex-end; padding-top:8px;">
+        <button class="module-button secondary" type="button" (click)="onReset()">Réinitialiser</button>
+        <button class="module-button secondary" type="button" (click)="onTarifier()" [disabled]="isLoading || devisForm.invalid">
+          {{ isLoading ? 'Calcul en cours...' : 'Tarifier' }}
+        </button>
+        <button class="module-button" type="submit" [disabled]="isLoading">{{ isLoading ? 'Enregistrement...' : 'Enregistrer le devis' }}</button>
+      </div>
+
+    </form>
+  </section>
+</section>

@@ -1,0 +1,140 @@
+.tls-client-page {
+  padding: 2rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.page-title {
+  color: #284b38;
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  color: #666;
+  margin-bottom: 2rem;
+  font-style: italic;
+}
+
+.client-form {
+  background: #fff;
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.form-control {
+  padding: 0.5rem;
+  border: 1px solid #c9d4cb;
+  border-radius: 4px;
+  font-size: 1rem;
+  background: #fff;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #284b38;
+  box-shadow: 0 0 0 2px rgba(40, 75, 56, 0.2);
+}
+
+.form-control:disabled {
+  background: #f5f5f5;
+  cursor: not-allowed;
+}
+
+.field-error {
+  color: #a14a3f;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}
+
+.input-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.field-with-btn .form-control {
+  flex: 1;
+}
+
+.module-button {
+  padding: 0.5rem 1rem;
+  background: #284b38;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.module-button:hover {
+  background: #1d3828;
+}
+
+.module-button:disabled {
+  background: #94a3ad;
+  cursor: not-allowed;
+}
+
+.module-button.primary {
+  background: #284b38;
+}
+
+.notice {
+  background: #e8f5e9;
+  border-left: 4px solid #284b38;
+  padding: 0.75rem;
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  border-radius: 4px;
+}
+
+.notice.error {
+  background: #fdecec;
+  border-left-color: #a14a3f;
+}
+
+.blocked-notice {
+  background: #fff3cd;
+  border-left-color: #856404;
+  margin-top: 1rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e0e0e0;
+}
+
+.footer-note {
+  font-size: 0.8rem;
+  color: #666;
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,177 @@
+<section class="module-page">
+  <header class="module-heading">
+    <div>
+      <div class="module-kicker">Incendie &amp; multirisque</div>
+      <h1>Gestion des contrats</h1>
+      <p>Créez un contrat à partir d'un devis et suivez la liste des contrats.</p>
+    </div>
+  </header>
+
+  <section class="module-card">
+    <h2>Sélectionner un devis existant</h2>
+    <div class="module-toolbar">
+      <input type="text" #devisInput placeholder="Rechercher un devis..."
+        [value]="devisRecherche" (input)="devisRecherche = devisInput.value || ''" />
+      <button class="module-button secondary" type="button" (click)="rechercherDevis()">Rechercher</button>
+      <button class="module-button secondary" type="button" (click)="loadContratsPage(currentContratPage())">Actualiser la liste</button>
+    </div>
+    @if (devisLoading) {
+      <div class="notice" role="status" style="margin-top:10px">Recherche des devis en cours...</div>
+    }
+    @if (devisSearchError) {
+      <div class="notice error" role="alert" style="margin-top:10px">{{ devisSearchError }}</div>
+    }
+    @if (devisResults.length > 0) {
+      <div style="margin-top:10px">
+        <p style="font-size:12px;color:#5a655f;margin:0 0 8px">
+          {{ devisResults.length }} devis trouvé(s) — sélectionnez-en un pour pré-remplir le formulaire de contrat :
+        </p>
+        <div *ngFor="let devis of devisResults" class="module-toolbar" style="margin-bottom:8px">
+          <span style="flex:1;min-width:0">
+            <strong>{{ devis.numeroPolice || 'Devis #' + devis.id }}</strong>
+            — {{ devis.nomClient }} {{ devis.prenomClient }}
+            — Nature : {{ devis.natureBien || '—' }}
+            — État : {{ devis.etatSource || '—' }}
+          </span>
+          <button class="module-button secondary" type="button" (click)="onSelectDevis(devis)">Sélectionner</button>
+        </div>
+      </div>
+    }
+    @if (!devisLoading && !devisSearchError && devisResults.length === 0 && devisRecherche.trim()) {
+      <div class="notice" role="status" style="margin-top:10px">Aucun devis trouvé pour « {{ devisRecherche }} ».</div>
+    }
+    @if (loadError) {
+      <div class="notice error" role="alert">{{ loadError }}</div>
+    }
+  </section>
+
+  <section class="module-card">
+    <h2>Créer un nouveau contrat Incendie</h2>
+    @if (devisSelectionne) {
+      <div class="notice success" role="status" style="margin-bottom:15px">
+        Devis sélectionné : <strong>{{ devisSelectionne.numeroPolice }}</strong> pour {{ devisSelectionne.nomClient }} {{ devisSelectionne.prenomClient }}
+      </div>
+    }
+    <form class="form-grid" [formGroup]="contratForm" (ngSubmit)="onSubmit()">
+      <input type="hidden" formControlName="devisSourceId" />
+      <input type="hidden" formControlName="numeroContrat" />
+      <label class="field">Nature du bien <span style="color:#a14a3f">*</span>
+        <select formControlName="natureBien">
+          <option value="ENTREPOT_COMMERCIAL">Entrepôt commercial</option>
+          <option value="HABITATION">Habitation</option>
+          <option value="LOCAL_COMMERCIAL">Local commercial</option>
+          <option value="TERRAIN">Terrain</option>
+        </select>
+      </label>
+      <label class="field">Localisation <span style="color:#a14a3f">*</span>
+        <input type="text" formControlName="localisation" />
+      </label>
+      <label class="field">Durée du contrat (années) <span style="color:#a14a3f">*</span>
+        <input type="number" formControlName="dureeContrat" min="1" />
+      </label>
+      <label class="field">Capital assuré <span style="color:#a14a3f">*</span>
+        <input type="number" formControlName="capitalAssure" min="100000" step="100000" />
+      </label>
+      <label class="field">État <span style="color:#a14a3f">*</span>
+        <select formControlName="etatSource">
+          <option value="VALIDE">Validé</option>
+          <option value="REJETE">Rejeté</option>
+        </select>
+      </label>
+      <label class="field">Observation
+        <textarea formControlName="observation" rows="3" placeholder="Motif du statut..."></textarea>
+      </label>
+      <div class="form-actions">
+        <button class="module-button secondary" type="button" (click)="onReset()">Réinitialiser</button>
+        <button class="module-button" type="submit" [disabled]="isLoading">Créer le contrat</button>
+      </div>
+    </form>
+    @if (feedback) {
+      <div class="notice success" role="status">{{ feedback }}</div>
+    }
+    @if (feedbackError) {
+      <div class="notice error" role="alert">{{ feedbackError }}</div>
+    }
+  </section>
+
+  <section class="module-card">
+    @if (contratDetail) {
+      <div style="margin-bottom:15px">
+        <h2 style="margin-bottom:8px">Détail du contrat</h2>
+        <div class="notice success" role="status">
+          <strong>Contrat n° {{ contratDetail.numeroContrat }}</strong>
+          @if (contratDetail.numeroPolice) { — Police {{ contratDetail.numeroPolice }} }
+          <br />
+          Nature : {{ contratDetail.natureBien || '—' }} — Localisation : {{ contratDetail.localisation || '—' }}
+          <br />
+          Capital assuré : {{ contratDetail.capitalAssure | number:'1.0-0' }} TND — Durée : {{ contratDetail.dureeContrat ?? '—' }} an(s)
+          <br />
+          État source : {{ contratDetail.etatSource || '—' }}
+          @if (contratDetail.observation) { <br />Observation : {{ contratDetail.observation }} }
+        </div>
+      </div>
+    }
+    <div class="module-heading" style="margin-bottom:15px">
+      <h2 style="margin:0">Liste des contrats Incendie</h2>
+      <span style="color:#849087;font-size:11px">Total : {{ contratsPage.totalItems }} contrats — Page {{ contratsPage.page || 1 }} / {{ contratsPage.totalPages || 1 }}</span>
+    </div>
+    @if (contratDetail) {
+      <div class="form-actions" style="justify-content:flex-end;margin-bottom:10px">
+        <button class="module-button secondary" type="button" (click)="contratDetail = null">Fermer le détail</button>
+      </div>
+    }
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>N° Police</th>
+            <th>Client</th>
+            <th>Nature</th>
+            <th>Localisation</th>
+            <th>Capital</th>
+            <th>État</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let contrat of contratsPage.contrats">
+            <td><strong>{{ contrat.numeroPolice }}</strong></td>
+            <td>{{ clientNom(contrat) }}</td>
+            <td>{{ contrat.natureBien || '' }}</td>
+            <td>{{ contrat.localisation || '' }}</td>
+            <td>{{ contrat.capitalAssure | number:'1.0-0' }} TND</td>
+            <td>
+              <span *ngIf="contrat.etatSource === 'VALIDE'" class="status-pill">Validé</span>
+              <span *ngIf="contrat.etatSource === 'REJETE'" class="status-pill rejected">Rejeté</span>
+            </td>
+            <td>
+              <button class="module-button secondary" type="button" (click)="voirContrat(contrat)">Voir</button>
+              <button class="module-button secondary" type="button" (click)="onUpdateStatus(contrat)" title="Appliquer l'état et l'observation du formulaire à ce contrat">Maj statut</button>
+              <button class="module-button danger" type="button" disabled
+                title="Suppression indisponible : l'API V3 n'expose aucun endpoint DELETE pour les contrats Incendie">Supprimer</button>
+            </td>
+          </tr>
+          <tr *ngIf="contratsPage.contrats.length === 0">
+            <td colspan="7"><div class="empty-state">Aucun contrat trouvé</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="module-toolbar" style="margin-top:12px">
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#5a655f">
+        Lignes / page
+        <select [value]="pageSize" (change)="onPageSizeChange($event)" style="padding:4px">
+          <option *ngFor="let opt of pageSizeOptions" [value]="opt">{{ opt }}</option>
+        </select>
+      </label>
+      <button class="module-button secondary" type="button" [disabled]="(contratsPage.page || 1) <= 1"
+        (click)="loadContratsPage((contratsPage.page || 1) - 1)">Précédent</button>
+      <button class="module-button secondary" type="button"
+        [disabled]="(contratsPage.page || 1) >= (contratsPage.totalPages || 1)"
+        (click)="loadContratsPage((contratsPage.page || 1) + 1)">Suivant</button>
+      <span style="color:#849087;font-size:11px">
+        Suppression des contrats : indisponible — aucun endpoint DELETE dans l'API V3.
+      </span>
+    </div>
+  </section>
+</section>

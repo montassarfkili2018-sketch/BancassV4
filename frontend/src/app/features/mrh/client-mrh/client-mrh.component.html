@@ -1,0 +1,401 @@
+<section class="module-page mrh-client-page">
+  <div class="kicker">Multi-Risques Habitation — Étape 1 : Client</div>
+  <h1>Identification Client</h1>
+
+  <div class="notice info" style="margin-bottom: 20px;">
+    <p>
+      <strong>Note :</strong> Ce formulaire reproduit fidèlement l'écran legacy <code>clientMrh.xhtml</code>.
+      Les données saisies sont conservées durant toute la session.
+    </p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-container">
+    <div class="form-grid">
+      <!-- Type de document -->
+      <div class="field">
+        <label for="typeDoc">Type de document</label>
+        <select id="typeDoc" formControlName="typeDoc">
+          <option *ngFor="let doc of typeDocs" [value]="doc.code">{{ doc.libelle }}</option>
+        </select>
+      </div>
+
+      <!-- N° Document + Rechercher -->
+      <div class="field field-with-btn">
+        <label for="identifiant">N° Document <span class="required">*</span></label>
+        <div class="input-group">
+          <input
+            type="text"
+            id="identifiant"
+            formControlName="identifiant"
+            placeholder="Saisissez le n° de document"
+            [class.invalid]="submitted && form.get('identifiant')?.invalid"
+          />
+          <button
+            type="button"
+            class="btn-orange"
+            (click)="onRechercherDocument()"
+            [disabled]="searching || !form.get('identifiant')?.value"
+          >
+            {{ searching ? '...' : 'Rechercher' }}
+          </button>
+        </div>
+        <div *ngIf="searchError" class="notice error mini">{{ searchError }}</div>
+      </div>
+
+      <!-- N° Compte + WS -->
+      <div class="field field-with-btn">
+        <label for="ncompte">N° Compte (20 chiffres) <span class="required">*</span></label>
+        <div class="input-group">
+          <input
+            type="text"
+            id="ncompte"
+            formControlName="ncompte"
+            placeholder="00000000000000000000"
+            maxlength="20"
+            [class.invalid]="submitted && form.get('ncompte')?.invalid"
+          />
+          <button
+            type="button"
+            class="btn-orange icon-only"
+            title="Rechercher depuis WS"
+            (click)="onRechercherWS()"
+            [disabled]="wsSearching || !form.get('ncompte')?.value"
+          >
+            <span *ngIf="!wsSearching">🌐</span>
+            <span *ngIf="wsSearching">...</span>
+          </button>
+        </div>
+        <div *ngIf="form.get('ncompte')?.touched && form.get('ncompte')?.errors?.['pattern']" class="error-msg">
+          Le numéro de compte doit être composé de 20 chiffres.
+        </div>
+        <div *ngIf="wsError" class="notice error mini">{{ wsError }}</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Nom -->
+      <div class="field">
+        <label for="nom">Nom <span class="required">*</span></label>
+        <input
+          type="text"
+          id="nom"
+          formControlName="nom"
+          [class.invalid]="submitted && form.get('nom')?.invalid"
+        />
+      </div>
+
+      <!-- Prénom -->
+      <div class="field">
+        <label for="prenom">Prénom <span class="required">*</span></label>
+        <input
+          type="text"
+          id="prenom"
+          formControlName="prenom"
+          [class.invalid]="submitted && form.get('prenom')?.invalid"
+        />
+      </div>
+
+      <!-- Date de naissance -->
+      <div class="field">
+        <label for="dateNaissance">Date de naissance <span class="required">*</span></label>
+        <input
+          type="date"
+          id="dateNaissance"
+          formControlName="dateNaissance"
+          [max]="today"
+          [class.invalid]="submitted && form.get('dateNaissance')?.invalid"
+        />
+      </div>
+
+      <!-- Profession -->
+      <div class="field">
+        <label for="profession">Profession</label>
+        <select id="profession" formControlName="profession">
+          <option value="">Sélectionnez une profession...</option>
+          <option *ngFor="let p of professions" [value]="p.code">{{ p.libelle }}</option>
+        </select>
+        <div class="hint" *ngIf="professions.length === 0">Référentiel non chargé</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- N° Adresse -->
+      <div class="field">
+        <label for="numAdr">N° Adresse</label>
+        <input type="text" id="numAdr" formControlName="numAdr" />
+      </div>
+
+      <!-- Type de voie -->
+      <div class="field">
+        <label for="typeVoie">Type de voie <span class="required">*</span></label>
+        <select id="typeVoie" formControlName="typeVoie" [class.invalid]="submitted && form.get('typeVoie')?.invalid">
+          <option value="">Sélectionnez voie...</option>
+          <option *ngFor="let v of typeVoies" [value]="v.code">{{ v.libelle }}</option>
+        </select>
+        <div class="hint" *ngIf="typeVoies.length === 0">Référentiel non chargé</div>
+      </div>
+
+      <!-- Adresse -->
+      <div class="field full-width">
+        <label for="adresse">Adresse <span class="required">*</span></label>
+        <input
+          type="text"
+          id="adresse"
+          formControlName="adresse"
+          placeholder="Rue, Immeuble, Appartement..."
+          [class.invalid]="submitted && form.get('adresse')?.invalid"
+        />
+      </div>
+
+      <!-- Gouvernorat -->
+      <div class="field">
+        <label for="gouver">Gouvernorat</label>
+        <select id="gouver" formControlName="gouver">
+          <option value="">Sélectionnez gouvernorat...</option>
+          <option *ngFor="let g of gouvernorats" [value]="g.code">{{ g.libelle }}</option>
+        </select>
+        <div class="hint" *ngIf="gouvernorats.length === 0">Référentiel non chargé</div>
+      </div>
+
+      <!-- Code Postal -->
+      <div class="field">
+        <label for="codePostal">Code Postal</label>
+        <select id="codePostal" formControlName="codePostal">
+          <option value="">Sélectionnez CP...</option>
+          <option *ngFor="let cp of codePostals" [value]="cp.code">{{ cp.libelle }}</option>
+        </select>
+      </div>
+
+      <!-- Localité -->
+      <div class="field">
+        <label for="localite">Localité <span class="required">*</span></label>
+        <input
+          type="text"
+          id="localite"
+          formControlName="localite"
+          [class.invalid]="submitted && form.get('localite')?.invalid"
+        />
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Téléphone -->
+      <div class="field">
+        <label for="tel">Téléphone portable <span class="required">*</span></label>
+        <input
+          type="text"
+          id="tel"
+          formControlName="tel"
+          placeholder="8 chiffres"
+          maxlength="8"
+          [class.invalid]="submitted && form.get('tel')?.invalid"
+        />
+        <div *ngIf="form.get('tel')?.touched && form.get('tel')?.errors?.['pattern']" class="error-msg">
+          Le numéro de téléphone doit être composé de 8 chiffres.
+        </div>
+      </div>
+
+      <!-- E-mail -->
+      <div class="field">
+        <label for="mail">E-mail</label>
+        <input
+          type="email"
+          id="mail"
+          formControlName="mail"
+          placeholder="exemple@mail.com"
+          [class.invalid]="submitted && form.get('mail')?.invalid"
+        />
+        <div *ngIf="form.get('mail')?.touched && form.get('mail')?.errors?.['email']" class="error-msg">
+          Format de l'adresse email invalide.
+        </div>
+      </div>
+    </div>
+
+    <!-- Erreur globale soumission -->
+    <div *ngIf="submitError" class="notice error">
+      {{ submitError }}
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <button type="button" class="btn-red" (click)="onReset()">
+        Réinitialiser
+      </button>
+      <button type="submit" class="btn-green">
+        Suivant
+      </button>
+    </div>
+  </form>
+</section>
+
+<style>
+  .mrh-client-page {
+    padding: 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .kicker {
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  h1 {
+    margin-bottom: 30px;
+    color: #2c3e50;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 10px;
+  }
+
+  .form-container {
+    background: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field.full-width {
+    grid-column: span 2;
+  }
+
+  .field label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #444;
+  }
+
+  .required {
+    color: #e74c3c;
+  }
+
+  input, select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+    background: #fdfdfd;
+  }
+
+  input:focus, select:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 5px rgba(52,152,219,0.2);
+  }
+
+  input.invalid, select.invalid {
+    border-color: #e74c3c;
+    background: #fff6f6;
+  }
+
+  .input-group {
+    display: flex;
+    gap: 5px;
+  }
+
+  .input-group input {
+    flex: 1;
+  }
+
+  .divider {
+    grid-column: span 2;
+    height: 1px;
+    background: #eee;
+    margin: 10px 0;
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    color: #999;
+    font-style: italic;
+  }
+
+  .error-msg {
+    color: #e74c3c;
+    font-size: 0.8rem;
+    margin-top: 2px;
+  }
+
+  .notice {
+    padding: 12px 15px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+  }
+
+  .notice.info { background: #e8f4fd; color: #2980b9; border-left: 4px solid #3498db; }
+  .notice.error { background: #fdf2f2; color: #c0392b; border-left: 4px solid #e74c3c; }
+  .notice.mini { margin: 5px 0 0 0; padding: 5px 10px; }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+  }
+
+  button {
+    padding: 10px 25px;
+    border: none;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-orange {
+    background: linear-gradient(to bottom, #fbb450, #f89406);
+    color: white;
+    border: 1px solid #f89406;
+  }
+  .btn-orange:hover:not(:disabled) { background: #f89406; }
+  .btn-orange:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .btn-orange.icon-only {
+    padding: 10px;
+    min-width: 44px;
+  }
+
+  .btn-red {
+    background: #da4f49;
+    color: white;
+  }
+  .btn-red:hover { background: #bd362f; }
+
+  .btn-green {
+    background: #5bb75b;
+    color: white;
+  }
+  .btn-green:hover { background: #51a351; }
+
+  @media (max-width: 640px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+    .field.full-width, .divider {
+      grid-column: span 1;
+    }
+    .form-actions {
+      flex-direction: column;
+    }
+    button {
+      width: 100%;
+    }
+  }
+</style>

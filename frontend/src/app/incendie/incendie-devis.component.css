@@ -1,0 +1,20 @@
+/* Styles for Incendie Devis Component */
+
+/* R-1 : rangée champ + bouton (Référence crédit / Identifiant client) */
+.input-with-btn { display: flex; gap: 8px; align-items: stretch; }
+.input-with-btn input { flex: 1; }
+
+/* Bouton WS STB (permanently disabled — service non intégré, R-1) */
+.ws-icon { display: inline-block; font-size: 13px; }
+
+/* Texte d'accompagnement sous un champ (hints R-1) */
+.field-hint {
+  color: #6b5a1f;
+  background: #fbf6e4;
+  border: 1px solid #eede9f;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}

@@ -1,0 +1,91 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: bancassurance-v3
+  profiles:
+    # BancassV4 : Oracle par défaut. Surchargeable via SPRING_PROFILES_ACTIVE
+    # (ex : h2 pour un démarrage local sans base). Les connexions Oracle
+    # passent par les variables ORACLE_HOST/ORACLE_PORT/ORACLE_SERVICE/
+    # ORACLE_USER/ORACLE_PASSWORD — aucun secret dans les fichiers du projet.
+    active: ${SPRING_PROFILES_ACTIVE:oracle}
+  jpa:
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+bancassurance:
+  version: "3.9.4"
+  jwt:
+    secret: "${JWT_SECRET:change-me-in-production-min-256-bits-secret-key}"
+    expiration-ms: 43200000
+  cors:
+    allowed-origins: "http://localhost:4200,http://localhost:4201"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
+    url: jdbc:h2:mem:bancassurance;MODE=Oracle;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: none
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-oracle-h2.sql
+      data-locations: classpath:data.sql
+
+---
+spring:
+  config:
+    activate:
+      on-profile: oracle
+  datasource:
+    url: jdbc:oracle:thin:@//${ORACLE_HOST:localhost}:${ORACLE_PORT:1521}/${ORACLE_SERVICE:XEPDB1}
+    driver-class-name: oracle.jdbc.OracleDriver
+    username: ${ORACLE_USER:BANCASSURANCE_V3}
+    password: ${ORACLE_PASSWORD:}
+  jpa:
+    database-platform: org.hibernate.dialect.OracleDialect
+    hibernate:
+      ddl-auto: validate
+
+---
+# Profil sqlite : lecture/écriture sur la base BancassV3 existante
+# (C:/Bancass/BancassV3/database/bancassurance_v3.sqlite), schéma géré côté
+# Node — Hibernate ne doit ni créer ni modifier le DDL.
+spring:
+  config:
+    activate:
+      on-profile: sqlite
+  datasource:
+    # Chemin relatif au répertoire du module Maven ; surchargeable via la
+    # variable d'environnement BANCASS_DB_PATH (même sémantique que le backend Node).
+    url: "jdbc:sqlite:${BANCASS_DB_PATH:../database/bancassurance_v3.sqlite}"
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      # SQLite : verrouillage de fichier par écriture → pool minimal
+      maximum-pool-size: 1
+  jpa:
+    # Dialecte SQLite livré par hibernate-community-dialects (runtime)
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: none
+  sql:
+    init:
+      # Les scripts schema-oracle-h2.sql / data.sql sont propres aux profils h2/oracle.
+      mode: never

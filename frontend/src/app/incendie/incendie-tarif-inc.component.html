@@ -1,0 +1,118 @@
+<section class="module-page inc-tarif-page">
+  <header class="module-heading">
+    <div>
+      <div class="module-kicker">Incendie — Étape 3 : Tarif / Proposition</div>
+      <h1>Tarification Incendie</h1>
+      <p>Résultat de tarification (page Legacy sec/TarifInc.xhtml) : Prime nette, Taxe et Prime globale.</p>
+    </div>
+  </header>
+
+  @if (!devisDisponible()) {
+    <div class="notice error" role="alert">
+      Aucun devis en cours du parcours Incendie. Revenez à l'étape 2 (Devis Incendie) pour saisir l'adhésion.
+    </div>
+  }
+
+  @if (devisDisponible()) {
+
+    <!-- Numéro de police source (référence d'affichage, aucune valeur codée en dur) -->
+    @if (numeroPoliceAffiche()) {
+      <div class="notice" role="note">
+        Police source du parcours : <strong>{{ numeroPoliceAffiche() }}</strong>
+      </div>
+    }
+
+    <!-- Indisponibilité moteur de tarification (Réserve R1 : 501 grilles officielles non chargées) -->
+    @if (moteurIndisponible()) {
+      <div class="notice error" role="alert">{{ moteurMessage() }}</div>
+    }
+
+    <!-- Indétermination PPM §9 (annuaire admin inaccessible / société absente) -->
+    @if (ppmIndetermination()) {
+      <div class="notice" role="note">{{ ppmMessage() }}</div>
+    }
+
+    <!-- Écran de résultat (fidèle TarifInc.xhtml : 3 paires libellé/valeur, formats #0.000 TND) -->
+    <section class="module-card">
+      <h2>Résultat de tarification</h2>
+
+      <div class="result-grid">
+        <div class="result-row">
+          <span class="result-label danger">Prime nette&nbsp;:</span>
+          <span class="result-value danger">{{ primeNetteTexte() }}</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label info">Taxe&nbsp;:</span>
+          <span class="result-value info">{{ taxeTexte() }}</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Prime globale&nbsp;:</span>
+          <span class="result-value">{{ primeGlobaleTexte() }}</span>
+        </div>
+      </div>
+
+      <!-- Boutons d'action PPM-fidèles (TarifInc.xhtml) :
+           - PPM exact      → « Encaissement »
+           - non-PPM        → « Valider Proposition »
+           - indéterminé   → les deux masqués (notice ci-dessus, aucun état PPM inventé)
+           L'action legacy (createProposition / encaissement WS STB) n'est pas exposée par
+           le backend V3 : boutons physiquement désactivés avec titre explicatif. -->
+      @if (!ppmIndetermination()) {
+        <div class="action-buttons">
+          @if (ppmCodeExact()) {
+            <button type="button" class="module-button" disabled
+                    title="Encaissement (legacy WS STB) non exposé par le backend V3 — action indisponible.">
+              Encaissement
+            </button>
+          } @else {
+            <button type="button" class="module-button" disabled
+                    title="Valider Proposition (legacy createProposition) non exposée par le backend V3 — action indisponible.">
+              Valider Proposition
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Impression legacy (JasperReports) — la V3 n'a pas d'API d'impression :
+         boutons physiquement désactivés avec titre explicatif.
+         Quirk legacy documenté : FDR/Notice utilisent `disabled` SANS négation
+         dans TarifInc.xhtml (inversé par rapport à Imprimer Devis / Valider). -->
+    <section class="module-card">
+      <h2>Impression</h2>
+      <div class="action-buttons">
+        <button type="button" class="module-button secondary" disabled
+                title="« Imprimer Devis » (legacy generateDevis, JasperReports) — aucune API d'impression dans V3.">
+          Imprimer Devis
+        </button>
+        <button type="button" class="module-button secondary" disabled
+                title="« Imprimer FDR » (legacy JasperReports) — aucune API d'impression dans V3.">
+          Imprimer FDR
+        </button>
+        <button type="button" class="module-button secondary" disabled
+                title="« Imprimer Notice » (legacy JasperReports) — aucune API d'impression dans V3.">
+          Imprimer Notice
+        </button>
+      </div>
+    </section>
+
+    <!-- Actions de parcours -->
+    <div class="form-actions inc-actions">
+      <button type="button" class="module-button secondary" (click)="onRetour()">← Retour (Devis)</button>
+      <button type="button" class="module-button secondary"
+              (click)="recalerTarif()" [disabled]="tarificationEnCours()">
+        {{ tarificationEnCours() ? 'Tarification en cours…' : 'Calculer la prime' }}
+      </button>
+      <button type="button" class="module-button" (click)="onSuivant()">Suivant → Aliment</button>
+    </div>
+
+  }
+
+  <footer class="inc-footer">
+    <small>
+      Moteur de tarification Incendie : POST /devis/tarifier. Tant que les grilles officielles ne sont
+      pas chargées (Réserve R1), l'endpoint répond 501 : aucune prime n'est inventée, les valeurs
+      affichées « Indisponible » reflètent cet état réel.
+    </small>
+  </footer>
+</section>

@@ -1,0 +1,206 @@
+package com.bancassurance.v3.controller.v1;
+
+import com.bancassurance.v3.dto.AvDtos.AvContratCreateRequest;
+import com.bancassurance.v3.dto.AvDtos.AvContratDto;
+import com.bancassurance.v3.dto.AvDtos.AvContratPage;
+import com.bancassurance.v3.dto.AvDtos.AvDevisCreateRequest;
+import com.bancassurance.v3.dto.AvDtos.AvDevisDto;
+import com.bancassurance.v3.dto.AvDtos.AvDevisPage;
+import com.bancassurance.v3.dto.AvDtos.AvTarifRequest;
+import com.bancassurance.v3.security.UserPrincipal;
+import com.bancassurance.v3.service.AssistanceVoyageService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+
+/**
+ * Contrôleur canonique Assistance Voyage (écritures + lecture) — profils {@code oracle} et {@code h2}.
+ *
+ * <p>9 endpoints sous {@code /api/v1/assistance-voyage} :
+ * <ul>
+ *   <li>{@code POST   /devis/tarifier}     — calcul de prime (R-06 : 501 si grille absente)</li>
+ *   <li>{@code POST   /devis}              — création devis (numérotation DEV-AV-<id>, D-01)</li>
+ *   <li>{@code GET    /devis/page}         — pagination devis (1-based, max 100)</li>
+ *   <li>{@code GET    /devis/{id}}         — détail devis</li>
+ *   <li>{@code POST   /contrat}            — création contrat (numérotation POL-AV-<id>)</li>
+ *   <li>{@code GET    /contrat/page}       — pagination contrats</li>
+ *   <li>{@code GET    /contrat/{id}}       — détail contrat</li>
+ *   <li>{@code PUT    /contrat/{id}/status}— changement statut (CONTRATS_VALIDER)</li>
+ *   <li>{@code POST   /contrat/from-devis/{id}} — conversion devis→contrat (anti-double, 409)</li>
+ * </ul>
+ *
+ * <p>Habilitations (règle R-07) :
+ * <ul>
+ *   <li>Écriture : {@code SOUSCRIPTION_CREATE}</li>
+ *   <li>Lecture  : {@code CONSULTATION_CONTRATS}</li>
+ *   <li>Statut   : {@code CONTRATS_VALIDER}</li>
+ * </ul>
+ *
+ * <p>DTO {@code AvDtos} (règle R-09), scoping agence via service (règle R-10),
+ * audit automatique via {@link AuditService} (règle R-11).
+ */
+@RestController
+@RequestMapping("/api/v1/assistance-voyage")
+@Validated
+public class AssistanceVoyageV1Controller {
+
+    private final AssistanceVoyageService service;
+
+    public AssistanceVoyageV1Controller(AssistanceVoyageService service) {
+        this.service = service;
+    }
+
+    // ------------------------------------------------------------ TARIFICATION
+
+    /**
+     * Calcule la prime d'un devis Assistance Voyage.
+     *
+     * @param request dateNaissance (YYYY-MM-DD), dureeJours, formule (ex. "30J"), nombrePersonnes (défaut 1)
+     * @return prime totale (BigDecimal, 2 décimales)
+     * @throws ResponseStatusException HTTP 501 si aucune grille TARIF_ASSIST ne correspond (R-06)
+     */
+    @PostMapping("/devis/tarifier")
+    @PreAuthorize("hasAuthority('SOUSCRIPTION_CREATE')")
+    public ResponseEntity<BigDecimal> tarifierDevis(
+            @Valid @RequestBody AvTarifRequest request,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        BigDecimal prime = service.tariferDevis(request, principal);
+        return ResponseEntity.ok(prime);
+    }
+
+    // ------------------------------------------------------------ DEVIS
+
+    /**
+     * Crée un devis Assistance Voyage.
+     *
+     * @param request corps de création (règle D-01 : numérotation DEV-AV-<sourceId> si numeroPolice absent)
+     * @return le devis créé (HTTP 201)
+     */
+    @PostMapping("/devis")
+    @PreAuthorize("hasAuthority('SOUSCRIPTION_CREATE')")
+    public ResponseEntity<AvDevisDto> creerDevis(
+            @Valid @RequestBody AvDevisCreateRequest request,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        AvDevisDto dto = service.creerDevis(request, principal);
+        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+    }
+
+    /**
+     * Liste paginée des devis Assistance Voyage.
+     *
+     * @param page  numéro de page (1-based, défaut 1)
+     * @param size  taille de page (défaut 20, max 100)
+     * @return page de devis
+     */
+    @GetMapping("/devis/page")
+    @PreAuthorize("hasAuthority('CONSULTATION_CONTRATS')")
+    public ResponseEntity<AvDevisPage> listerDevis(
+            @RequestParam(defaultValue = "1") @Min(1) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(service.listerDevis(principal, page, size));
+    }
+
+    /**
+     * Détail d'un devis Assistance Voyage.
+     *
+     * @param id sourceId du devis
+     * @return le devis (HTTP 200) ou 404
+     */
+    @GetMapping("/devis/{id}")
+    @PreAuthorize("hasAuthority('CONSULTATION_CONTRATS')")
+    public ResponseEntity<AvDevisDto> getDevis(
+            @PathVariable @Positive Long id,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(service.getDevis(id, principal));
+    }
+
+    // ------------------------------------------------------------ CONTRATS
+
+    /**
+     * Crée un contrat Assistance Voyage.
+     *
+     * @param request corps de création (devisSourceId obligatoire, numérotation POL-AV-<sourceId>)
+     * @return le contrat créé (HTTP 201)
+     */
+    @PostMapping("/contrat")
+    @PreAuthorize("hasAuthority('SOUSCRIPTION_CREATE')")
+    public ResponseEntity<AvContratDto> creerContrat(
+            @Valid @RequestBody AvContratCreateRequest request,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        AvContratDto dto = service.creerContrat(request, principal);
+        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+    }
+
+    /**
+     * Liste paginée des contrats Assistance Voyage.
+     *
+     * @param page  numéro de page (1-based, défaut 1)
+     * @param size  taille de page (défaut 20, max 100)
+     * @return page de contrats
+     */
+    @GetMapping("/contrat/page")
+    @PreAuthorize("hasAuthority('CONSULTATION_CONTRATS')")
+    public ResponseEntity<AvContratPage> listerContrats(
+            @RequestParam(defaultValue = "1") @Min(1) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(service.listerContrats(principal, page, size));
+    }
+
+    /**
+     * Détail d'un contrat Assistance Voyage.
+     *
+     * @param id sourceId du contrat
+     * @return le contrat (HTTP 200) ou 404
+     */
+    @GetMapping("/contrat/{id}")
+    @PreAuthorize("hasAuthority('CONSULTATION_CONTRATS')")
+    public ResponseEntity<AvContratDto> getContrat(
+            @PathVariable @Positive Long id,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(service.getContrat(id, principal));
+    }
+
+    /**
+     * Change le statut d'un contrat Assistance Voyage.
+     *
+     * @param id          sourceId du contrat
+     * @param nouveauStatut nouveau statut (ex. VALIDE, ANNULE, EN_COURS)
+     * @return le contrat mis à jour
+     */
+    @PutMapping("/contrat/{id}/status")
+    @PreAuthorize("hasAuthority('CONTRATS_VALIDER')")
+    public ResponseEntity<AvContratDto> changerStatutContrat(
+            @PathVariable @Positive Long id,
+            @RequestParam String nouveauStatut,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return ResponseEntity.ok(service.changerStatutContrat(id, nouveauStatut, principal));
+    }
+
+    /**
+     * Convertit un devis en contrat (anti-double conversion).
+     *
+     * @param devisSourceId sourceId du devis à convertir
+     * @return le contrat créé (HTTP 201)
+     * @throws DevisNotFoundException      si devis introuvable (HTTP 404)
+     * @throws DevisDejaConvertiException  si déjà converti (HTTP 409)
+     */
+    @PostMapping("/contrat/from-devis/{id}")
+    @PreAuthorize("hasAuthority('SOUSCRIPTION_CREATE')")
+    public ResponseEntity<AvContratDto> creerContratFromDevis(
+            @PathVariable @Positive Long id,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        AvContratDto dto = service.creerContratFromDevis(id, principal);
+        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+    }
+}
