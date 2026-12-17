@@ -5,12 +5,16 @@ import com.bancassurance.v3.controller.ContratController.AnnulationRequest;
 import com.bancassurance.v3.dto.ApiDtos.PageResponse;
 import com.bancassurance.v3.dto.ProduitDtos.ContratResponseDto;
 import com.bancassurance.v3.dto.StandardPage;
-import com.bancassurance.v3.service.ContratService;
+import com.bancassurance.v3.security.JwtService;
+import com.bancassurance.v3.security.SecurityConfiguration;
 import com.bancassurance.v3.security.UserPrincipal;
+import com.bancassurance.v3.service.ContratService;
+import io.jsonwebtoken.Claims;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
@@ -35,6 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * annulation par ID numérique, alias legacy préservés.
  */
 @WebMvcTest(ContratV1Controller.class)
+@Import(SecurityConfiguration.class)
 @ActiveProfiles("h2")
 class ContratV1ControllerTest {
 
@@ -44,7 +49,20 @@ class ContratV1ControllerTest {
     @MockBean
     private ContratService contratService;
 
+    @MockBean
+    private JwtService jwtService;
+
     private static final String VALID_TOKEN = "Bearer valid.jwt.token";
+
+    private Claims mockClaims(List<String> permissions) {
+        Claims claims = mock(Claims.class);
+        when(claims.getSubject()).thenReturn("admin");
+        when(claims.get("uid", Long.class)).thenReturn(1L);
+        when(claims.get("profil", String.class)).thenReturn("ADMIN_SIEGE");
+        when(claims.get("agenceId", Long.class)).thenReturn(1L);
+        when(claims.get("permissions", List.class)).thenReturn(permissions);
+        return claims;
+    }
 
     private ContratResponseDto sampleContrat() {
         return new ContratResponseDto(
@@ -66,7 +84,9 @@ class ContratV1ControllerTest {
 
     @Test
     void rechercheSansPermissionRenvoie403() throws Exception {
-        // With mock user but without CONSULTATION_CONTRATS authority
+        Claims claims = mockClaims(List.of("OTHER_PERMISSION"));
+        when(jwtService.parseToken("valid.jwt.token")).thenReturn(claims);
+
         mockMvc.perform(get("/api/v1/contrats/recherche")
                 .header("Authorization", VALID_TOKEN))
             .andExpect(status().isForbidden());
@@ -74,16 +94,16 @@ class ContratV1ControllerTest {
 
     @Test
     void rechercheAvecPermissionRenvoieStandardPageG1() throws Exception {
+        Claims claims = mockClaims(List.of("CONSULTATION_CONTRATS", "SCOPE_ALL_AGENCIES"));
+        when(jwtService.parseToken("valid.jwt.token")).thenReturn(claims);
+
         ContratResponseDto dto = sampleContrat();
         PageResponse<ContratResponseDto> legacy = new PageResponse<>(List.of(dto), 0, 20, 1L, 1);
-        when(contratService.rechercher(any(), anyLong(), anyString(), anyString(), anyString(), anyInt(), anyInt()))
+        when(contratService.rechercher(any(), any(), any(), any(), any(), anyInt(), anyInt()))
             .thenReturn(legacy);
 
         mockMvc.perform(get("/api/v1/contrats/recherche")
-                .header("Authorization", VALID_TOKEN)
-                .with(req -> { req.setAttribute("org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication()",
-                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                        new UserPrincipal(1L, "admin", "ADMIN_SIEGE", 1L, List.of("CONSULTATION_CONTRATS", "SCOPE_ALL_AGENCIES")), null, List.of())); return req; }))
+                .header("Authorization", VALID_TOKEN))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.page").value(1))  // G1: 1-based
             .andExpect(jsonPath("$.pageSize").value(20))
@@ -96,36 +116,36 @@ class ContratV1ControllerTest {
 
     @Test
     void recherchePaginationPage1BasedParamSize() throws Exception {
+        Claims claims = mockClaims(List.of("CONSULTATION_CONTRATS", "SCOPE_ALL_AGENCIES"));
+        when(jwtService.parseToken("valid.jwt.token")).thenReturn(claims);
+
         PageResponse<ContratResponseDto> legacy = new PageResponse<>(List.of(), 1, 10, 0L, 0);
-        when(contratService.rechercher(any(), anyLong(), anyString(), anyString(), anyString(), eq(1), eq(10)))
+        when(contratService.rechercher(any(), any(), any(), any(), any(), eq(1), eq(10)))
             .thenReturn(legacy);
 
         mockMvc.perform(get("/api/v1/contrats/recherche")
                 .param("page", "2")
                 .param("size", "10")
-                .header("Authorization", VALID_TOKEN)
-                .with(req -> { req.setAttribute("org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication()",
-                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                        new UserPrincipal(1L, "admin", "ADMIN_SIEGE", 1L, List.of("CONSULTATION_CONTRATS", "SCOPE_ALL_AGENCIES")), null, List.of())); return req; }))
+                .header("Authorization", VALID_TOKEN))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.page").value(2))
             .andExpect(jsonPath("$.pageSize").value(10));
 
         // Vérifier la conversion page-1 -> page 0-based vers le service
-        verify(contratService).rechercher(any(), anyLong(), anyString(), anyString(), anyString(), eq(1), eq(10));
+        verify(contratService).rechercher(any(), any(), any(), any(), any(), eq(1), eq(10));
     }
 
     @Test
     void aliasConsultationContratsFonctionne() throws Exception {
+        Claims claims = mockClaims(List.of("CONSULTATION_CONTRATS", "SCOPE_ALL_AGENCIES"));
+        when(jwtService.parseToken("valid.jwt.token")).thenReturn(claims);
+
         PageResponse<ContratResponseDto> legacy = new PageResponse<>(List.of(sampleContrat()), 0, 20, 1L, 1);
-        when(contratService.rechercher(any(), anyLong(), anyString(), anyString(), anyString(), anyInt(), anyInt()))
+        when(contratService.rechercher(any(), any(), any(), any(), any(), anyInt(), anyInt()))
             .thenReturn(legacy);
 
         mockMvc.perform(get("/api/v1/contrats/consultation/contrats")
-                .header("Authorization", VALID_TOKEN)
-                .with(req -> { req.setAttribute("org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication()",
-                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                        new UserPrincipal(1L, "admin", "ADMIN_SIEGE", 1L, List.of("CONSULTATION_CONTRATS", "SCOPE_ALL_AGENCIES")), null, List.of())); return req; }))
+                .header("Authorization", VALID_TOKEN))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.page").value(1))
             .andExpect(jsonPath("$.items[0].numeroPolice").value("POL-2026-001"));
@@ -133,13 +153,13 @@ class ContratV1ControllerTest {
 
     @Test
     void annulerParIdNumeriqueRenvoieOkTrue() throws Exception {
+        Claims claims = mockClaims(List.of("FINANCE_ANNULATION", "SCOPE_ALL_AGENCIES"));
+        when(jwtService.parseToken("valid.jwt.token")).thenReturn(claims);
+
         mockMvc.perform(post("/api/v1/contrats/123/annulation")
                 .header("Authorization", VALID_TOKEN)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"motif\":\"Test annulation\"}")
-                .with(req -> { req.setAttribute("org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication()",
-                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                        new UserPrincipal(1L, "admin", "ADMIN_SIEGE", 1L, List.of("FINANCE_ANNULATION", "SCOPE_ALL_AGENCIES")), null, List.of())); return req; }))
+                .content("{\"motif\":\"Test annulation\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.ok").value(true));
 
@@ -148,13 +168,13 @@ class ContratV1ControllerTest {
 
     @Test
     void annulerFinanceAliasAvecContratIdNumerique() throws Exception {
+        Claims claims = mockClaims(List.of("FINANCE_ANNULATION", "SCOPE_ALL_AGENCIES"));
+        when(jwtService.parseToken("valid.jwt.token")).thenReturn(claims);
+
         mockMvc.perform(post("/api/v1/contrats/finance/annulation")
                 .header("Authorization", VALID_TOKEN)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"contratId\":456,\"motif\":\"Annulation finance\"}")
-                .with(req -> { req.setAttribute("org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication()",
-                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                        new UserPrincipal(1L, "admin", "ADMIN_SIEGE", 1L, List.of("FINANCE_ANNULATION", "SCOPE_ALL_AGENCIES")), null, List.of())); return req; }))
+                .content("{\"contratId\":456,\"motif\":\"Annulation finance\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.ok").value(true));
 
@@ -163,19 +183,15 @@ class ContratV1ControllerTest {
 
     @Test
     void routesLegacyApiContratsFonctionnentToujours() throws Exception {
-        // Vérifier que les anciennes routes /api/... existent encore (non supprimées)
-        // Ce test documente simplement la rétrocompatibilité
+        Claims claims = mockClaims(List.of("CONSULTATION_CONTRATS", "SCOPE_ALL_AGENCIES"));
+        when(jwtService.parseToken("valid.jwt.token")).thenReturn(claims);
+
         PageResponse<ContratResponseDto> legacy = new PageResponse<>(List.of(), 0, 20, 0L, 0);
-        when(contratService.rechercher(any(), anyLong(), anyString(), anyString(), anyString(), anyInt(), anyInt()))
+        when(contratService.rechercher(any(), any(), any(), any(), any(), anyInt(), anyInt()))
             .thenReturn(legacy);
 
-        // Note: le test réel des routes legacy se fait via OracleH2IntegrationTest qui teste /api/contrats/recherche
-        // Ici on vérifie juste que le v1 controller n'a pas cassé le contexte
         mockMvc.perform(get("/api/v1/contrats/recherche")
-                .header("Authorization", VALID_TOKEN)
-                .with(req -> { req.setAttribute("org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication()",
-                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                        new UserPrincipal(1L, "admin", "ADMIN_SIEGE", 1L, List.of("CONSULTATION_CONTRATS", "SCOPE_ALL_AGENCIES")), null, List.of())); return req; }))
+                .header("Authorization", VALID_TOKEN))
             .andExpect(status().isOk());
     }
 }

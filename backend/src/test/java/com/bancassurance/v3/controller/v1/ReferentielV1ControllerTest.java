@@ -8,22 +8,26 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.bancassurance.v3.security.JwtService;
+
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
  * Tests MockMvc pour ReferentielV1Controller (/api/v1/referentiels).
- * Vérifie : pas d'auth requise (referentiels publics), agrégat, listes individuelles.
+ * Vérifie : auth requise (anyRequest().authenticated()), agrégat, listes individuelles.
  */
 @WebMvcTest(ReferentielV1Controller.class)
 @ActiveProfiles("h2")
+@WithMockUser(authorities = "CONSULTATION_CONTRATS")
 class ReferentielV1ControllerTest {
 
     @Autowired
@@ -31,6 +35,9 @@ class ReferentielV1ControllerTest {
 
     @MockBean
     private ReferentielController legacyReferentiels;
+
+    @MockBean
+    private JwtService jwtService;
 
     @Test
     void referentielsAgregatSansAuthRenvoie200() throws Exception {

@@ -107,7 +107,7 @@ class AssistanceVoyageV1ControllerIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}")
                 .with(csrf()))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized());
     }
 
     @Test

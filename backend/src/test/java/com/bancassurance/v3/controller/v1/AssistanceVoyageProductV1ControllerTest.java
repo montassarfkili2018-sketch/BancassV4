@@ -122,12 +122,12 @@ class AssistanceVoyageProductV1ControllerTest {
 
     @Test
     void creerDevisSansTokenRenvoie403() throws Exception {
-        // anonymous activé → pas de contexte = 403 (@PreAuthorize refuse), pas 401.
+        // anonymous activé → pas de contexte = 401 (HttpStatusEntryPoint), pas 403.
         mockMvc.perform(post("/api/v1/produits/assistance-voyage/devis")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}")
                 .with(csrf()))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -161,9 +161,9 @@ class AssistanceVoyageProductV1ControllerTest {
 
     @Test
     void listerDevisSansTokenRenvoie403() throws Exception {
-        // anonymous activé → pas de contexte = 403, pas 401.
+        // anonymous activé → pas de contexte = 401 (HttpStatusEntryPoint), pas 403.
         mockMvc.perform(get("/api/v1/produits/assistance-voyage/devis"))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized());
     }
 
     @Test

@@ -7,25 +7,35 @@ import com.bancassurance.v3.dto.DocumentDtos.DocumentUploadRequest;
 import com.bancassurance.v3.dto.StandardPage;
 import com.bancassurance.v3.entity.DocumentPiece;
 import com.bancassurance.v3.repository.DocumentPieceRepository;
+import com.bancassurance.v3.security.JwtService;
+import com.bancassurance.v3.security.SecurityConfiguration;
 import com.bancassurance.v3.security.UserPrincipal;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+import io.jsonwebtoken.Claims;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -35,6 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * POST 200 objet nu (G2), PATCH validation objet nu, mapping fichierDataUrl <-> contenuBase64.
  */
 @WebMvcTest(DocumentV1Controller.class)
+@Import(SecurityConfiguration.class)
 @ActiveProfiles("h2")
 class DocumentV1ControllerTest {
 
@@ -47,7 +58,25 @@ class DocumentV1ControllerTest {
     @MockBean
     private DocumentPieceRepository documentRepository;
 
+    @MockBean
+    private JwtService jwtService;
+
     private static final String VALID_TOKEN = "Bearer valid.jwt.token";
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
+
+    private Claims mockClaims(List<String> permissions) {
+        Claims claims = mock(Claims.class);
+        when(claims.getSubject()).thenReturn("admin");
+        when(claims.get("uid", Long.class)).thenReturn(1L);
+        when(claims.get("profil", String.class)).thenReturn("ADMIN_SIEGE");
+        when(claims.get("agenceId", Long.class)).thenReturn(1L);
+        when(claims.get("permissions", List.class)).thenReturn(permissions);
+        return claims;
+    }
 
     private DocumentDto sampleDocument() {
         return new DocumentDto(
@@ -82,6 +111,9 @@ class DocumentV1ControllerTest {
 
     @Test
     void listerSansPermissionRenvoie403() throws Exception {
+        Claims claims = mockClaims(List.of("OTHER_PERMISSION"));
+        when(jwtService.parseToken("valid.jwt.token")).thenReturn(claims);
+
         mockMvc.perform(get("/api/v1/documents")
                 .header("Authorization", VALID_TOKEN))
             .andExpect(status().isForbidden());
@@ -89,18 +121,18 @@ class DocumentV1ControllerTest {
 
     @Test
     void listerAvecPermissionRetourneStandardPageG1() throws Exception {
+        Claims claims = mockClaims(List.of("CONSULTATION_CONTRATS", "SCOPE_ALL_AGENCIES"));
+        when(jwtService.parseToken("valid.jwt.token")).thenReturn(claims);
+
         DocumentPiece piece = samplePiece();
         PageImpl<DocumentPiece> page = new PageImpl<>(List.of(piece), PageRequest.of(0, 10), 1);
-        when(documentRepository.searchScoped(anyLong(), anyString(), anyString(), any(PageRequest.class)))
+        when(documentRepository.searchScoped(any(), any(), any(), any(PageRequest.class)))
             .thenReturn(page);
 
         mockMvc.perform(get("/api/v1/documents")
                 .param("page", "1")
                 .param("size", "10")
-                .header("Authorization", VALID_TOKEN)
-                .with(req -> { req.setAttribute("org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication()",
-                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                        new UserPrincipal(1L, "admin", "ADMIN_SIEGE", 1L, List.of("CONSULTATION_CONTRATS", "SCOPE_ALL_AGENCIES")), null, List.of())); return req; }))
+                .header("Authorization", VALID_TOKEN))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.page").value(1))
             .andExpect(jsonPath("$.pageSize").value(10))
@@ -112,26 +144,29 @@ class DocumentV1ControllerTest {
 
     @Test
     void listerPaginationPage2Size5ConvertitCorrectement() throws Exception {
+        Claims claims = mockClaims(List.of("CONSULTATION_CONTRATS", "SCOPE_ALL_AGENCIES"));
+        when(jwtService.parseToken("valid.jwt.token")).thenReturn(claims);
+
         PageImpl<DocumentPiece> page = new PageImpl<>(List.of(), PageRequest.of(1, 5), 0);
-        when(documentRepository.searchScoped(anyLong(), anyString(), anyString(), eq(PageRequest.of(1, 5))))
+        when(documentRepository.searchScoped(any(), any(), any(), eq(PageRequest.of(1, 5))))
             .thenReturn(page);
 
         mockMvc.perform(get("/api/v1/documents")
                 .param("page", "2")
                 .param("size", "5")
-                .header("Authorization", VALID_TOKEN)
-                .with(req -> { req.setAttribute("org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication()",
-                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                        new UserPrincipal(1L, "admin", "ADMIN_SIEGE", 1L, List.of("CONSULTATION_CONTRATS", "SCOPE_ALL_AGENCIES")), null, List.of())); return req; }))
+                .header("Authorization", VALID_TOKEN))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.page").value(2))
             .andExpect(jsonPath("$.pageSize").value(5));
 
-        verify(documentRepository).searchScoped(anyLong(), anyString(), anyString(), eq(PageRequest.of(1, 5)));
+        verify(documentRepository).searchScoped(any(), any(), any(), eq(PageRequest.of(1, 5)));
     }
 
     @Test
     void deposerPieceRetourne200ObjetNuG2() throws Exception {
+        Claims claims = mockClaims(List.of("DOCUMENTS_UPLOAD", "SCOPE_ALL_AGENCIES"));
+        when(jwtService.parseToken("valid.jwt.token")).thenReturn(claims);
+
         DocumentPiece saved = new DocumentPiece();
         saved.setId(1L);
         saved.setContratId("POL-10");
@@ -161,10 +196,7 @@ class DocumentV1ControllerTest {
                         "fichierDataUrl": "base64content",
                         "commentaire": "Test"
                     }
-                    """)
-                .with(req -> { req.setAttribute("org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication()",
-                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                        new UserPrincipal(1L, "admin", "ADMIN_SIEGE", 1L, List.of("DOCUMENTS_UPLOAD", "SCOPE_ALL_AGENCIES")), null, List.of())); return req; }))
+                    """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(1L))
             .andExpect(jsonPath("$.fichierDataUrl").value("base64content"))
@@ -178,6 +210,9 @@ class DocumentV1ControllerTest {
 
     @Test
     void validerPieceRetourne200ObjetNuG2() throws Exception {
+        Claims claims = mockClaims(List.of("DOCUMENTS_VALIDATE", "SCOPE_ALL_AGENCIES"));
+        when(jwtService.parseToken("valid.jwt.token")).thenReturn(claims);
+
         DocumentPiece saved = new DocumentPiece();
         saved.setId(1L);
         saved.setContratId("POL-10");
@@ -197,10 +232,7 @@ class DocumentV1ControllerTest {
         mockMvc.perform(patch("/api/v1/documents/1/validation")
                 .header("Authorization", VALID_TOKEN)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"statut\":\"VALIDE\",\"commentaire\":\"OK\"}")
-                .with(req -> { req.setAttribute("org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication()",
-                    new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                        new UserPrincipal(1L, "admin", "ADMIN_SIEGE", 1L, List.of("DOCUMENTS_VALIDATE", "SCOPE_ALL_AGENCIES")), null, List.of())); return req; }))
+                .content("{\"statut\":\"VALIDE\",\"commentaire\":\"OK\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(1L))
             .andExpect(jsonPath("$.statutValidation").value("EN_ATTENTE")); // from sampleDocument

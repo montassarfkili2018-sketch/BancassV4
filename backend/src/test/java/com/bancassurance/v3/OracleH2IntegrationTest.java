@@ -25,9 +25,9 @@ class OracleH2IntegrationTest {
     @Test
     void endpointsMetierExigentAuthentification() throws Exception {
         mockMvc.perform(get("/api/contrats/recherche"))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized());
 
         mockMvc.perform(get("/api/admin/utilisateurs"))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized());
     }
 }
