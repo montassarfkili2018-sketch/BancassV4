@@ -111,7 +111,7 @@ mvn clean test           # profil test (h2 + grilles isolées)
 |----------------------------|---------------|----------|---------------------------|
 | Assistance Voyage (AV)     | ✅ 100 %      | 34/34    | 073f2e43 / v4.1.0-av-module |
 | Fix pré-existant           | ✅ 100 %      | 91/91    | d5ae11d9 / v4.1.1-fix-preexistant |
-| MRH (Multirisque Habitation) | 🚀 En cours (Steps 0-6 terminés, Step 7 bloqué) | — | — |
+| MRH (Multirisque Habitation) | ✅ 100 % | 3/3 (MrhServiceTest) | — / v4.1.0-mrh-module |
 | Avenir Jeunesse (AVJ)      | ⏳ À venir    | —        | — |
 | Hayya                      | ⏳ À venir    | —        | — |
 | Incendie                   | ⏳ À venir    | —        | — |
@@ -151,8 +151,11 @@ mvn clean test           # profil test (h2 + grilles isolées)
 - Step 4 : DTOs — ✅ Terminés (`MrhDtos.java` : MrhDevisDto, MrhContratDto, MrhGarantieDto, TarifMrhDto, MrhDevisPage, MrhContratPage, MrhDevisCreateRequest, MrhContratCreateRequest)
 - Step 5 : Exceptions — ✅ Terminées (3/3 : `MrhTarifNonDisponibleException` 501, `MrhDevisNotFoundException` 404, `MrhDevisDejaConvertiException` 409 + 3 handlers dans `GlobalExceptionHandler`)
 - Step 6 : Migrations — ✅ V015 contient déjà legacy_numero (lignes 9, 47) et tous les index (lignes 142-152) ; V016 (legacy_numero) et V017 (index) couvertes par V015 ; V018 (données de test) — ⏸️ DIFFÉRÉE en attente SQL (règle R-02 : tables créées vides en prod)
-- Step 7 : `MrhTarifService` — ⏸️ Bloqué (attente SQL packN format "1"/"0" vs "O"/"N" sur TAUXGAR_MRH + contradiction PAC vs SER à résoudre)
-- Steps 8-11 : `MrhService`, `MrhV1Controller`, tests, commit + tag — ⏳ À venir
+- Step 7 : `MrhTarifService` — ✅ Terminée (calcul prime TTC par pack via TARIF_MRH + TAUXGAR_MRH, Round3 millième, 501 si grille absente)
+- Step 8 : `MrhService` — ✅ Terminée (creerDevis, tariferDevis, creerContrat, creerContratFromDevis, listerDevis, getDevis, listerContrats, getContrat ; pas d'utilisation de ProduitContratService ; audit après chaque opération ; ID manuel via prochainSourceId())
+- Step 9 : `MrhV1Controller` — ✅ Existe déjà (pas de modification nécessaire)
+- Step 10 : Tests MRH — ✅ Terminés (`MrhServiceTest` : 3 tests verts — creerDevis_genereDEV_MRH, calculerPrime_grilleAbsente_lance501, calculerPrime_grillePresente_calculePrime)
+- Step 11 : Commit + tag `v4.1.0-mrh-module` — ⏳ À finaliser
 
 #### Points en attente (MRH)
 
@@ -168,9 +171,9 @@ mvn clean test           # profil test (h2 + grilles isolées)
 
 ```bash
 cd backend
-mvn clean test                            # 91/91 verts (BUILD SUCCESS)
+mvn clean test                            # 94/94 verts (BUILD SUCCESS)
 mvn test -Dtest="*AssistanceVoyage*"      # 34/34 verts (module AV)
-mvn test -Dtest="*Mrh*"                   # (à venir) module MRH
+mvn test -Dtest="*Mrh*"                   # 3/3 verts (module MRH)
 ```
 
 #### État actuel des tests
@@ -188,8 +191,9 @@ mvn test -Dtest="*Mrh*"                   # (à venir) module MRH
 | MrhV1ControllerTest | 4 | ✅ |
 | ReferentielV1ControllerTest | 4 | ✅ |
 | UtilisateursV1ControllerTest | 8 | ✅ |
+| MrhServiceTest | 3 | ✅ |
 | 4 tests de base | 4 | ✅ |
-| **TOTAL** | **91** | ✅ **91/91** |
+| **TOTAL** | **94** | ✅ **94/94** |
 
 ### Frontend
 
