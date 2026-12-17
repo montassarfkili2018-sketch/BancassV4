@@ -76,6 +76,25 @@ public class GlobalExceptionHandler {
     // (plus spécifiques que handleStatus ci-dessus ; Spring les privilégie par type)
     // Spring Security gère déjà 401/403 au niveau des filtres : ces handlers ne les écrasent pas.
 
+    // --- MRH : handlers explicites pour les exceptions métier Multirisque Habitation ---
+    @ExceptionHandler(MrhTarifNonDisponibleException.class)
+    public ResponseEntity<ApiErrorResponse> handleMrhTarifNonDisponible(MrhTarifNonDisponibleException ex, HttpServletRequest req) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        return build(status, ex.getReason() != null ? ex.getReason() : status.getReasonPhrase(), req.getRequestURI(), List.of());
+    }
+
+    @ExceptionHandler(MrhDevisNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleMrhDevisNotFound(MrhDevisNotFoundException ex, HttpServletRequest req) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        return build(status, ex.getReason() != null ? ex.getReason() : status.getReasonPhrase(), req.getRequestURI(), List.of());
+    }
+
+    @ExceptionHandler(MrhDevisDejaConvertiException.class)
+    public ResponseEntity<ApiErrorResponse> handleMrhDevisDejaConverti(MrhDevisDejaConvertiException ex, HttpServletRequest req) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        return build(status, ex.getReason() != null ? ex.getReason() : status.getReasonPhrase(), req.getRequestURI(), List.of());
+    }
+
     @ExceptionHandler(TarifNonDisponibleException.class)
     public ResponseEntity<ApiErrorResponse> handleTarifNonDisponible(TarifNonDisponibleException ex, HttpServletRequest req) {
         HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
