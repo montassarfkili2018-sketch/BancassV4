@@ -177,5 +177,6 @@ export interface MrhWizardData {
   taxe?: number; // taxes backend
   primeGlobale?: number; // primeTtc backend
   tarifCalcule: boolean; // false tant qu'aucune réponse backend réelle n'existe
+  statut?: string; // statut du contrat apres souscription (ContratResponseDto.statut)
   tarifMessage?: string;
 }
