@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.bancassurance.v3.controller.v1.AssistanceVoyageV1ControllerIntegrationTest
--------------------------------------------------------------------------------
-Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.793 s -- in com.bancassurance.v3.controller.v1.AssistanceVoyageV1ControllerIntegrationTest
