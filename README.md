@@ -2,7 +2,7 @@
 
 Projet bancaire de gestion des produits d'assurance, dérivé de BancassV3,
 ciblant une base de données **Oracle** (base LEGACY existante). Backend
-**Spring Boot 3.4.2** (Java 17) + Frontend **Angular 19**.
+**Spring Boot 3.4.2** (Java 21) + Frontend **Angular 19**.
 
 > ## ⚠️ ATTENTION — ÉTAT PRÉ-PIVOT
 >
@@ -48,7 +48,7 @@ ciblant une base de données **Oracle** (base LEGACY existante). Backend
 ```
 BancassV4/
 ├── frontend/          Application Angular 19 (sources + package.json + lock)
-├── backend/           Spring Boot 3.4.2 / Java 17 (Maven)
+├── backend/           Spring Boot 3.4.2 / Java 21 (Maven)
 │   ├── src/main/java/ Code métier + contrôleurs + services + entités
 │   ├── src/main/resources/ application.yml + fichiers DDL (db/migration, pas de Flyway)
 │   ├── src/test/java/ Tests d'intégration + unitaires
@@ -66,7 +66,7 @@ BancassV4/
 
 ## Prérequis
 
-- **JDK 17** (ou 21)
+- **JDK 21** (ou 17)
 - **Maven 3.9+**
 - **Node.js 22.5+** (pour `node:sqlite` en V3, non requis pour V4)
 - **npm 10+**
