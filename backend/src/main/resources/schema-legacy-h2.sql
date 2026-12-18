@@ -278,6 +278,28 @@ CREATE TABLE QUALITE (
     QUALITE      VARCHAR2(4000)
 );
 
+-- REF_PROFESSIONS — référentiel des professions (lecture seule, code PK)
+CREATE TABLE REF_PROFESSIONS (
+    CODE     VARCHAR2(30) PRIMARY KEY,
+    LIBELLE  VARCHAR2(120) NOT NULL,
+    ACTIF    NUMBER(1) DEFAULT 1 NOT NULL
+);
+
+-- REF_TYPES_RUE — référentiel des types de voie (lecture seule, code PK)
+CREATE TABLE REF_TYPES_RUE (
+    CODE     VARCHAR2(20) PRIMARY KEY,
+    LIBELLE  VARCHAR2(80) NOT NULL
+);
+
+-- REF_LOCALITES — référentiel des localités (PK ID, séquence SEQ_LOCALITES)
+CREATE SEQUENCE SEQ_LOCALITES START WITH 1 INCREMENT BY 1;
+CREATE TABLE REF_LOCALITES (
+    ID          NUMBER(19)  DEFAULT SEQ_LOCALITES.NEXTVAL PRIMARY KEY,
+    CODE_POSTAL VARCHAR2(12) NOT NULL,
+    VILLE       VARCHAR2(100) NOT NULL,
+    REGION      VARCHAR2(100) NOT NULL
+);
+
 -- ----------------------------------------------------------------------------
 -- 2. MRH — tables d'affaires (MrhDevis → PROPOSITION, MrhContrat → ADHESION,
 --     MrhGarantie → GARANTIE_MRH, MrhDetail → DETAIL_MRH)
