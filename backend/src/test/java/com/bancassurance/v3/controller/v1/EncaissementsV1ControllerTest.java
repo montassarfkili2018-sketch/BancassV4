@@ -14,7 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -53,13 +53,13 @@ class EncaissementsV1ControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private EncaissementsController legacyEncaissements;
 
-    @MockBean
+    @MockitoBean
     private com.bancassurance.v3.service.EncaissementsService encaissementsService;
 
-    @MockBean
+    @MockitoBean
     private JwtService jwtService;
 
     private static final String VALID_TOKEN = "Bearer valid.jwt.token";

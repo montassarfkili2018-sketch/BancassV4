@@ -13,7 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Tests MockMvc pour AuthV1Controller (/api/v1/auth).
  * Vérifie : 401 sans token, 403 sans permission, routes legacy préservées, formats réponse G2.
- * Stratégie A : mock JwtService via @MockBean, le vrai JwtAuthenticationFilter s'exécute,
+ * Stratégie A : mock JwtService via @MockitoBean, le vrai JwtAuthenticationFilter s'exécute,
  * parse le JWT mocké et peuple SecurityContextHolder avec UserPrincipal.
  */
 @WebMvcTest(AuthV1Controller.class)
@@ -43,10 +43,10 @@ class AuthV1ControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private AuthController legacyAuth;
 
-    @MockBean
+    @MockitoBean
     private JwtService jwtService;
 
     private static final String VALID_TOKEN = "Bearer valid.jwt.token";

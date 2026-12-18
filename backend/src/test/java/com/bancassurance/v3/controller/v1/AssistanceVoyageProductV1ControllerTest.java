@@ -12,7 +12,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -39,7 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * - @WebMvcTest ne charge que le contrôleur sous test ; @Import(SecurityConfiguration.class)
  *   rétablit la chaîne de sécurité du main (@EnableMethodSecurity, @PreAuthorize,
  *   anyRequest().authenticated(), CSRF désactivé, anonymous activé).
- * - JwtService mocké (@MockBean) pour que le contexte charge sans dépendre de
+ * - JwtService mocké (@MockitoBean) pour que le contexte charge sans dépendre de
  *   la propriété bancassurance.jwt.secret.
  * - SecurityContext injecté directement via authAs() (contourne le filtre JWT :
  *   pas d'UnfinishedStubbing, pas de flakiness liée au parse de token).
@@ -63,10 +63,10 @@ class AssistanceVoyageProductV1ControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private ProduitContratService produitService;
 
-    @MockBean
+    @MockitoBean
     private JwtService jwtService;
 
     private DevisResponseDto sampleDevis() {
