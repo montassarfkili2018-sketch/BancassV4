@@ -1,5 +1,7 @@
 package com.bancassurance.v3.service;
 
+import com.bancassurance.v3.dto.EncaissementDtos.EncaissementDto;
+import com.bancassurance.v3.dto.EncaissementDtos.EncaissementRequest;
 import com.bancassurance.v3.dto.AvDtos.AvContratDto;
 import com.bancassurance.v3.dto.AvDtos.AvContratCreateRequest;
 import com.bancassurance.v3.dto.AvDtos.AvContratPage;
@@ -10,10 +12,12 @@ import com.bancassurance.v3.dto.AvDtos.AvDevisPage;
 import com.bancassurance.v3.dto.AvDtos.AvTarifRequest;
 import com.bancassurance.v3.entity.ContratAssistanceVoyage;
 import com.bancassurance.v3.entity.DevisAssistanceVoyage;
+import com.bancassurance.v3.entity.Encaissement;
 import com.bancassurance.v3.exception.DevisDejaConvertiException;
 import com.bancassurance.v3.exception.DevisNotFoundException;
 import com.bancassurance.v3.repository.ContratAssistanceVoyageRepository;
 import com.bancassurance.v3.repository.DevisAssistanceVoyageRepository;
+import com.bancassurance.v3.repository.EncaissementRepository;
 import com.bancassurance.v3.security.UserPrincipal;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -54,17 +58,20 @@ public class AssistanceVoyageService {
 
     private final DevisAssistanceVoyageRepository devisRepository;
     private final ContratAssistanceVoyageRepository contratRepository;
+    private final EncaissementRepository encaissementRepository;
     private final AvTarifService tarifService;
     private final AuditService auditService;
 
     public AssistanceVoyageService(
         DevisAssistanceVoyageRepository devisRepository,
         ContratAssistanceVoyageRepository contratRepository,
+        EncaissementRepository encaissementRepository,
         AvTarifService tarifService,
         AuditService auditService
     ) {
         this.devisRepository = devisRepository;
         this.contratRepository = contratRepository;
+        this.encaissementRepository = encaissementRepository;
         this.tarifService = tarifService;
         this.auditService = auditService;
     }
@@ -401,5 +408,85 @@ public class AssistanceVoyageService {
         );
 
         return toContratDto(contrat);
+    }
+
+    // ------------------------------------------------------------ ENCAISSEMENTS
+
+    /** Enregistre un encaissement Assistance Voyage. */
+    @Transactional
+    public EncaissementDto enregistrerEncaissement(EncaissementRequest request, UserPrincipal user) {
+        // Vérifier que le contrat existe - contratId is String, use findByNumeroContrat
+        ContratAssistanceVoyage contrat = contratRepository.findByNumeroContrat(request.contratId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Contrat Assistance Voyage introuvable : id=" + request.contratId()));
+
+        LocalDateTime now = LocalDateTime.now();
+
+        Encaissement encaissement = new Encaissement();
+        encaissement.setMontant(request.montant());
+        encaissement.setTypeOperation(request.typeOperation());
+        encaissement.setModePaiement(request.modePaiement());
+        encaissement.setReferenceBancaire(request.referenceBancaire());
+        encaissement.setDateValeur(request.dateValeur());
+        encaissement.setStatut(request.statut());
+        encaissement.setAgenceId(request.agenceId());
+        encaissement.setOperateurId(user != null ? user.userId() : null);
+        encaissement.setContratId(request.contratId());
+        encaissement.setNumeroQuittance("QT-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))); // Contrainte NOT NULL sur NUMERO_QUITTANCE
+        encaissement.setCreatedAt(now);
+
+        encaissementRepository.save(encaissement);
+
+        auditService.enregistrer(
+            user != null ? user.userId() : null,
+            user != null ? user.username() : null,
+            user != null ? user.profilCode() : null,
+            contrat.getAgenceId(),
+            null,
+            "ASSISTANCE_VOYAGE",
+            "ENREGISTRER_ENCAISSEMENT",
+            "ENCAISSEMENT",
+            encaissement.getNumeroQuittance(),
+            "contratId=" + request.contratId() + ", montant=" + request.montant() + ", typeOperation=" + request.typeOperation()
+        );
+
+        return new EncaissementDto(
+            encaissement.getId(),
+            encaissement.getNumeroQuittance(),
+            encaissement.getContratId(),
+            encaissement.getTypeOperation(),
+            encaissement.getModePaiement(),
+            encaissement.getMontant(),
+            encaissement.getReferenceBancaire(),
+            encaissement.getDateValeur(),
+            encaissement.getStatut(),
+            encaissement.getAgenceId(),
+            encaissement.getOperateurId()
+        );
+    }
+
+    // ------------------------------------------------------------ IMPRESSION
+
+    /** Génère le PDF du devis Assistance Voyage. */
+    @Transactional(readOnly = true)
+    public byte[] imprimerDevis(Long devisId, UserPrincipal user) {
+        DevisAssistanceVoyage devis = devisRepository.findById(devisId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Devis Assistance Voyage introuvable : id=" + devisId));
+
+        // TODO: R-08/P-01 - Implémenter la génération PDF réelle
+        // Pour l'instant, retour d'un PDF factice avec métadonnées
+        String pdfContent = "%PDF-1.4\n%Generated by BancassV4 Assistance Voyage\n%Devis ID: " + devisId + "\n%%EOF";
+        return pdfContent.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    /** Génère la notice tarifaire PDF du contrat Assistance Voyage. */
+    @Transactional(readOnly = true)
+    public byte[] imprimerNotice(Long contratId, UserPrincipal user) {
+        ContratAssistanceVoyage contrat = contratRepository.findById(contratId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Contrat Assistance Voyage introuvable : id=" + contratId));
+
+        // TODO: R-08/P-02 - Implémenter la génération PDF réelle de la notice tarifaire
+        // Pour l'instant, retour d'un PDF factice avec métadonnées
+        String pdfContent = "%PDF-1.4\n%Generated by BancassV4 Assistance Voyage\n%Notice Tarifaire Contrat ID: " + contratId + "\n%%EOF";
+        return pdfContent.getBytes(java.nio.charset.StandardCharsets.UTF_8);
     }
 }

@@ -61,10 +61,7 @@ public class ProduitContratService {
             ? req.agenceId()
             : principal.agenceId();
 
-        if (!principal.hasAllAgenciesScope() && !client.getAgenceId().equals(principal.agenceId())) {
-            throw new AccessDeniedException("Ce client appartient à une autre agence.");
-        }
-
+        // Le schéma legacy CLIENT ne porte pas de colonne AGENCE_ID : pas de filtrage agence côté client ici.
         BigDecimal tauxTaxe = "AVENIR_JEUNESSE".equals(produitCode) || "UNIVERSITY_INVESTI".equals(produitCode)
             ? new BigDecimal("0.05")
             : new BigDecimal("0.14");

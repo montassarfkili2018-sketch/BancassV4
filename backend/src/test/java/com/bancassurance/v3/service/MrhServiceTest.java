@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,48 +59,60 @@ class MrhServiceTest {
 
     private MrhDevisCreateRequest reqDevis() {
         return new MrhDevisCreateRequest(
-            1L, "Tunis", BigDecimal.valueOf(100000), BigDecimal.valueOf(20000),
-            12, "2026-12-17", "2027-12-17", "12345678901234567890",
-            "ETU", false, false, false, false, false, false, false,
-            BigDecimal.ZERO, BigDecimal.ZERO
+            "PROP-001",
+            BigDecimal.valueOf(100000),
+            BigDecimal.valueOf(150.000),
+            BigDecimal.valueOf(150.000),
+            LocalDate.now(),
+            LocalDate.now().plusYears(1),
+            "BROUILLON",
+            "MRH",
+            "POL-001",
+            1L,
+            3L,
+            1L,
+            1L,
+            "ANNUEL"
         );
     }
 
     @Test
     void creerDevis_genereDEV_MRH() {
-        when(devisRepository.prochainSourceId()).thenReturn(1L);
-        when(tarifService.calculerPrime(eq("ETU"), any())).thenReturn(BigDecimal.valueOf(150.000));
+        when(tarifService.calculerPrime(eq("PAC"), any())).thenReturn(BigDecimal.valueOf(150.000));
+        when(devisRepository.existsByNProposition("PROP-001")).thenReturn(false);
 
         var dto = mrhService.creerDevis(reqDevis(), admin());
 
-        assertEquals("DEV-MRH-1", dto.numeroDevis());
-        assertEquals(1L, dto.sourceId());
+        assertEquals("PROP-001", dto.nProposition());
+        assertEquals(150.000, dto.primeTot().doubleValue());
         verify(devisRepository).save(any());
         verify(auditService).enregistrer(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
     void calculerPrime_grilleAbsente_lance501() {
-        when(tarifMrhRepository.findByPackCode(eq("INCONNU"))).thenReturn(Optional.empty());
+        when(tarifMrhRepository.findFirstByOrderByIdTarifMrhAsc()).thenReturn(Optional.empty());
 
         MrhDevisCreateRequest req = reqDevis();
 
         assertThrows(MrhTarifNonDisponibleException.class, () ->
-            mrhTarifService.calculerPrime("INCONNU", req)
+            mrhTarifService.calculerPrime("PAC", req)
         );
     }
 
     @Test
     void calculerPrime_grillePresente_calculePrime() {
         TarifMrh grille = new TarifMrh();
-        grille.setActif(true);
         grille.setPrixPiece(BigDecimal.valueOf(100.000));
+        grille.setPrmAssh(BigDecimal.ZERO);
+        grille.setPrmScolaire(BigDecimal.ZERO);
+        grille.setRedAppartement(BigDecimal.ZERO);
+        grille.setMajorInhab(BigDecimal.ZERO);
 
-        when(tarifMrhRepository.findByPackCode(eq("ETU"))).thenReturn(Optional.of(grille));
-        when(tauxgarMrhRepository.findByPackCodeAndActifTrueOrderByOrdreAffichage(eq("ETU")))
-            .thenReturn(List.of());
+        when(tarifMrhRepository.findFirstByOrderByIdTarifMrhAsc()).thenReturn(Optional.of(grille));
+        when(tauxgarMrhRepository.findAll()).thenReturn(List.of());
 
-        BigDecimal prime = mrhTarifService.calculerPrime("ETU", reqDevis());
+        BigDecimal prime = mrhTarifService.calculerPrime("PAC", reqDevis());
 
         assertEquals(BigDecimal.valueOf(100.000).setScale(3), prime);
     }

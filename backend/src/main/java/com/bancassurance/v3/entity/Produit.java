@@ -35,5 +35,5 @@ public class Produit {
     private BigDecimal capitalMax;
 
     @Column(name = "ACTIF", nullable = false)
-    private Boolean actif = true;
+    private Integer actif = 1;
 }

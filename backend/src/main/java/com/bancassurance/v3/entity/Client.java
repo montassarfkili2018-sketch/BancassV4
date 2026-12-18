@@ -7,54 +7,102 @@ import java.time.LocalDateTime;
 
 @Data
 @Entity
-@Table(name = "CLIENTS")
+@Table(name = "CLIENT")
 public class Client implements Serializable {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_clients")
-    @SequenceGenerator(name = "seq_clients", sequenceName = "SEQ_CLIENTS", allocationSize = 1)
-    @Column(name = "ID")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_client")
+    @SequenceGenerator(name = "id_client", sequenceName = "ID_CLIENT", allocationSize = 1)
+    @Column(name = "ID_CLIENT")
     private long idClient;
 
-    @Version
-    @Column(name = "VERSION", nullable = false)
-    private Long version = 0L;
+    @Column(name = "TYPE_DOC")
+    private String typeDoc; // CIN, PASSEPORT, RC
 
-    @Column(name = "TYPE_PIECE_IDENTITE", nullable = false)
-    private String typePieceIdentite; // CIN, PASSEPORT, RC
+    @Column(name = "IDENTIFIANT", nullable = false, unique = true)
+    private String identifiant;
 
-    @Column(name = "NUMERO_PIECE_IDENTITE", nullable = false, unique = true)
-    private String numeroPieceIdentite;
+    @Column(name = "NOM_CLIENT", nullable = false)
+    private String nomClient;
 
-    @Column(name = "NOM_COMPLET", nullable = false)
-    private String nomComplet;
+    @Column(name = "PRENOM_CLIENT")
+    private String prenomClient;
 
-    @Column(name = "TELEPHONE", nullable = false)
-    private String telephone;
+    @Column(name = "TEL")
+    private String tel;
 
-    @Column(name = "EMAIL")
-    private String email;
+    @Column(name = "MAIL")
+    private String mail;
 
-    @Column(name = "PROFESSION_CODE")
-    private String professionCode;
+    @Column(name = "ID_PROFESSION")
+    private Long idProfession;
 
-    @Column(name = "TYPE_RUE_CODE")
-    private String typeRueCode;
+    @Column(name = "TYPE_VOIE")
+    private Long typeVoie;
 
-    @Column(name = "ADRESSE_LIGNE")
-    private String adresseLigne;
+    @Column(name = "ADR_CLIENT")
+    private String adrClient;
 
-    @Column(name = "CODE_POSTAL")
-    private String codePostal;
+    @Column(name = "CODE_P")
+    private String codeP;
 
-    @Column(name = "VILLE", nullable = false)
-    private String ville;
+    @Column(name = "NCOMPTE")
+    private String ncompte;
 
-    @Column(name = "AGENCE_ID", nullable = false)
-    private Long agenceId;
+    @Column(name = "GOUVER")
+    private String gouver;
 
-    @Column(name = "SOCIETE_ID", nullable = false)
-    private Long societeId;
+    @Column(name = "LOCALITE")
+    private String localite;
 
-    @Column(name = "CREATED_AT", nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    @Column(name = "MATRICULE")
+    private String matricule;
+
+    @Column(name = "SEXE")
+    private String sexe;
+
+    @Column(name = "DAT_CREATION")
+    private LocalDateTime datCreation = LocalDateTime.now();
+
+    @Column(name = "DAT_NAISS")
+    private LocalDateTime datNaiss;
+
+    /**
+     * Nom complet du client (nom + prénom).
+     * Le schéma legacy CLIENT ne comporte pas de colonne dédiée ; ce champ est dérivé.
+     */
+    public String getNomComplet() {
+        String nom = nomClient != null ? nomClient : "";
+        String prenom = prenomClient != null ? " " + prenomClient : "";
+        return nom + prenom;
+    }
+
+    /**
+     * Numéro de pièce d'identité (colonne IDENTIFIANT).
+     */
+    public String getNumeroPieceIdentite() {
+        return identifiant;
+    }
+
+    /**
+     * Téléphone (colonne TEL).
+     */
+    public String getTelephone() {
+        return tel;
+    }
+
+    /**
+     * Email (colonne MAIL).
+     */
+    public String getEmail() {
+        return mail;
+    }
+
+    /**
+     * Identifiant de société du client.
+     * Le schéma legacy CLIENT ne comporte PAS de colonne SOCIETE_ID : retourne null.
+     * La société est portée par l'agence (AGENCES.SOCIETE_ID), pas par le client.
+     */
+    public Long getSocieteId() {
+        return null;
+    }
 }

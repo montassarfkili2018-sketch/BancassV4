@@ -5,12 +5,11 @@ import lombok.Data;
 
 @Data
 @Entity
-@Table(name = "PROFILS")
+@Table(name = "PROFIL")
 public class Profil {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_profils")
-    @SequenceGenerator(name = "seq_profils", sequenceName = "SEQ_PROFILS", allocationSize = 1)
-    private Long id;
+    @Column(name = "ID_PROFIL", nullable = false)
+    private Long idProfil;
 
     @Column(name = "CODE", nullable = false, unique = true)
     private String code;
@@ -21,10 +20,20 @@ public class Profil {
     @Column(name = "DESCRIPTION")
     private String description;
 
-    @Column(name = "NIVEAU_ACCES", nullable = false)
+    @Column(name = "NIVEAU_ACCES")
     private Integer niveauAcces;
 
     @Lob
-    @Column(name = "PERMISSIONS_JSON", nullable = false)
+    @Column(name = "PERMISSIONS_JSON")
     private String permissionsJson;
+
+    // Getter for compatibility with existing code using getId()
+    public Long getId() {
+        return idProfil;
+    }
+
+    // Setter for compatibility
+    public void setId(Long id) {
+        this.idProfil = id;
+    }
 }

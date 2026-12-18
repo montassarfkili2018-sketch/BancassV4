@@ -11,44 +11,38 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 /**
- * Repository des devis Multirisque Habitation (profils {@code oracle} et {@code h2}).
- *
- * <p>La clé {@code source_id} est manuelle : {@link #prochainSourceId()} reproduit
- * le pattern Node {@code SELECT COALESCE(MAX(source_id),0)+1}. Pagination
- * 1-basée injectée par l'appelant via {@link Pageable} ; tri
- * {@code created_at DESC, source_id DESC} identique au backend Node.
+ * Repository des devis Multirisque Habitation — mappé sur la table legacy PROPOSITION.
+ * PK par SEQUENCE ID_PROPOSITION (pas de MAX+1, pas de source_id).
+ * Recherche scopée agence via ID_UTILISATEURS (legacy).
  */
 @Repository
 public interface MrhDevisRepository extends JpaRepository<MrhDevis, Long> {
 
-    /** Prochain identifiant libre (MAX+1, pattern Node {@code prochainSourceId}). */
-    @Query(value = "SELECT COALESCE(MAX(source_id), 0) + 1 FROM devis_mrh", nativeQuery = true)
-    Long prochainSourceId();
-
-    /** Unicité du numéro de devis avant création (anti-doublon {@code NUMERO_DEVIS UNIQUE}). */
-    boolean existsByNumeroDevis(String numeroDevis);
+    /** Unicité du numéro de proposition avant création (NPROPOSITION UNIQUE). */
+    @Query("SELECT CASE WHEN COUNT(d) > 0 THEN true ELSE false END FROM MrhDevis d WHERE d.nProposition = :nProposition")
+    boolean existsByNProposition(@Param("nProposition") String nProposition);
 
     /**
      * Recherche paginée scopée agence. Tous les filtres sont nullables :
-     * {@code agenceId=null} → toutes les agences.
-     * {@code q} porte sur numero_devis/nom_client (LIKE insensible à la casse).
+     * {@code utilisateurId=null} → toutes les agences.
+     * {@code q} porte sur n_proposition/destination (LIKE insensible à la casse).
      */
     @Query("""
         SELECT d FROM MrhDevis d
-        WHERE (:agenceId IS NULL OR d.agenceId = :agenceId)
-          AND (:statut IS NULL OR d.statut = :statut)
+        WHERE (:utilisateurId IS NULL OR d.idUtilisateurs = :utilisateurId)
+          AND (:etat IS NULL OR d.etat = :etat)
           AND (:q IS NULL
-                OR LOWER(d.numeroDevis) LIKE LOWER(CONCAT('%', :q, '%'))
-                OR LOWER(d.localisation) LIKE LOWER(CONCAT('%', :q, '%')))
-        ORDER BY d.createdAt DESC, d.sourceId DESC
+                OR LOWER(d.nProposition) LIKE LOWER(CONCAT('%', :q, '%'))
+                OR LOWER(d.destination) LIKE LOWER(CONCAT('%', :q, '%')))
+        ORDER BY d.dateCreation DESC, d.idProposition DESC
     """)
     Page<MrhDevis> rechercher(
-        @Param("agenceId") Long agenceId,
-        @Param("statut") String statut,
+        @Param("utilisateurId") Long utilisateurId,
+        @Param("etat") String etat,
         @Param("q") String q,
         Pageable pageable
     );
 
-    /** Détail d'un devis par identifiant. */
-    Optional<MrhDevis> findBySourceId(Long sourceId);
+    /** Détail d'un devis par identifiant (ID_PROPOSITION). */
+    Optional<MrhDevis> findByIdProposition(Long idProposition);
 }

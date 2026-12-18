@@ -1,101 +1,100 @@
 package com.bancassurance.v3.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
 import java.math.BigDecimal;
 
 /**
- * Entit� JPA de la table {@code TARIF_MRH} (grille tarifaire MRH, lecture seule).
- *
- * <p>Table cr��e vide (R-02) : aucune donn�e n'est inject�e par le d�veloppeur.
- * Les donn�es r�elles sont fournies par l'actuariat (grille officielle legacy).
- *
- * <p>6 variantes : ETU (tudiant), PNO (Propri�taire Non Occupant),
- * PAC (Pack), SEC (Scurit), SEP (Scurit +), SER (Srnit).
- * Chaque variante d�cline ses garanties via {@linkplain com.bancassurance.v3.entity.MrhGarantie MrhGarantie}
- * et ses taux via la grille {@code tauxgar_mrh}.
+ * Tarif Multirisque Habitation — mappé sur la table legacy TARIF_MRH.
+ * Pas de nouvelle table, pas de legacy_numero, pas de MAX+1 : PK par SEQUENCE ID_TARIF_MRH.
+ * Colonnes legacy uniquement : MAJOR_INHAB, PRIX_PIECE, PRM_ASSH, PRM_SCOLAIRE, RED_APPARTEMENT.
+ * Lecture seule depuis la base legacy (pas de chargement de production).
  */
-@Data
 @Entity
 @Table(name = "TARIF_MRH")
 public class TarifMrh {
 
     @Id
-    @Column(name = "id_tarif_mrh")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "tarif_seq")
+    @SequenceGenerator(name = "tarif_seq", sequenceName = "ID_TARIF_MRH", allocationSize = 1)
+    @Column(name = "ID_TARIF_MRH")
     private Long idTarifMrh;
 
-    @Column(name = "pack_code", nullable = false, unique = true, length = 10)
-    private String packCode;
-
-    @Column(name = "libelle", nullable = false)
-    private String libelle;
-
-    @Column(name = "option_incendie", nullable = false)
-    private Boolean optionIncendie;
-
-    @Column(name = "option_vol", nullable = false)
-    private Boolean optionVol;
-
-    @Column(name = "option_degat_eau", nullable = false)
-    private Boolean optionDegatEau;
-
-    @Column(name = "option_bris_glace", nullable = false)
-    private Boolean optionBrisGlace;
-
-    @Column(name = "option_assistance", nullable = false)
-    private Boolean optionAssistance;
-
-    @Column(name = "prix_piece", precision = 15, scale = 3)
-    private BigDecimal prixPiece;
-
-    @Column(name = "major_inhab", precision = 15, scale = 3)
+    @Column(name = "MAJOR_INHAB")
     private BigDecimal majorInhab;
 
-    @Column(name = "prm_assh", precision = 15, scale = 3)
+    @Column(name = "PRIX_PIECE")
+    private BigDecimal prixPiece;
+
+    @Column(name = "PRM_ASSH")
     private BigDecimal prmAssh;
 
-    @Column(name = "prm_scolaire", precision = 15, scale = 3)
+    @Column(name = "PRM_SCOLAIRE")
     private BigDecimal prmScolaire;
 
-    @Column(name = "red_appartement", precision = 15, scale = 3)
+    @Column(name = "RED_APPARTEMENT")
     private BigDecimal redAppartement;
 
-    @Column(name = "coef_non_occupant", precision = 10, scale = 4)
-    private BigDecimal coefNonOccupant;
+    // Constructors
 
-    @Column(name = "coef_etudiant", precision = 10, scale = 4)
-    private BigDecimal coefEtudiant;
+    public TarifMrh() {
+    }
 
-    @Column(name = "valeur_batie_min", precision = 15, scale = 3)
-    private BigDecimal valeurBatieMin;
+    public TarifMrh(BigDecimal majorInhab, BigDecimal prixPiece, BigDecimal prmAssh,
+                    BigDecimal prmScolaire, BigDecimal redAppartement) {
+        this.majorInhab = majorInhab;
+        this.prixPiece = prixPiece;
+        this.prmAssh = prmAssh;
+        this.prmScolaire = prmScolaire;
+        this.redAppartement = redAppartement;
+    }
 
-    @Column(name = "valeur_batie_max", precision = 15, scale = 3)
-    private BigDecimal valeurBatieMax;
+    // Getters / Setters
 
-    @Column(name = "valeur_biens_min", precision = 15, scale = 3)
-    private BigDecimal valeurBiensMin;
+    public Long getIdTarifMrh() {
+        return idTarifMrh;
+    }
 
-    @Column(name = "valeur_biens_max", precision = 15, scale = 3)
-    private BigDecimal valeurBiensMax;
+    public void setIdTarifMrh(Long idTarifMrh) {
+        this.idTarifMrh = idTarifMrh;
+    }
 
-    @Column(name = "surface_min")
-    private Integer surfaceMin;
+    public BigDecimal getMajorInhab() {
+        return majorInhab;
+    }
 
-    @Column(name = "surface_max")
-    private Integer surfaceMax;
+    public void setMajorInhab(BigDecimal majorInhab) {
+        this.majorInhab = majorInhab;
+    }
 
-    @Column(name = "duree_min_mois")
-    private Integer dureeMinMois;
+    public BigDecimal getPrixPiece() {
+        return prixPiece;
+    }
 
-    @Column(name = "duree_max_mois")
-    private Integer dureeMaxMois;
+    public void setPrixPiece(BigDecimal prixPiece) {
+        this.prixPiece = prixPiece;
+    }
 
-    @Column(name = "actif", nullable = false)
-    private Boolean actif;
+    public BigDecimal getPrmAssh() {
+        return prmAssh;
+    }
 
-    @Column(name = "created_at")
-    private String createdAt;
+    public void setPrmAssh(BigDecimal prmAssh) {
+        this.prmAssh = prmAssh;
+    }
 
-    @Column(name = "updated_at")
-    private String updatedAt;
+    public BigDecimal getPrmScolaire() {
+        return prmScolaire;
+    }
+
+    public void setPrmScolaire(BigDecimal prmScolaire) {
+        this.prmScolaire = prmScolaire;
+    }
+
+    public BigDecimal getRedAppartement() {
+        return redAppartement;
+    }
+
+    public void setRedAppartement(BigDecimal redAppartement) {
+        this.redAppartement = redAppartement;
+    }
 }

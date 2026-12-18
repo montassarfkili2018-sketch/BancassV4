@@ -15,5 +15,5 @@ public class Profession {
     private String libelle;
 
     @Column(name = "ACTIF", nullable = false)
-    private Boolean actif = true;
+    private Integer actif = 1;
 }

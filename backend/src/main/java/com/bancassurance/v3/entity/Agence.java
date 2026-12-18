@@ -32,5 +32,5 @@ public class Agence {
     private String telephone;
 
     @Column(name = "ACTIF", nullable = false)
-    private Boolean actif = true;
+    private Integer actif = 1;
 }

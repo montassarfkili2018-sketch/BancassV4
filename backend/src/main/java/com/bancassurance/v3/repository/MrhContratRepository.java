@@ -11,43 +11,45 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 /**
- * Repository des contrats Multirisque Habitation (profils {@code oracle} et {@code h2}).
- *
- * <p>La clé {@code source_id} est manuelle : {@link #prochainSourceId()} reproduit
- * le pattern Node {@code SELECT COALESCE(MAX(source_id),0)+1}.
+ * Repository des contrats Multirisque Habitation — mappé sur la table legacy ADHESION.
+ * PK par SEQUENCE ID_ADHESION (pas de MAX+1, pas de source_id).
+ * Recherche scopée agence via ID_UTILISATEURS (legacy).
  */
 @Repository
 public interface MrhContratRepository extends JpaRepository<MrhContrat, Long> {
 
-    /** Prochain identifiant libre (MAX+1, pattern Node {@code prochainSourceId}). */
-    @Query(value = "SELECT COALESCE(MAX(source_id), 0) + 1 FROM contrats_mrh", nativeQuery = true)
-    Long prochainSourceId();
+    /** Unicité du numéro d'adhésion avant création (NADHESION UNIQUE). */
+    @Query("SELECT CASE WHEN COUNT(c) > 0 THEN true ELSE false END FROM MrhContrat c WHERE c.nAdhesion = :nAdhesion")
+    boolean existsByNAdhesion(@Param("nAdhesion") String nAdhesion);
 
-    /** Unicité du numéro de police avant création (anti-doublon {@code NUMERO_POLICE UNIQUE}). */
-    boolean existsByNumeroPolice(String numeroPolice);
+    /** Unicité du numéro de police avant création (N_POLICE UNIQUE). */
+    @Query("SELECT CASE WHEN COUNT(c) > 0 THEN true ELSE false END FROM MrhContrat c WHERE c.nPolice = :nPolice")
+    boolean existsByNPolice(@Param("nPolice") String nPolice);
 
-    /** Existence d'un contrat déjà converti depuis un devis (anti-double conversion). */
-    boolean existsByDevisSourceId(Long devisSourceId);
+    /** Existence d'un contrat déjà converti depuis une proposition (anti-double conversion). */
+    @Query("SELECT CASE WHEN COUNT(c) > 0 THEN true ELSE false END FROM MrhContrat c WHERE c.numProposition = :numProposition")
+    boolean existsByNumProposition(@Param("numProposition") String numProposition);
 
     /**
      * Recherche paginée scopée agence.
-     * {@code q} porte sur numero_police / numero_contrat uniquement (fidélité Node).
+     * {@code q} porte sur n_adhesion / n_police uniquement (fidélité legacy).
      */
     @Query("""
         SELECT c FROM MrhContrat c
-        WHERE (:agenceId IS NULL OR c.agenceId = :agenceId)
-          AND (:statut IS NULL OR c.statut = :statut)
+        WHERE (:utilisateurId IS NULL OR c.idUtilisateurs = :utilisateurId)
+          AND (:etat IS NULL OR c.etat = :etat)
           AND (:q IS NULL
-                OR LOWER(c.numeroPolice) LIKE LOWER(CONCAT('%', :q, '%')))
-        ORDER BY c.createdAt DESC, c.sourceId DESC
+                OR LOWER(c.nAdhesion) LIKE LOWER(CONCAT('%', :q, '%'))
+                OR LOWER(c.nPolice) LIKE LOWER(CONCAT('%', :q, '%')))
+        ORDER BY c.dateCreation DESC, c.idAdhesion DESC
     """)
     Page<MrhContrat> rechercher(
-        @Param("agenceId") Long agenceId,
-        @Param("statut") String statut,
+        @Param("utilisateurId") Long utilisateurId,
+        @Param("etat") String etat,
         @Param("q") String q,
         Pageable pageable
     );
 
-    /** Détail d'un contrat par identifiant. */
-    Optional<MrhContrat> findBySourceId(Long sourceId);
+    /** Détail d'un contrat par identifiant (ID_ADHESION). */
+    Optional<MrhContrat> findByIdAdhesion(Long idAdhesion);
 }

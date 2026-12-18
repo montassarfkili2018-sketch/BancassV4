@@ -2,7 +2,6 @@ package com.bancassurance.v3.controller;
 
 import com.bancassurance.v3.dto.ApiDtos.PageResponse;
 import com.bancassurance.v3.entity.Client;
-import com.bancassurance.v3.repository.AgencyRepository;
 import com.bancassurance.v3.repository.ClientRepository;
 import com.bancassurance.v3.security.UserPrincipal;
 import jakarta.validation.Valid;
@@ -16,43 +15,40 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Optional;
+
 @RestController
 @RequestMapping("/api/clients")
 @Validated
 public class ClientController {
 
     public record ClientCreateRequest(
-        @NotBlank @Pattern(regexp = "CIN|PASSEPORT|RC") String typePieceIdentite,
-        @NotBlank @Size(min = 4, max = 40) String numeroPieceIdentite,
-        @NotBlank @Size(min = 3, max = 150) String nomComplet,
-        @NotBlank @Pattern(regexp = "^[+0-9 .-]{8,25}$", message = "Numéro de téléphone invalide") String telephone,
-        @Email String email,
-        String professionCode,
-        String typeRueCode,
-        @Size(max = 200) String adresseLigne,
-        @Pattern(regexp = "^[0-9]{5}$", message = "Code postal à 5 chiffres requis") String codePostal,
-        @NotBlank @Size(max = 100) String ville
+        @NotBlank @Pattern(regexp = "CIN|PASSEPORT|RC") String typeDoc,
+        @NotBlank @Size(min = 4, max = 40) String identifiant,
+        @NotBlank @Size(min = 3, max = 150) String nomClient,
+        @NotBlank @Pattern(regexp = "^[+0-9 .-]{8,25}$", message = "Numéro de téléphone invalide") String tel,
+        @Email String mail,
+        Long idProfession,
+        Long typeVoie,
+        @Size(max = 200) String adrClient,
+        @Pattern(regexp = "^[0-9]{5}$", message = "Code postal à 5 chiffres requis") String codeP
     ) {}
 
     public record ClientDto(
-        Long id,
-        String typePieceIdentite,
-        String numeroPieceIdentite,
-        String nomComplet,
-        String telephone,
-        String email,
-        String professionCode,
-        String codePostal,
-        String ville,
-        Long agenceId
+        Long idClient,
+        String typeDoc,
+        String identifiant,
+        String nomClient,
+        String tel,
+        String mail,
+        Long idProfession,
+        String codeP
     ) {}
 
     private final ClientRepository clientRepository;
-    private final AgencyRepository agencyRepository;
 
-    public ClientController(ClientRepository clientRepository, AgencyRepository agencyRepository) {
+    public ClientController(ClientRepository clientRepository) {
         this.clientRepository = clientRepository;
-        this.agencyRepository = agencyRepository;
     }
 
     @GetMapping
@@ -73,42 +69,49 @@ public class ClientController {
         ));
     }
 
+    /** Recherche client par numéro de pièce d'identité (utilisée par Assistance Voyage étape 1). */
+    @GetMapping("/par-piece/{identifiant}")
+    @PreAuthorize("hasAuthority('CONSULTATION_CONTRATS')")
+    public ResponseEntity<ClientDto> rechercherParPiece(
+        @PathVariable @NotBlank @Size(min = 4, max = 40) String identifiant,
+        @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        String q = identifiant.trim().toUpperCase();
+        Optional<Client> found = clientRepository.findByIdentifiantIgnoreCase(q);
+        return found.map(c -> ResponseEntity.ok(toDto(c)))
+            .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @PostMapping
     @PreAuthorize("hasAuthority('SOUSCRIPTION_CREATE')")
     public ResponseEntity<ClientDto> creer(
         @Valid @RequestBody ClientCreateRequest req,
         @AuthenticationPrincipal UserPrincipal principal
     ) {
-        String numPiece = req.numeroPieceIdentite().trim().toUpperCase();
-        if (clientRepository.existsByNumeroPieceIdentiteIgnoreCase(numPiece)) {
+        String numPiece = req.identifiant().trim().toUpperCase();
+        if (clientRepository.existsByIdentifiantIgnoreCase(numPiece)) {
             throw new IllegalStateException("Un client existe déjà avec ce numéro de pièce d'identité.");
         }
 
-        var agence = agencyRepository.findById(principal.agenceId())
-            .orElseThrow(() -> new IllegalStateException("Agence utilisateur introuvable."));
-
         Client client = new Client();
-        client.setTypePieceIdentite(req.typePieceIdentite());
-        client.setNumeroPieceIdentite(numPiece);
-        client.setNomComplet(req.nomComplet().trim());
-        client.setTelephone(req.telephone().trim());
-        client.setEmail(req.email());
-        client.setProfessionCode(req.professionCode());
-        client.setTypeRueCode(req.typeRueCode());
-        client.setAdresseLigne(req.adresseLigne());
-        client.setCodePostal(req.codePostal());
-        client.setVille(req.ville().trim());
-        client.setAgenceId(agence.getId());
-        client.setSocieteId(agence.getSociete().getId());
+        client.setTypeDoc(req.typeDoc());
+        client.setIdentifiant(numPiece);
+        client.setNomClient(req.nomClient().trim());
+        client.setTel(req.tel().trim());
+        client.setMail(req.mail());
+        client.setIdProfession(req.idProfession());
+        client.setTypeVoie(req.typeVoie());
+        client.setAdrClient(req.adrClient());
+        client.setCodeP(req.codeP());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(toDto(clientRepository.save(client)));
     }
 
     private ClientDto toDto(Client c) {
         return new ClientDto(
-            c.getIdClient(), c.getTypePieceIdentite(), c.getNumeroPieceIdentite(),
-            c.getNomComplet(), c.getTelephone(), c.getEmail(),
-            c.getProfessionCode(), c.getCodePostal(), c.getVille(), c.getAgenceId()
+            c.getIdClient(), c.getTypeDoc(), c.getIdentifiant(),
+            c.getNomClient(), c.getTel(), c.getMail(),
+            c.getIdProfession(), c.getCodeP()
         );
     }
 }

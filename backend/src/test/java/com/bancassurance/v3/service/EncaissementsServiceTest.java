@@ -43,7 +43,7 @@ class EncaissementsServiceTest {
         when(contratRepository.findByNumeroPolice("POL-10")).thenReturn(Optional.of(contrat));
 
         UserPrincipal chargeRabat = new UserPrincipal(5L, "charge.rabat", "CHARGE_CLIENTELE", 3L, List.of("FINANCE_ENCAISSEMENT"));
-        EncaissementRequest req = new EncaissementRequest("POL-10", "ENCAISSEMENT_TERME", "ESPECES", new BigDecimal("500.00"), "REF-1", LocalDate.now());
+        EncaissementRequest req = new EncaissementRequest("POL-10", "ENCAISSEMENT_TERME", "ESPECES", new BigDecimal("500.00"), "REF-1", LocalDate.now(), "EN_COURS", 3L);
 
         assertThrows(AccessDeniedException.class, () -> service.enregistrerEncaissement(req, "idem-1", chargeRabat));
         verify(encaissementRepository, never()).save(any());
@@ -60,7 +60,7 @@ class EncaissementsServiceTest {
         when(encaissementRepository.findByIdempotencyKey("idem-unique-1")).thenReturn(Optional.of(existing));
 
         UserPrincipal admin = new UserPrincipal(1L, "admin", "ADMIN_SIEGE", 1L, List.of("FINANCE_ENCAISSEMENT", "SCOPE_ALL_AGENCIES"));
-        EncaissementRequest req = new EncaissementRequest("POL-10", "ENCAISSEMENT_TERME", "VIREMENT", new BigDecimal("1019.00"), "REF-2", LocalDate.now());
+        EncaissementRequest req = new EncaissementRequest("POL-10", "ENCAISSEMENT_TERME", "VIREMENT", new BigDecimal("1019.00"), "REF-2", LocalDate.now(), "EN_COURS", 1L);
 
         var dto = service.enregistrerEncaissement(req, "idem-unique-1", admin);
         assertEquals("QUI-2026-ABCDEF", dto.numeroQuittance());
@@ -77,7 +77,7 @@ class EncaissementsServiceTest {
         when(contratRepository.findByNumeroPolice("POL-12")).thenReturn(Optional.of(contrat));
 
         UserPrincipal admin = new UserPrincipal(1L, "admin", "ADMIN_SIEGE", 1L, List.of("FINANCE_ENCAISSEMENT", "SCOPE_ALL_AGENCIES"));
-        EncaissementRequest req = new EncaissementRequest("POL-12", "ENCAISSEMENT_TERME", "CHEQUE", new BigDecimal("300.00"), "CHQ-9", LocalDate.now());
+        EncaissementRequest req = new EncaissementRequest("POL-12", "ENCAISSEMENT_TERME", "CHEQUE", new BigDecimal("300.00"), "CHQ-9", LocalDate.now(), "EN_COURS", 1L);
 
         assertThrows(IllegalStateException.class, () -> service.enregistrerEncaissement(req, null, admin));
     }

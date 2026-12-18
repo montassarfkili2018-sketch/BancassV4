@@ -1,119 +1,238 @@
 package com.bancassurance.v3.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
- * Entité JPA de la table {@code DEVIS_MRH} (nouvelle table V4, décision D-04).
- *
- * <p>Clé primaire {@code source_id} manuelle (pattern MAX+1 du backend Node,
- * aucun AUTOINCREMENT). Les dates et {@code created_at}/{@code updated_at} sont
- * typées {@code String} (fidélité au contrat Node et au patron Assistance
- * Voyage). Pas de {@code utilisateurCreation}/{@code utilisateurModification} :
- * l'audit est porté par {@code AuditService}.
- *
- * <p>Champs de traçabilité legacy (patron AV) : {@code source_*},
- * {@code etat_source}, {@code observation}. Conforme au schéma Flyway
- * {@code V015__create_mrh_tables.sql}.
+ * Devis Multirisque Habitation — mappé sur la table legacy PROPOSITION.
+ * Pas de nouvelle table, pas de legacy_numero, pas de MAX+1 : PK par SEQUENCE ID_PROPOSITION.
+ * Colonnes legacy uniquement (NPROPOSITION, CAPITAL, MT_PRIME, PRIMETOT, DAT_DEBUT/DAT_FIN,
+ * DAT_MAJ, DATE_CREATION, ETAT, DESTINATION, N_POLICE, ID_CLIENT, ID_PACK, ID_UTILISATEURS,
+ * ID_DETAIL_MRH, TYPE_ABONNEMENT). Les 8 colonnes de scopage V4 (SOURCE_*, ETAT_SOURCE) et
+ * OBSERVATION sont supprimées.
  */
-@Data
 @Entity
-@Table(name = "DEVIS_MRH")
+@Table(name = "PROPOSITION")
 public class MrhDevis {
 
     @Id
-    @Column(name = "SOURCE_ID", nullable = false, precision = 19, scale = 0)
-    private Long sourceId;
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "prop_seq")
+    @SequenceGenerator(name = "prop_seq", sequenceName = "ID_PROPOSITION", allocationSize = 1)
+    @Column(name = "ID_PROPOSITION")
+    private Long idProposition;
 
-    @Column(name = "LEGACY_NUMERO", length = 50)
-    private String legacyNumero;
+    @Column(name = "NPROPOSITION")
+    private String nProposition;
 
-    @Column(name = "NUMERO_DEVIS", length = 50, unique = true)
-    private String numeroDevis;
+    @Column(name = "CAPITAL")
+    private BigDecimal capital;
 
-    @Column(name = "CLIENT_ID", nullable = false)
-    private Long clientId;
+    @Column(name = "MT_PRIME")
+    private BigDecimal mtPrime;
 
-    @Column(name = "LOCALISATION", length = 200)
-    private String localisation;
+    @Column(name = "PRIMETOT")
+    private BigDecimal primeTot;
 
-    @Column(name = "VALEUR_BATIE", precision = 15, scale = 3)
-    private BigDecimal valeurBatie;
+    @Column(name = "DAT_DEBUT")
+    private LocalDate datDebut;
 
-    @Column(name = "VALEUR_BIENS", precision = 15, scale = 3)
-    private BigDecimal valeurBiens;
+    @Column(name = "DAT_FIN")
+    private LocalDate datFin;
 
-    @Column(name = "DUREE_CONTRAT_MOIS")
-    private Integer dureeContratMois;
+    @Column(name = "DAT_MAJ")
+    private LocalDateTime datMaj;
 
-    @Column(name = "DATE_EFFET", length = 30)
-    private String dateEffet;
+    @Column(name = "DATE_CREATION")
+    private LocalDateTime dateCreation;
 
-    @Column(name = "DATE_ECHEANCE", length = 30)
-    private String dateEcheance;
+    @Column(name = "ETAT")
+    private String etat;
 
-    @Column(name = "RIB_BANCAIRE", length = 34)
-    private String ribBancaire;
+    @Column(name = "DESTINATION")
+    private String destination;
 
-    @Column(name = "PRIME_NETTE", precision = 15, scale = 3)
-    private BigDecimal primeNette;
+    @Column(name = "N_POLICE")
+    private String nPolice;
 
-    @Column(name = "TAXES", precision = 15, scale = 3)
-    private BigDecimal taxes;
+    @Column(name = "ID_CLIENT")
+    private Long idClient;
 
-    @Column(name = "FRAIS_DOSSIER", precision = 15, scale = 3)
-    private BigDecimal fraisDossier;
+    @Column(name = "ID_PACK")
+    private Long idPack;
 
-    @Column(name = "PRIME_TTC", precision = 15, scale = 3)
-    private BigDecimal primeTtc;
+    @Column(name = "ID_UTILISATEURS")
+    private Long idUtilisateurs;
 
-    @Column(name = "DETAILS_JSON", columnDefinition = "CLOB NOT NULL DEFAULT '{}'")
-    private String detailsJson;
+    @Column(name = "ID_DETAIL_MRH")
+    private Long idDetailMrh;
 
-    @Column(name = "STATUT", length = 30)
-    private String statut;
+    @Column(name = "TYPE_ABONNEMENT")
+    private String typeAbonnement;
 
-    @Column(name = "AGENCE_ID", nullable = false)
-    private Long agenceId;
+    // Constructors
 
-    @Column(name = "SOCIETE_ID", nullable = false)
-    private Long societeId;
+    public MrhDevis() {
+    }
 
-    @Column(name = "PRODUIT_CODE", length = 40, nullable = false)
-    private String produitCode;
+    public MrhDevis(String nProposition, BigDecimal capital, BigDecimal mtPrime, BigDecimal primeTot,
+                    LocalDate datDebut, LocalDate datFin, LocalDateTime datMaj, LocalDateTime dateCreation,
+                    String etat, String destination, String nPolice, Long idClient, Long idPack,
+                    Long idUtilisateurs, Long idDetailMrh, String typeAbonnement) {
+        this.nProposition = nProposition;
+        this.capital = capital;
+        this.mtPrime = mtPrime;
+        this.primeTot = primeTot;
+        this.datDebut = datDebut;
+        this.datFin = datFin;
+        this.datMaj = datMaj;
+        this.dateCreation = dateCreation;
+        this.etat = etat;
+        this.destination = destination;
+        this.nPolice = nPolice;
+        this.idClient = idClient;
+        this.idPack = idPack;
+        this.idUtilisateurs = idUtilisateurs;
+        this.idDetailMrh = idDetailMrh;
+        this.typeAbonnement = typeAbonnement;
+    }
 
-    @Column(name = "CREE_PAR_USER_ID")
-    private Long creeParUserId;
+    // Getters / Setters
 
-    @Column(name = "CREATED_AT", length = 30)
-    private String createdAt;
+    public Long getIdProposition() {
+        return idProposition;
+    }
 
-    @Column(name = "UPDATED_AT", length = 30)
-    private String updatedAt;
+    public void setIdProposition(Long idProposition) {
+        this.idProposition = idProposition;
+    }
 
-    // Champs de scopage / traçabilité legacy (patron AV)
-    @Column(name = "SOURCE_AGENCE_ID")
-    private Long sourceAgenceId;
+    public String getNProposition() {
+        return nProposition;
+    }
 
-    @Column(name = "SOURCE_SOCIETE_ID")
-    private Long sourceSocieteId;
+    public void setNProposition(String nProposition) {
+        this.nProposition = nProposition;
+    }
 
-    @Column(name = "SOURCE_SOCIETE_CODE", length = 20)
-    private String sourceSocieteCode;
+    public BigDecimal getCapital() {
+        return capital;
+    }
 
-    @Column(name = "SOURCE_PRODUIT_ID")
-    private Long sourceProduitId;
+    public void setCapital(BigDecimal capital) {
+        this.capital = capital;
+    }
 
-    @Column(name = "SOURCE_PRODUIT_LIBELLE", length = 150)
-    private String sourceProduitLibelle;
+    public BigDecimal getMtPrime() {
+        return mtPrime;
+    }
 
-    @Column(name = "SOURCE_CLIENT_ID")
-    private Long sourceClientId;
+    public void setMtPrime(BigDecimal mtPrime) {
+        this.mtPrime = mtPrime;
+    }
 
-    @Column(name = "ETAT_SOURCE", length = 20)
-    private String etatSource;
+    public BigDecimal getPrimeTot() {
+        return primeTot;
+    }
 
-    @Column(name = "OBSERVATION", length = 500)
-    private String observation;
+    public void setPrimeTot(BigDecimal primeTot) {
+        this.primeTot = primeTot;
+    }
+
+    public LocalDate getDatDebut() {
+        return datDebut;
+    }
+
+    public void setDatDebut(LocalDate datDebut) {
+        this.datDebut = datDebut;
+    }
+
+    public LocalDate getDatFin() {
+        return datFin;
+    }
+
+    public void setDatFin(LocalDate datFin) {
+        this.datFin = datFin;
+    }
+
+    public LocalDateTime getDatMaj() {
+        return datMaj;
+    }
+
+    public void setDatMaj(LocalDateTime datMaj) {
+        this.datMaj = datMaj;
+    }
+
+    public LocalDateTime getDateCreation() {
+        return dateCreation;
+    }
+
+    public void setDateCreation(LocalDateTime dateCreation) {
+        this.dateCreation = dateCreation;
+    }
+
+    public String getEtat() {
+        return etat;
+    }
+
+    public void setEtat(String etat) {
+        this.etat = etat;
+    }
+
+    public String getDestination() {
+        return destination;
+    }
+
+    public void setDestination(String destination) {
+        this.destination = destination;
+    }
+
+    public String getNPolice() {
+        return nPolice;
+    }
+
+    public void setNPolice(String nPolice) {
+        this.nPolice = nPolice;
+    }
+
+    public Long getIdClient() {
+        return idClient;
+    }
+
+    public void setIdClient(Long idClient) {
+        this.idClient = idClient;
+    }
+
+    public Long getIdPack() {
+        return idPack;
+    }
+
+    public void setIdPack(Long idPack) {
+        this.idPack = idPack;
+    }
+
+    public Long getIdUtilisateurs() {
+        return idUtilisateurs;
+    }
+
+    public void setIdUtilisateurs(Long idUtilisateurs) {
+        this.idUtilisateurs = idUtilisateurs;
+    }
+
+    public Long getIdDetailMrh() {
+        return idDetailMrh;
+    }
+
+    public void setIdDetailMrh(Long idDetailMrh) {
+        this.idDetailMrh = idDetailMrh;
+    }
+
+    public String getTypeAbonnement() {
+        return typeAbonnement;
+    }
+
+    public void setTypeAbonnement(String typeAbonnement) {
+        this.typeAbonnement = typeAbonnement;
+    }
 }

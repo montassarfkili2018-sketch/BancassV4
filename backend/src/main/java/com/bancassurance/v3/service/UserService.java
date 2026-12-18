@@ -85,7 +85,7 @@ public class UserService {
         Long targetAgenceId = actor.hasAllAgenciesScope() ? req.agenceId() : actor.agenceId();
         Agence agence = agencyRepository.findById(targetAgenceId)
             .orElseThrow(() -> new EntityNotFoundException("Agence introuvable."));
-        if (!Boolean.TRUE.equals(agence.getActif())) {
+        if (agence.getActif() == null || agence.getActif() != 1) {
             throw new IllegalStateException("Impossible d'affecter un utilisateur à une agence inactive.");
         }
 

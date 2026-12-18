@@ -22,5 +22,5 @@ public class Societe {
     private String typeEtablissement;
 
     @Column(name = "ACTIF", nullable = false)
-    private Boolean actif = true;
+    private Integer actif = 1;
 }

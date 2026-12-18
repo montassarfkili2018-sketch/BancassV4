@@ -1,42 +1,87 @@
 package com.bancassurance.v3.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import java.math.BigDecimal;
 
 /**
- * Entit� JPA de la table {@code mrh_garanties} (garanties d'un devis/contrat MRH).
- *
- * <p>Cl� primaire {@code id} en AUTOINCREMENT. Une garantie peut �tre rattache
- * e � un devis (devis_id) et/ou un contrat (contrat_id).
+ * Garantie Multirisque Habitation — mappé sur la table legacy GARANTIE_MRH.
+ * Pas de nouvelle table, pas de legacy_numero, pas de MAX+1 : PK par SEQUENCE GARANTIEMRH.
+ * Colonnes legacy uniquement : COD_GAR (VARCHAR), PRM_GAR, ID_ADHESION, ID_PROPOSITION.
+ * Pas de libelle/plafond/franchise (gap legacy documenté — voir GARANTIE_MRH).
  */
-@Data
 @Entity
-@Table(name = "mrh_garanties")
+@Table(name = "GARANTIE_MRH")
 public class MrhGarantie {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "gar_seq")
+    @SequenceGenerator(name = "gar_seq", sequenceName = "GARANTIEMRH", allocationSize = 1)
+    @Column(name = "ID_GARMRH")
+    private Long idGarMrh;
 
-    @Column(name = "devis_id")
-    private Long devisId;
+    @Column(name = "COD_GAR")
+    private String codGar;
 
-    @Column(name = "contrat_id")
-    private Long contratId;
+    @Column(name = "PRM_GAR")
+    private BigDecimal prmGar;
 
-    @Column(name = "code_garantie", nullable = false)
-    private String codeGarantie;
+    @Column(name = "ID_ADHESION")
+    private Long idAdhesion;
 
-    @Column(name = "libelle", nullable = false)
-    private String libelle;
+    @Column(name = "ID_PROPOSITION")
+    private Long idProposition;
 
-    @Column(name = "plafond_millimes", nullable = false)
-    private Long plafondMillimes;
+    // Constructors
 
-    @Column(name = "franchise_millimes", nullable = false)
-    private Long franchiseMillimes;
+    public MrhGarantie() {
+    }
 
-    @Column(name = "created_at")
-    private String createdAt;
+    public MrhGarantie(String codGar, BigDecimal prmGar, Long idAdhesion, Long idProposition) {
+        this.codGar = codGar;
+        this.prmGar = prmGar;
+        this.idAdhesion = idAdhesion;
+        this.idProposition = idProposition;
+    }
+
+    // Getters / Setters
+
+    public Long getIdGarMrh() {
+        return idGarMrh;
+    }
+
+    public void setIdGarMrh(Long idGarMrh) {
+        this.idGarMrh = idGarMrh;
+    }
+
+    public String getCodGar() {
+        return codGar;
+    }
+
+    public void setCodGar(String codGar) {
+        this.codGar = codGar;
+    }
+
+    public BigDecimal getPrmGar() {
+        return prmGar;
+    }
+
+    public void setPrmGar(BigDecimal prmGar) {
+        this.prmGar = prmGar;
+    }
+
+    public Long getIdAdhesion() {
+        return idAdhesion;
+    }
+
+    public void setIdAdhesion(Long idAdhesion) {
+        this.idAdhesion = idAdhesion;
+    }
+
+    public Long getIdProposition() {
+        return idProposition;
+    }
+
+    public void setIdProposition(Long idProposition) {
+        this.idProposition = idProposition;
+    }
 }

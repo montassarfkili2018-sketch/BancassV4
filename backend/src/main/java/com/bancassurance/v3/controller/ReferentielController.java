@@ -31,7 +31,7 @@ public class ReferentielController {
 
     @GetMapping("/professions")
     public ResponseEntity<List<ProfessionDto>> professions() {
-        List<ProfessionDto> list = em.createQuery("SELECT p FROM Profession p WHERE p.actif = true ORDER BY p.libelle", Profession.class)
+        List<ProfessionDto> list = em.createQuery("SELECT p FROM Profession p WHERE p.actif = 1 ORDER BY p.libelle", Profession.class)
             .getResultList()
             .stream()
             .map(p -> new ProfessionDto(p.getCode(), p.getCode(), p.getLibelle()))

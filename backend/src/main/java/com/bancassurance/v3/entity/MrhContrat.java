@@ -1,123 +1,201 @@
 package com.bancassurance.v3.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
- * Entit� JPA de la table {@code contrats_mrh} (module Multirisque Habitation).
- *
- * <p>Cl� primaire {@code source_id} manuelle (pattern MAX+1 du backend Node,
- * aucun AUTOINCREMENT). Les montants sont typ�s {@code BigDecimal}, les dates
- * en {@code String} (fid�lit� au sch�ma legacy V3).
- *
- * <p>Scopage : {@code agence_id} / {@code societe_id} NOT NULL + champs
- * {@code source_*} de tracabilit� legacy (m�me patron que
- * {@link ContratAssistanceVoyage}).
+ * Contrat Multirisque Habitation — mappé sur la table legacy ADHESION.
+ * Pas de nouvelle table, pas de legacy_numero, pas de MAX+1 : PK par SEQUENCE ID_ADHESION.
+ * Colonnes legacy uniquement (NADHESION, NUM_PROPOSITION FK→PROPOSITION, MT_PRIME, PRIMETOT,
+ * DAT_DEBUT/DAT_FIN, ETAT, …). Les 8 colonnes de scopage V4 (SOURCE_*, ETAT_SOURCE) et
+ * OBSERVATION sont supprimées.
  */
-@Data
 @Entity
-@Table(name = "contrats_mrh")
+@Table(name = "ADHESION")
 public class MrhContrat {
 
     @Id
-    @Column(name = "source_id")
-    private Long sourceId;
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "adh_seq_mrh_contrat")
+    @SequenceGenerator(name = "adh_seq_mrh_contrat", sequenceName = "ID_ADHESION", allocationSize = 1)
+    @Column(name = "ID_ADHESION")
+    private Long idAdhesion;
 
-    @Column(name = "legacy_numero")
-    private String legacyNumero;
+    @Column(name = "NADHESION")
+    private String nAdhesion;
 
-    @Column(name = "numero_police")
-    private String numeroPolice;
+    @Column(name = "NUM_PROPOSITION")
+    private String numProposition;
 
-    @Column(name = "devis_source_id")
-    private Long devisSourceId;
+    @Column(name = "MT_PRIME")
+    private BigDecimal mtPrime;
 
-    @Column(name = "client_id")
-    private Long clientId;
+    @Column(name = "PRIMETOT")
+    private BigDecimal primeTot;
 
-    @Column(name = "localisation")
-    private String localisation;
+    @Column(name = "DAT_DEBUT")
+    private LocalDate datDebut;
 
-    @Column(name = "valeur_batie", precision = 15, scale = 3)
-    private BigDecimal valeurBatie;
+    @Column(name = "DAT_FIN")
+    private LocalDate datFin;
 
-    @Column(name = "valeur_biens", precision = 15, scale = 3)
-    private BigDecimal valeurBiens;
+    @Column(name = "ETAT")
+    private String etat;
 
-    @Column(name = "duree_contrat_mois")
-    private Integer dureeContratMois;
+    @Column(name = "N_POLICE")
+    private String nPolice;
 
-    @Column(name = "date_effet")
-    private String dateEffet;
+    @Column(name = "ID_CLIENT")
+    private Long idClient;
 
-    @Column(name = "date_echeance")
-    private String dateEcheance;
+    @Column(name = "ID_PACK")
+    private Long idPack;
 
-    @Column(name = "rib_bancaire")
-    private String ribBancaire;
+    @Column(name = "ID_UTILISATEURS")
+    private Long idUtilisateurs;
 
-    @Column(name = "prime_nette", precision = 15, scale = 3)
-    private BigDecimal primeNette;
+    @Column(name = "DATE_CREATION")
+    private LocalDateTime dateCreation;
 
-    @Column(name = "taxes", precision = 15, scale = 3)
-    private BigDecimal taxes;
+    @Column(name = "DAT_MAJ")
+    private LocalDateTime datMaj;
 
-    @Column(name = "frais_dossier", precision = 15, scale = 3)
-    private BigDecimal fraisDossier;
+    // Constructors
 
-    @Column(name = "prime_ttc", precision = 15, scale = 3)
-    private BigDecimal primeTtc;
+    public MrhContrat() {
+    }
 
-    @Column(name = "montant_encaisse", precision = 15, scale = 3)
-    private BigDecimal montantEncaisse;
+    public MrhContrat(String nAdhesion, String numProposition, BigDecimal mtPrime, BigDecimal primeTot,
+                      LocalDate datDebut, LocalDate datFin, String etat, String nPolice,
+                      Long idClient, Long idPack, Long idUtilisateurs, LocalDateTime dateCreation,
+                      LocalDateTime datMaj) {
+        this.nAdhesion = nAdhesion;
+        this.numProposition = numProposition;
+        this.mtPrime = mtPrime;
+        this.primeTot = primeTot;
+        this.datDebut = datDebut;
+        this.datFin = datFin;
+        this.etat = etat;
+        this.nPolice = nPolice;
+        this.idClient = idClient;
+        this.idPack = idPack;
+        this.idUtilisateurs = idUtilisateurs;
+        this.dateCreation = dateCreation;
+        this.datMaj = datMaj;
+    }
 
-    @Column(name = "statut")
-    private String statut;
+    // Getters / Setters
 
-    @Column(name = "details_json", columnDefinition = "TEXT DEFAULT '{}'")
-    private String detailsJson;
+    public Long getIdAdhesion() {
+        return idAdhesion;
+    }
 
-    @Column(name = "agence_id", nullable = false)
-    private Long agenceId;
+    public void setIdAdhesion(Long idAdhesion) {
+        this.idAdhesion = idAdhesion;
+    }
 
-    @Column(name = "societe_id", nullable = false)
-    private Long societeId;
+    public String getNAdhesion() {
+        return nAdhesion;
+    }
 
-    @Column(name = "produit_code", nullable = false)
-    private String produitCode;
+    public void setNAdhesion(String nAdhesion) {
+        this.nAdhesion = nAdhesion;
+    }
 
-    @Column(name = "cree_par_user_id")
-    private Long creeParUserId;
+    public String getNumProposition() {
+        return numProposition;
+    }
 
-    @Column(name = "created_at")
-    private String createdAt;
+    public void setNumProposition(String numProposition) {
+        this.numProposition = numProposition;
+    }
 
-    @Column(name = "updated_at")
-    private String updatedAt;
+    public BigDecimal getMtPrime() {
+        return mtPrime;
+    }
 
-    // Scoping / tracabilit� legacy (patron AV)
-    @Column(name = "source_agence_id")
-    private Long sourceAgenceId;
+    public void setMtPrime(BigDecimal mtPrime) {
+        this.mtPrime = mtPrime;
+    }
 
-    @Column(name = "source_societe_id")
-    private Long sourceSocieteId;
+    public BigDecimal getPrimeTot() {
+        return primeTot;
+    }
 
-    @Column(name = "source_societe_code")
-    private String sourceSocieteCode;
+    public void setPrimeTot(BigDecimal primeTot) {
+        this.primeTot = primeTot;
+    }
 
-    @Column(name = "source_produit_id")
-    private Long sourceProduitId;
+    public LocalDate getDatDebut() {
+        return datDebut;
+    }
 
-    @Column(name = "source_produit_libelle")
-    private String sourceProduitLibelle;
+    public void setDatDebut(LocalDate datDebut) {
+        this.datDebut = datDebut;
+    }
 
-    @Column(name = "source_client_id")
-    private Long sourceClientId;
+    public LocalDate getDatFin() {
+        return datFin;
+    }
 
-    @Column(name = "etat_source")
-    private String etatSource;
+    public void setDatFin(LocalDate datFin) {
+        this.datFin = datFin;
+    }
 
-    @Column(name = "observation")
-    private String observation;
+    public String getEtat() {
+        return etat;
+    }
+
+    public void setEtat(String etat) {
+        this.etat = etat;
+    }
+
+    public String getNPolice() {
+        return nPolice;
+    }
+
+    public void setNPolice(String nPolice) {
+        this.nPolice = nPolice;
+    }
+
+    public Long getIdClient() {
+        return idClient;
+    }
+
+    public void setIdClient(Long idClient) {
+        this.idClient = idClient;
+    }
+
+    public Long getIdPack() {
+        return idPack;
+    }
+
+    public void setIdPack(Long idPack) {
+        this.idPack = idPack;
+    }
+
+    public Long getIdUtilisateurs() {
+        return idUtilisateurs;
+    }
+
+    public void setIdUtilisateurs(Long idUtilisateurs) {
+        this.idUtilisateurs = idUtilisateurs;
+    }
+
+    public LocalDateTime getDateCreation() {
+        return dateCreation;
+    }
+
+    public void setDateCreation(LocalDateTime dateCreation) {
+        this.dateCreation = dateCreation;
+    }
+
+    public LocalDateTime getDatMaj() {
+        return datMaj;
+    }
+
+    public void setDatMaj(LocalDateTime datMaj) {
+        this.datMaj = datMaj;
+    }
 }

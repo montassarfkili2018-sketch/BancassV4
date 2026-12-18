@@ -4,24 +4,17 @@ import com.bancassurance.v3.entity.TauxgarMrh;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
+import java.util.Optional;
 
 /**
- * Repository de la grille de taux MRH ({@code TAUXGAR_MRH}).
- *
- * <p>Table de référence créée vide par la migration (R-02) : une ligne par
- * garantie × pack (jusqu'à 17 garanties × 6 packs = 102 lignes). Aucune écriture
- * runtime par le développeur, les données proviennent de l'actuariat.
+ * Repository de la grille de taux MRH — mappé sur la table legacy TAUXGAR_MRH.
+ * PK = CODE_GAR (VARCHAR) — pas de sequence sur cette table.
+ * Colonnes legacy : LIB_GAR, TYPE_GAR, PACK1..PACK5 (VARCHAR), TAUXGARPAC1..TAUXGARPAC5 (NUMBER).
+ * Lecture seule depuis la base legacy (pas de chargement de production).
  */
 @Repository
-public interface TauxgarMrhRepository extends JpaRepository<TauxgarMrh, Long> {
+public interface TauxgarMrhRepository extends JpaRepository<TauxgarMrh, String> {
 
-    /** Tous les taux d'un pack donné, ordonnés par ordre d'affichage. */
-    List<TauxgarMrh> findByPackCodeOrderByOrdreAffichage(String packCode);
-
-    /** Tous les taux actifs d'un pack donné. */
-    List<TauxgarMrh> findByPackCodeAndActifTrueOrderByOrdreAffichage(String packCode);
-
-    /** Tous les taux d'une garantie donnée (tous packs confondus). */
-    List<TauxgarMrh> findByCodeGarantieOrderByPackCode(Long codeGarantie);
+    /** Taux d'une garantie par son code (PK). */
+    Optional<TauxgarMrh> findByCodeGar(String codeGar);
 }

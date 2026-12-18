@@ -29,7 +29,12 @@ public final class EncaissementDtos {
         @Size(min = 3, max = 80)
         String referenceBancaire,
 
-        LocalDate dateValeur
+        LocalDate dateValeur,
+
+        @Pattern(regexp = "EN_COURS|TERMINÉ|ANNULÉ")
+        String statut,
+
+        Long agenceId
     ) {}
 
     public record EncaissementDto(

@@ -30,6 +30,9 @@ public interface ContratAssistanceVoyageRepository extends JpaRepository<Contrat
     /** Unicité du numéro de contrat avant création (anti-doublon). */
     boolean existsByNumeroContrat(String numeroContrat);
 
+    /** Trouver un contrat par son numéro (pour liaison encaissement). */
+    Optional<ContratAssistanceVoyage> findByNumeroContrat(String numeroContrat);
+
     /** Existence d'un contrat déjà converti depuis un devis (anti-double conversion). */
     boolean existsByDevisSourceId(Long devisSourceId);
 

@@ -12,6 +12,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.bancassurance.v3.repository.PoliceRepository;
 import com.bancassurance.v3.security.JwtService;
 
 import java.util.List;
@@ -38,6 +39,9 @@ class ReferentielV1ControllerTest {
 
     @MockBean
     private JwtService jwtService;
+
+    @MockBean
+    private PoliceRepository policeRepository;
 
     @Test
     void referentielsAgregatSansAuthRenvoie200() throws Exception {

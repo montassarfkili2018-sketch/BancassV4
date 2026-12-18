@@ -1,17 +1,19 @@
 package com.bancassurance.v3.service;
 
-import com.bancassurance.v3.dto.MrhDtos.MrhContratDto;
 import com.bancassurance.v3.dto.MrhDtos.MrhContratCreateRequest;
+import com.bancassurance.v3.dto.MrhDtos.MrhContratDto;
 import com.bancassurance.v3.dto.MrhDtos.MrhContratPage;
-import com.bancassurance.v3.dto.MrhDtos.MrhDevisDto;
 import com.bancassurance.v3.dto.MrhDtos.MrhDevisCreateRequest;
+import com.bancassurance.v3.dto.MrhDtos.MrhDevisDto;
 import com.bancassurance.v3.dto.MrhDtos.MrhDevisPage;
 import com.bancassurance.v3.entity.MrhContrat;
 import com.bancassurance.v3.entity.MrhDevis;
+import com.bancassurance.v3.entity.MrhGarantie;
 import com.bancassurance.v3.exception.MrhDevisDejaConvertiException;
 import com.bancassurance.v3.exception.MrhDevisNotFoundException;
 import com.bancassurance.v3.repository.MrhContratRepository;
 import com.bancassurance.v3.repository.MrhDevisRepository;
+import com.bancassurance.v3.repository.MrhGarantieRepository;
 import com.bancassurance.v3.security.UserPrincipal;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,85 +24,78 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Service canonique Multirisque Habitation (MRH) — écritures et lectures.
- *
- * <p>Regroupe les opérations du module MRH :
- * <ul>
- *   <li>{@link #creerDevis} — création de devis (numérotation {@code DEV-MRH-<id>}) ;</li>
- *   <li>{@link #tariferDevis} — calcul de prime via {@link MrhTarifService} ;</li>
- *   <li>{@link #creerContrat} — création de contrat (numérotation {@code POL-MRH-<id>}) ;</li>
- *   <li>{@link #creerContratFromDevis} — conversion devis → contrat (anti-double conversion).</li>
- * </ul>
- *
- * <p>Chaque opération assigne {@code created_at}/{@code updated_at} avant persistance
- * et utilise {@link MrhDevisRepository#prochainSourceId()} /
- * {@link MrhContratRepository#prochainSourceId()} pour l'identifiant manuel.
- *
- * <p>Ce service n'utilise pas {@link ProduitContratService} : le module MRH dispose
- * de son propre service dédié, conformément à la règle "NE PAS réutiliser
- * ProduitContratService pour MRH".
+ * Service canonique Multirisque Habitation (MRH) — Legacy-First.
+ * Mappé sur les tables legacy PROPOSITION (devis), ADHESION (contrats), GARANTIE_MRH.
+ * PK par SEQUENCE (ID_PROPOSITION, ID_ADHESION, GARANTIEMRH) — pas de MAX+1, pas de source_id.
+ * Pas de colonnes de scopage V4 (SOURCE_*, ETAT_SOURCE) ni OBSERVATION.
  */
 @Service
 @Transactional
 public class MrhService {
 
-    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-
     private final MrhDevisRepository devisRepository;
     private final MrhContratRepository contratRepository;
+    private final MrhGarantieRepository garantieRepository;
     private final MrhTarifService tarifService;
     private final AuditService auditService;
 
     public MrhService(
         MrhDevisRepository devisRepository,
         MrhContratRepository contratRepository,
+        MrhGarantieRepository garantieRepository,
         MrhTarifService tarifService,
         AuditService auditService
     ) {
         this.devisRepository = devisRepository;
         this.contratRepository = contratRepository;
+        this.garantieRepository = garantieRepository;
         this.tarifService = tarifService;
         this.auditService = auditService;
     }
 
-    // ------------------------------------------------------------ DEVIS
+    // ------------------------------------------------------------ DEVIS (PROPOSITION)
 
-    /** Crée un devis MRH (numérotation DEV-MRH-<id>). */
+    /** Crée un devis MRH (table PROPOSITION). Numérotation NPROPOSITION fournie par le client. */
     @Transactional
     public MrhDevisDto creerDevis(MrhDevisCreateRequest request, UserPrincipal user) {
         if (request == null) {
             throw new IllegalArgumentException("Requête de création de devis obligatoire.");
         }
+        if (request.nProposition() == null || request.nProposition().isBlank()) {
+            throw new IllegalArgumentException("NPROPOSITION obligatoire.");
+        }
+        if (devisRepository.existsByNProposition(request.nProposition())) {
+            throw new IllegalStateException("Un devis avec ce NPROPOSITION existe déjà : " + request.nProposition());
+        }
 
-        Long sourceId = devisRepository.prochainSourceId();
-        String now = LocalDateTime.now().format(FMT);
+        LocalDateTime now = LocalDateTime.now();
 
-        BigDecimal primeTtc = tarifService.calculerPrime(request.packCode(), request);
+        // Calcul de la prime via le service de tarification
+        // Note: le packCode n'est plus dans l'entité legacy — à déduire de idPack ou passé via request
+        // Pour l'instant on utilise un packCode par défaut ou on le déduit
+        String packCode = derivePackCode(request.idPack());
+        BigDecimal primeTtc = tarifService.calculerPrime(packCode, request);
 
         MrhDevis devis = new MrhDevis();
-        devis.setSourceId(sourceId);
-        devis.setNumeroDevis("DEV-MRH-" + sourceId);
-        devis.setClientId(request.clientId());
-        devis.setLocalisation(request.localisation());
-        devis.setValeurBatie(request.valeurBatie());
-        devis.setValeurBiens(request.valeurBiens());
-        devis.setDureeContratMois(request.dureeContratMois());
-        devis.setDateEffet(request.dateEffet());
-        devis.setDateEcheance(request.dateEcheance());
-        devis.setRibBancaire(request.ribBancaire());
-        devis.setPrimeTtc(primeTtc);
-        devis.setDetailsJson("{}");
-        devis.setStatut("BROUILLON");
-        devis.setAgenceId(user != null ? user.agenceId() : null);
-        devis.setSocieteId(user != null ? user.agenceId() : null);
-        devis.setProduitCode("MRH");
-        devis.setCreeParUserId(user != null ? user.userId() : null);
-        devis.setCreatedAt(now);
-        devis.setUpdatedAt(now);
+        devis.setNProposition(request.nProposition());
+        devis.setCapital(request.capital());
+        devis.setMtPrime(request.mtPrime());
+        devis.setPrimeTot(primeTtc);
+        devis.setDatDebut(request.datDebut());
+        devis.setDatFin(request.datFin());
+        devis.setDatMaj(now);
+        devis.setDateCreation(now);
+        devis.setEtat(request.etat() != null ? request.etat() : "BROUILLON");
+        devis.setDestination(request.destination());
+        devis.setNPolice(request.nPolice());
+        devis.setIdClient(request.idClient());
+        devis.setIdPack(request.idPack());
+        devis.setIdUtilisateurs(user != null ? user.userId() : request.idUtilisateurs());
+        devis.setIdDetailMrh(request.idDetailMrh());
+        devis.setTypeAbonnement(request.typeAbonnement());
 
         devisRepository.save(devis);
 
@@ -108,13 +103,13 @@ public class MrhService {
             user != null ? user.userId() : null,
             user != null ? user.username() : null,
             user != null ? user.profilCode() : null,
-            devis.getAgenceId(),
+            null, // agenceId — legacy n'en a pas sur PROPOSITION
             null,
             "MRH",
             "CREER_DEVIS",
             "DEVIS",
-            devis.getNumeroDevis(),
-            "sourceId=" + sourceId + ", packCode=" + request.packCode()
+            devis.getNProposition(),
+            "idProposition=" + devis.getIdProposition() + ", packCode=" + packCode
         );
 
         return MrhDevisDto.from(devis);
@@ -128,7 +123,7 @@ public class MrhService {
             user != null ? user.userId() : null,
             user != null ? user.username() : null,
             user != null ? user.profilCode() : null,
-            user != null ? user.agenceId() : null,
+            null,
             null,
             "MRH",
             "TARIFIER_DEVIS",
@@ -140,46 +135,40 @@ public class MrhService {
         return prime;
     }
 
-    // ------------------------------------------------------------ CONTRATS
+    // ------------------------------------------------------------ CONTRATS (ADHESION)
 
-    /** Crée un contrat MRH (numérotation POL-MRH-<id>). */
+    /** Crée un contrat MRH (table ADHESION). Numérotation NADHESION fournie par le client. */
     @Transactional
     public MrhContratDto creerContrat(MrhContratCreateRequest request, UserPrincipal user) {
         if (request == null) {
             throw new IllegalArgumentException("Requête de création de contrat obligatoire.");
         }
-        if (request.numeroContrat() != null && contratRepository.existsByNumeroPolice(request.numeroContrat())) {
-            throw new IllegalStateException("Un contrat avec ce numéro existe déjà : " + request.numeroContrat());
+        if (request.nAdhesion() == null || request.nAdhesion().isBlank()) {
+            throw new IllegalArgumentException("NADHESION obligatoire.");
+        }
+        if (contratRepository.existsByNAdhesion(request.nAdhesion())) {
+            throw new IllegalStateException("Un contrat avec ce NADHESION existe déjà : " + request.nAdhesion());
+        }
+        if (request.nPolice() != null && contratRepository.existsByNPolice(request.nPolice())) {
+            throw new IllegalStateException("Un contrat avec ce numéro de police existe déjà : " + request.nPolice());
         }
 
-        Long sourceId = contratRepository.prochainSourceId();
-        String now = LocalDateTime.now().format(FMT);
+        LocalDateTime now = LocalDateTime.now();
 
         MrhContrat contrat = new MrhContrat();
-        contrat.setSourceId(sourceId);
-        contrat.setNumeroPolice(request.numeroContrat() != null ? request.numeroContrat() : "POL-MRH-" + sourceId);
-        contrat.setDevisSourceId(request.devisSourceId());
-        contrat.setClientId(request.clientId());
-        contrat.setStatut(request.statut() != null ? request.statut() : "BROUILLON");
-        contrat.setPrimeNette(request.primeNette());
-        contrat.setTaxes(request.taxes());
-        contrat.setFraisDossier(request.fraisDossier());
-        contrat.setPrimeTtc(request.primeTtc());
-        contrat.setMontantEncaisse(request.montantEncaisse());
-        contrat.setDetailsJson(request.detailsJson());
-        contrat.setAgenceId(request.agenceId() != null ? request.agenceId() : (user != null ? user.agenceId() : null));
-        contrat.setSocieteId(request.societeId() != null ? request.societeId() : (user != null ? user.agenceId() : null));
-        contrat.setProduitCode(request.produitCode() != null ? request.produitCode() : "MRH");
-        contrat.setCreeParUserId(user != null ? user.userId() : null);
-        contrat.setCreatedAt(now);
-        contrat.setUpdatedAt(now);
-        contrat.setSourceAgenceId(request.sourceAgenceId());
-        contrat.setSourceSocieteId(request.sourceSocieteId());
-        contrat.setSourceSocieteCode(request.sourceSocieteCode());
-        contrat.setSourceProduitId(request.sourceProduitId());
-        contrat.setSourceProduitLibelle(request.sourceProduitLibelle());
-        contrat.setSourceClientId(request.sourceClientId());
-        contrat.setEtatSource(request.statut() != null ? request.statut() : "BROUILLON");
+        contrat.setNAdhesion(request.nAdhesion());
+        contrat.setNumProposition(request.numProposition());
+        contrat.setMtPrime(request.mtPrime());
+        contrat.setPrimeTot(request.primeTot());
+        contrat.setDatDebut(request.datDebut());
+        contrat.setDatFin(request.datFin());
+        contrat.setEtat(request.etat() != null ? request.etat() : "BROUILLON");
+        contrat.setNPolice(request.nPolice());
+        contrat.setIdClient(request.idClient());
+        contrat.setIdPack(request.idPack());
+        contrat.setIdUtilisateurs(user != null ? user.userId() : request.idUtilisateurs());
+        contrat.setDateCreation(now);
+        contrat.setDatMaj(now);
 
         contratRepository.save(contrat);
 
@@ -187,72 +176,69 @@ public class MrhService {
             user != null ? user.userId() : null,
             user != null ? user.username() : null,
             user != null ? user.profilCode() : null,
-            contrat.getAgenceId(),
+            null,
             null,
             "MRH",
             "CREER_CONTRAT",
             "CONTRAT",
-            contrat.getNumeroPolice(),
-            "sourceId=" + sourceId + ", devisSourceId=" + request.devisSourceId()
+            contrat.getNAdhesion(),
+            "idAdhesion=" + contrat.getIdAdhesion() + ", numProposition=" + request.numProposition()
         );
 
         return MrhContratDto.from(contrat);
     }
 
     /**
-     * Convertit un devis en contrat (anti-double conversion : 409 si déjà converti).
-     * Le contrat hérite de la référence du devis (patron AV).
+     * Convertit un devis (PROPOSITION) en contrat (ADHESION) — anti-double conversion : 409 si déjà converti.
+     * Le contrat hérite du NPROPOSITION comme NUM_PROPOSITION FK.
      */
     @Transactional
-    public MrhContratDto creerContratFromDevis(Long devisSourceId, UserPrincipal user) {
-        MrhDevis devis = devisRepository.findById(devisSourceId)
-            .orElseThrow(() -> new MrhDevisNotFoundException("Devis MRH introuvable : id=" + devisSourceId));
+    public MrhContratDto creerContratFromDevis(Long idProposition, UserPrincipal user) {
+        MrhDevis devis = devisRepository.findByIdProposition(idProposition)
+            .orElseThrow(() -> new MrhDevisNotFoundException("Devis MRH introuvable : idProposition=" + idProposition));
 
-        if (contratRepository.existsByDevisSourceId(devisSourceId)) {
-            throw new MrhDevisDejaConvertiException("Ce devis est déjà converti en contrat : id=" + devisSourceId);
+        if (contratRepository.existsByNumProposition(devis.getNProposition())) {
+            throw new MrhDevisDejaConvertiException("Ce devis est déjà converti en contrat : nProposition=" + devis.getNProposition());
         }
 
         MrhContratCreateRequest request = new MrhContratCreateRequest(
-            devisSourceId,
-            null, // numéro généré POL-MRH-<id>
-            devis.getStatut(),
-            devis.getPrimeNette(),
-            devis.getTaxes(),
-            devis.getFraisDossier(),
-            devis.getPrimeTtc(),
-            null, // montantEncaisse
-            devis.getDetailsJson(),
-            devis.getSourceClientId(),
-            devis.getClientId(),
-            devis.getSourceAgenceId(),
-            devis.getAgenceId(),
-            devis.getSourceSocieteId(),
-            devis.getSourceSocieteCode(),
-            devis.getSocieteId(),
-            devis.getSourceProduitId(),
-            devis.getSourceProduitLibelle(),
-            devis.getProduitCode()
+            "ADH-" + devis.getNProposition(), // NADHESION dérivé du NPROPOSITION
+            devis.getNProposition(),
+            devis.getMtPrime(),
+            devis.getPrimeTot(),
+            devis.getDatDebut(),
+            devis.getDatFin(),
+            devis.getEtat(),
+            devis.getNPolice(),
+            devis.getIdClient(),
+            devis.getIdPack(),
+            user != null ? user.userId() : devis.getIdUtilisateurs()
         );
 
         MrhContratDto contrat = creerContrat(request, user);
 
-        // Lier le numéro de devis au contrat (patron AV : le contrat hérite de la référence du devis)
-        MrhContrat entite = contratRepository.findById(contrat.sourceId())
-            .orElseThrow(() -> new MrhDevisNotFoundException("Contrat introuvable après création : id=" + contrat.sourceId()));
-        entite.setNumeroPolice(devis.getNumeroDevis());
-        contratRepository.save(entite);
+        // Créer les garanties pour le contrat (copie depuis le devis)
+        List<MrhGarantie> garantiesDevis = garantieRepository.findByIdPropositionOrderByCodGar(idProposition);
+        for (MrhGarantie g : garantiesDevis) {
+            MrhGarantie gContrat = new MrhGarantie();
+            gContrat.setCodGar(g.getCodGar());
+            gContrat.setPrmGar(g.getPrmGar());
+            gContrat.setIdAdhesion(contrat.idAdhesion());
+            gContrat.setIdProposition(null); // Sur contrat, ID_PROPOSITION = null
+            garantieRepository.save(gContrat);
+        }
 
         auditService.enregistrer(
             user != null ? user.userId() : null,
             user != null ? user.username() : null,
             user != null ? user.profilCode() : null,
-            devis.getAgenceId(),
+            null,
             null,
             "MRH",
             "CONVERTIR_DEVIS_EN_CONTRAT",
             "CONTRAT",
-            contrat.numeroPolice(),
-            "devisSourceId=" + devisSourceId
+            contrat.nAdhesion(),
+            "idProposition=" + idProposition
         );
 
         return contrat;
@@ -260,12 +246,12 @@ public class MrhService {
 
     // ------------------------------------------------------------ READ
 
-    /** Pagination devis (1-based, max 100), scopée agence. */
+    /** Pagination devis (1-based, max 100), scopée utilisateur. */
     @Transactional(readOnly = true)
     public MrhDevisPage listerDevis(UserPrincipal user, int page, int size) {
-        Long agenceId = user != null ? user.agenceId() : null;
+        Long utilisateurId = user != null ? user.userId() : null;
         Page<MrhDevis> res = devisRepository.rechercher(
-            agenceId,
+            utilisateurId,
             null,
             null,
             PageRequest.of(page - 1, Math.min(size, 100))
@@ -276,18 +262,18 @@ public class MrhService {
 
     /** Détail d'un devis (404 si absent). */
     @Transactional(readOnly = true)
-    public MrhDevisDto getDevis(Long id, UserPrincipal user) {
-        MrhDevis devis = devisRepository.findById(id)
-            .orElseThrow(() -> new MrhDevisNotFoundException("Devis MRH introuvable : id=" + id));
+    public MrhDevisDto getDevis(Long idProposition, UserPrincipal user) {
+        MrhDevis devis = devisRepository.findByIdProposition(idProposition)
+            .orElseThrow(() -> new MrhDevisNotFoundException("Devis MRH introuvable : idProposition=" + idProposition));
         return MrhDevisDto.from(devis);
     }
 
-    /** Pagination contrats (1-based, max 100), scopée agence. */
+    /** Pagination contrats (1-based, max 100), scopée utilisateur. */
     @Transactional(readOnly = true)
     public MrhContratPage listerContrats(UserPrincipal user, int page, int size) {
-        Long agenceId = user != null ? user.agenceId() : null;
+        Long utilisateurId = user != null ? user.userId() : null;
         Page<MrhContrat> res = contratRepository.rechercher(
-            agenceId,
+            utilisateurId,
             null,
             null,
             PageRequest.of(page - 1, Math.min(size, 100))
@@ -298,9 +284,30 @@ public class MrhService {
 
     /** Détail d'un contrat (404 si absent). */
     @Transactional(readOnly = true)
-    public MrhContratDto getContrat(Long id, UserPrincipal user) {
-        MrhContrat contrat = contratRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Contrat MRH introuvable."));
+    public MrhContratDto getContrat(Long idAdhesion, UserPrincipal user) {
+        MrhContrat contrat = contratRepository.findByIdAdhesion(idAdhesion)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Contrat MRH introuvable : idAdhesion=" + idAdhesion));
         return MrhContratDto.from(contrat);
+    }
+
+    // ------------------------------------------------------------ HELPERS
+
+    /**
+     * Déduit le packCode depuis idPack.
+     * TODO: Mapper idPack vers code pack legacy (ETU, PNO, PAC, SEC, SEP, SER)
+     * quand la table PACK sera disponible en legacy.
+     */
+    private String derivePackCode(Long idPack) {
+        // Mapping provisoire en attendant la table PACK legacy
+        if (idPack == null) return "PAC";
+        return switch (idPack.intValue()) {
+            case 1 -> "ETU";
+            case 2 -> "PNO";
+            case 3 -> "PAC";
+            case 4 -> "SEC";
+            case 5 -> "SEP";
+            case 6 -> "SER";
+            default -> "PAC";
+        };
     }
 }
