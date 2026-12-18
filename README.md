@@ -6,7 +6,7 @@ ciblant une base de données **Oracle** (base LEGACY existante). Backend
 
 > ## ⚠️ ATTENTION — ÉTAT PRÉ-PIVOT
 >
-> **Les 135 tests passent, MAIS ils testent les tables pré-pivot
+> **Les 138 tests passent, MAIS ils testent les tables pré-pivot
 > (`DEVIS_MRH`, `CONTRATS_MRH`, etc.) qui N'EXISTENT PAS en legacy.**
 > Le vert des tests ne vaut PAS preuve de fonctionnement sur le modèle
 > legacy réel. Ce « faux vert » sera résorbé par le refactoring Legacy-First
@@ -259,9 +259,9 @@ Tout est **bloqué en attente du script DBA de recette Oracle + des 2 SQL**
 
 ```bash
 cd backend
-mvn clean test                            # 135/135 verts (BUILD SUCCESS)
+mvn clean test                            # 138/138 verts (BUILD SUCCESS)
 mvn test -Dtest="*AssistanceVoyage*"      # 34/34 verts (module AV)
-mvn test -Dtest="*Mrh*"                   # 7 tests (3 MrhServiceTest + 4 MrhV1ControllerTest)
+mvn test -Dtest="*Mrh*"                   # 10 tests (3 MrhServiceTest + 4 MrhV1ControllerTest + 3 MrhPropositionsSecurityTest)
 ```
 
 #### État actuel des tests
@@ -280,10 +280,11 @@ mvn test -Dtest="*Mrh*"                   # 7 tests (3 MrhServiceTest + 4 MrhV1C
 | EncaissementsV1ControllerTest | 8 | ✅ |
 | MrhServiceTest | 3 | ⚠️ non couverts (conversion, statut, scopage) |
 | MrhV1ControllerTest | 4 | ⚠️ MockMvc sur contrôleur déprécié |
+| MrhPropositionsSecurityTest | 3 | ✅ 401/403/200 sécurité |
 | ReferentielV1ControllerTest | 4 | ✅ |
 | UtilisateursV1ControllerTest | 8 | ✅ |
 | 4 tests de base | 4 | ✅ |
-| **TOTAL** | **135** | ✅ **135/135** |
+| **TOTAL** | **138** | ✅ **138/138** |
 
 ### Frontend
 

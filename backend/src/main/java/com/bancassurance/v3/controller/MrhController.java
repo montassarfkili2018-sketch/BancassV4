@@ -2,7 +2,7 @@ package com.bancassurance.v3.controller;
 
 import com.bancassurance.v3.entity.MrhProposition;
 import com.bancassurance.v3.repository.MrhPropositionRepository;
-import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +18,7 @@ public class MrhController {
     }
 
     @GetMapping("/propositions")
+    @PreAuthorize("hasAuthority('CONSULTATION_CONTRATS')")
     public List<MrhProposition> getAll() {
         return repository.findAll();
     }
