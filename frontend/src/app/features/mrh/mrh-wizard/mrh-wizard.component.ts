@@ -2,9 +2,9 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { MrhParcoursService, MrhWizardData, MrhEnfantData } from '../mrh-parcours.service';
+import { MrhService, MrhDevisRequest } from '../mrh.service';
 import { getApiErrorMessage } from '../../../core/services/api-error';
 
 @Component({
@@ -43,7 +43,7 @@ export class MrhWizardComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private http: HttpClient,
+    private mrhService: MrhService,
     public parcours: MrhParcoursService
   ) {}
 
@@ -193,6 +193,7 @@ export class MrhWizardComponent implements OnInit, OnDestroy {
 
   prevStep(): void {
     this.error = null;
+    if (this.currentStep <= 1) return;
     if (this.currentStep === 5 && !this.showChildrenStep) {
       this.currentStep = 3;
     } else {
@@ -252,41 +253,57 @@ export class MrhWizardComponent implements OnInit, OnDestroy {
     const raw = this.form.getRawValue();
     const pack = this.packs.find(p => p.id === Number(raw.idPack));
 
-    // Construction du payload conforme backend/app.ts
-    const payload = {
-      clientId: this.parcours.client?.identifiant, // Utilise l'ID client du step 1
-      valeurBatie: raw.nbrPieceLess + raw.nbrPieceMore, // Estimation simple pour valeurBatie
-      valeurBiens: raw.valeurMobilier,
-      dureeContrat: raw.typeContrat === 'R' ? 12 : 1, // Mois (Estimation)
+    // Construction du payload conforme au DTO backend ProduitDtos.DevisRequest.
+    // Les champs non saisissables dans ce parcours (capitalAssure, primeNette,
+    // ribBancaire, agenceId) ne sont pas disponibles cote frontend : ils sont
+    // documentes dans frontend/TODO_ENDPOINTS.md et laisses a resoudre par la
+    // session/backend sans inventer de donnees.
+    const request: MrhDevisRequest = {
+      clientId: Number(this.parcours.client?.identifiant) || 0,
+      capitalAssure: 0,
+      primeNette: 0,
       dateEffet: raw.dateEffet,
-      dateEcheance: raw.echeanceDate || raw.dateEffet, // Fallback
-      packCode: pack?.code,
-      options: {
+      dateEcheance: raw.echeanceDate || raw.dateEffet,
+      ribBancaire: '',
+      detailsJson: JSON.stringify({
+        nbrPieceLess: raw.nbrPieceLess,
+        valeurMobilier: raw.valeurMobilier,
+        nbrPieceMore: raw.nbrPieceMore,
+        superficieGarage: raw.superficieGarage,
+        adrRisque: raw.adrRisque,
+        gouverRisque: raw.gouverRisque,
+        codePostalRisque: raw.codePostalRisque,
+        localiteRisque: raw.localiteRisque,
+        residence: raw.residence,
+        redemption: raw.redemption,
+        idPack: raw.idPack,
         assh: raw.assh,
         sv: raw.sv,
         rcg: raw.rcg,
         jp: raw.jp,
         scolaire: raw.scolaire,
+        nbrChild: raw.nbrChild,
         objM: raw.objM,
-        pansol: raw.pansol,
         valmultim: raw.valmultim,
-        valPansol: raw.valPansol
-      }
+        pansol: raw.pansol,
+        valPansol: raw.valPansol,
+      }),
+      agenceId: 0,
     };
 
     // LOT 02 (Type 1) : POST /api/v1/produits/mrh/devis (alias legacy /api/produits/mrh/devis),
     // réponse G2 : DevisResponseDto nu (plus d'enveloppe { devis: ... }), 201 conservé.
-    this.http.post<any>('/api/v1/produits/mrh/devis', payload).subscribe({
+    this.mrhService.creerDevis(request).subscribe({
       next: (res) => {
         const devis = res;
         const current = this.parcours.wizard!;
         this.parcours.setWizard({
           ...current,
           tarifCalcule: true,
-          primeNette: devis.primeNette,
-          fraisContrat: devis.fraisDossier,
-          taxe: devis.taxes,
-          primeGlobale: devis.primeTtc,
+          primeNette: Number(devis.primeNette),
+          fraisContrat: Number(devis.fraisDossier),
+          taxe: Number(devis.taxes),
+          primeGlobale: Number(devis.primeTtc),
           devisId: devis.id,
           numeroDevis: devis.numeroDevis
         });
@@ -310,7 +327,24 @@ export class MrhWizardComponent implements OnInit, OnDestroy {
   }
 
   onValidateProposition(): void {
-    alert('Validation Proposition : Service non branché côté backend.');
+    if (!this.parcours.wizard?.devisId) {
+      alert('Aucun devis à valider. Veuillez d\'abord calculer le tarif.');
+      return;
+    }
+    this.mrhService.souscrireDepuisDevis(this.parcours.wizard.devisId).subscribe({
+      next: (contrat) => {
+        const current = this.parcours.wizard!;
+        this.parcours.setWizard({
+          ...current,
+          numeroPolice: contrat.numeroPolice,
+          statut: contrat.statut,
+        });
+        alert(`Contrat souscrit avec succès : ${contrat.numeroPolice} (${contrat.statut}).`);
+      },
+      error: (err) => {
+        this.error = getApiErrorMessage(err, 'Erreur lors de la validation de la proposition.');
+      }
+    });
   }
 
   onPrintNotice(): void {

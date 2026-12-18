@@ -301,14 +301,14 @@
 
       <div class="tariff-actions" *ngIf="!loading">
         <button type="button" class="btn-orange" (click)="onPrintDevis()">Imprimer Devis</button>
-        <button type="button" class="btn-green" (click)="onValidateProposition()" [disabled]="!parcours.wizard?.tarifCalcule">Valider Proposition</button>
+        <button type="button" class="btn-green" (click)="onValidateProposition()">Valider Proposition</button>
         <button type="button" class="btn-red" (click)="onPrintNotice()">Imprimer Notice</button>
       </div>
     </div>
 
     <!-- Wizard Navigation -->
     <div class="wizard-actions">
-      <button type="button" class="btn-gray" (click)="prevStep()" [disabled]="currentStep === 1">Précédent</button>
+      <button type="button" class="btn-gray" (click)="prevStep()">Précédent</button>
       <button type="button" class="btn-red" (click)="resetWizard()">Réinitialiser</button>
       <button type="button" class="btn-green" (click)="nextStep()" *ngIf="currentStep < 5">Suivant</button>
     </div>
