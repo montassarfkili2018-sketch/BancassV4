@@ -234,16 +234,10 @@
             </label>
             <select id="typeVoie" formControlName="typeVoie">
               <option value="">Sélectionner le type de voie</option>
-              @for (voie of typeVoies; track $index) {
-                <option [value]="voie">{{ voie.libelle }}</option>
+              @for (voie of typeVoies; track voie.code) {
+                <option [value]="voie.code">{{ voie.libelle }}</option>
               }
             </select>
-
-            @if (typeVoies.length === 0) {
-              <small class="hint">
-                Référentiel non chargé (à brancher sur le backend).
-              </small>
-            }
           </div>
 
           <div class="field full-width">
@@ -265,33 +259,22 @@
             </label>
             <select id="gouver" formControlName="gouver">
               <option value="">Sélectionner le gouvernorat</option>
-              @for (gouvernorat of gouvernorats; track $index) {
-                <option [value]="gouvernorat">
-                  {{ gouvernorat }}
-                </option>
+              @for (gouvernorat of gouvernorats; track gouvernorat.code) {
+                <option [value]="gouvernorat.code">{{ gouvernorat.libelle }}</option>
               }
             </select>
-
-            @if (gouvernorats.length === 0) {
-              <small class="hint">
-                Référentiel non chargé (à brancher sur le backend).
-              </small>
-            }
           </div>
 
           <div class="field">
             <label for="codePostal">Code postal</label>
             <select id="codePostal" formControlName="codePostal">
               <option value="">Sélectionner le code postal</option>
-              @for (code of codePostals; track $index) {
-                <option [value]="code">{{ code }}</option>
+              @for (code of codePostals; track code.code) {
+                <option [value]="code.code">{{ code.libelle }}</option>
               }
             </select>
-
             @if (codePostals.length === 0) {
-              <small class="hint">
-                Rempli depuis le gouvernorat (cascade à brancher).
-              </small>
+              <small class="hint">Sélectionnez d'abord un gouvernorat.</small>
             }
           </div>
 
@@ -305,7 +288,6 @@
               formControlName="localite"
               placeholder="Localité"
               maxlength="100"
-              [disabled]="!form.get('codePostal')?.value"
             />
           </div>
 

@@ -157,6 +157,8 @@ export interface AvDevisData {
   destination: string;
   personneAPrevenir: string;
   telephone: string;
+  /** Identifiant unique du devis (généré par le backend) */
+  id?: number;
 }
 
 /** Données de la page Tarif/Proposition (étape 3). */

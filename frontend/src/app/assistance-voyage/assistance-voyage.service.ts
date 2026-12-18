@@ -77,14 +77,14 @@ export class AssistanceVoyageService {
   // implémentés côté backend, ces appels échouent (HTTP 404) et l'erreur est surfacée
   // à l'utilisateur via getApiErrorMessage — aucun faux succès n'est jamais affiché.
 
-  /** Encaissement (réservé société 002707PPM000). Endpoint backend ABSENT (voir ci-dessus). */
+  /** Encaissement (nécessite société + agence de session). Endpoint backend ABSENT (voir ci-dessus). */
   encaissement(agenceId: number): Observable<{ ok: boolean }> {
     return this.http.post<{ ok: boolean }>(`${this.apiUrl}/encaissement`, { agenceId });
   }
 
   /** Imprimer le devis. Endpoint backend ABSENT (voir ci-dessus). */
-  imprimerDevis(devis: AvDevisData): Observable<{ ok: boolean }> {
-    return this.http.post<{ ok: boolean }>(`${this.apiUrl}/devis/imprimer`, devis);
+  imprimerDevis(devisId: number, devis: AvDevisData): Observable<{ ok: boolean }> {
+    return this.http.post<{ ok: boolean }>(`${this.apiUrl}/devis/${devisId}/imprimer`, devis);
   }
 
   /** Imprimer la notice tarifaire. Endpoint backend ABSENT (voir ci-dessus). */

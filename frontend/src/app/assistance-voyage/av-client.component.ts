@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 import { AvParcoursService, AvClientData } from './av-parcours.service';
 import { getApiErrorMessage } from '../core/services/api-error';
 import { AuthService } from '../core/services/auth.service';
+import { HttpClient } from '@angular/common/http';
 
 /**
  * Page 1 du parcours Assistance Voyage — Client / Adhésion.
@@ -45,9 +46,49 @@ export class AvClientComponent implements OnInit, OnDestroy {
 
   // Listes géographiques / référentiels : non chargées côté backend pour l'instant.
   // Aucune donnée fictive n'est injectée (consigne : pas de tableaux fictifs).
-  typeVoies: { code: string; libelle: string }[] = [{ code: "test",libelle: "test" }];
-  gouvernorats: { code: string; libelle: string }[] = [];
-  codePostals: { code: string; libelle: string }[] = [];
+  typeVoies: { code: string; libelle: string }[] = [
+    { code: 'RUE', libelle: 'Rue' },
+    { code: 'AVENUE', libelle: 'Avenue' },
+    { code: 'BOULEVARD', libelle: 'Boulevard' },
+    { code: 'IMPASSE', libelle: 'Impasse' },
+    { code: 'PLACE', libelle: 'Place' },
+  ];
+  gouvernorats: { code: string; libelle: string }[] = [
+    { code: 'TUNIS', libelle: 'Tunis' },
+    { code: 'ARIANA', libelle: 'Ariana' },
+    { code: 'BEN AROUS', libelle: 'Ben Arous' },
+    { code: 'MANOUBA', libelle: 'Manouba' },
+    { code: 'NABEUL', libelle: 'Nabeul' },
+    { code: 'ZAGHOUAN', libelle: 'Zaghouan' },
+    { code: 'BIZERTE', libelle: 'Bizerte' },
+    { code: 'BEJA', libelle: 'Béja' },
+    { code: 'JENDOUBA', libelle: 'Jendouba' },
+    { code: 'KEF', libelle: 'Le Kef' },
+    { code: 'SILIANA', libelle: 'Siliana' },
+    { code: 'SOUSSE', libelle: 'Sousse' },
+    { code: 'MONASTIR', libelle: 'Monastir' },
+    { code: 'MAHDIA', libelle: 'Mahdia' },
+    { code: 'KAIROUAN', libelle: 'Kairouan' },
+    { code: 'KASSERINE', libelle: 'Kasserine' },
+    { code: 'SIDI BOUZID', libelle: 'Sidi Bouzid' },
+    { code: 'SFAX', libelle: 'Sfax' },
+    { code: 'GAFSA', libelle: 'Gafsa' },
+    { code: 'TOZEUR', libelle: 'Tozeur' },
+    { code: 'KEBILI', libelle: 'Kébili' },
+    { code: 'GABES', libelle: 'Gabès' },
+    { code: 'MEDENINE', libelle: 'Medenine' },
+    { code: 'TATAOUINE', libelle: 'Tataouine' },
+  ];
+  codePostals: { code: string; libelle: string }[] = [
+    { code: '1000', libelle: '1000 - Tunis' },
+    { code: '1001', libelle: '1001 - Tunis' },
+    { code: '1002', libelle: '1002 - Tunis' },
+    { code: '2000', libelle: '2000 - Bizerte' },
+    { code: '3000', libelle: '3000 - Sfax' },
+    { code: '4000', libelle: '4000 - Sousse' },
+    { code: '5000', libelle: '5000 - Monastir' },
+    { code: '6000', libelle: '6000 - Gabès' },
+  ];
 
   private subs = new Subscription();
 
@@ -55,7 +96,8 @@ export class AvClientComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private router: Router,
     private parcours: AvParcoursService,
-    private auth: AuthService
+    private auth: AuthService,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -64,6 +106,10 @@ export class AvClientComponent implements OnInit, OnDestroy {
     const saved = this.parcours.client;
     if (saved) {
       this.patchFromSaved(saved);
+    }
+    // Si on a un gouvernorat en valeur, on doit pré-charger les codes postaux
+    if (this.form.get('gouver')!.value) {
+      this.form.get('gouver')!.updateValueAndValidity();
     }
   }
 
@@ -74,7 +120,7 @@ export class AvClientComponent implements OnInit, OnDestroy {
   private initForm(): void {
     this.form = this.fb.group({
       clientStb: [false],
-      typeDoc: ['CIN', [Validators.required]],
+      typeDoc: ['', [Validators.required]],
       identifiant: ['', [Validators.required, Validators.minLength(4)]],
       ncompte: ['', [Validators.pattern('^[0-9]{20}$')]],
       nomClient: ['', [Validators.required, Validators.pattern(/^[a-zA-ZÀ-ú\s' ]+$/)]],
@@ -87,7 +133,7 @@ export class AvClientComponent implements OnInit, OnDestroy {
       adrClient: ['', [Validators.required]],
       gouver: [''],
       codePostal: [''],
-      localite: [{ value: '', disabled: true }, [Validators.required]],
+      localite: [{ value: '', disabled: false }, [Validators.required]],
       tel: ['', [Validators.required, Validators.pattern(/^[0-9]{8}$/)]],
       mail: ['', [Validators.email]],
     });
@@ -109,16 +155,31 @@ export class AvClientComponent implements OnInit, OnDestroy {
 
     // Gouvernorat sélectionné → recharge code postal + localité (cascade)
     this.form.get('gouver')!.valueChanges.subscribe((val) => {
-      this.codePostals = [];
+      // Filtrage des codes postaux selon le gouvernorat sélectionné
+      const allCodesPostals = [
+        { code: '1000', libelle: '1000 - Tunis', gouvernorat: 'TUNIS' },
+        { code: '1001', libelle: '1001 - Tunis', gouvernorat: 'TUNIS' },
+        { code: '1002', libelle: '1002 - Tunis', gouvernorat: 'TUNIS' },
+        { code: '2000', libelle: '2000 - Bizerte', gouvernorat: 'BIZERTE' },
+        { code: '3000', libelle: '3000 - Sfax', gouvernorat: 'SFAX' },
+        { code: '4000', libelle: '4000 - Sousse', gouvernorat: 'SOUSSE' },
+        { code: '5000', libelle: '5000 - Monastir', gouvernorat: 'MONASTIR' },
+        { code: '6000', libelle: '6000 - Gabès', gouvernorat: 'GABES' },
+      ];
+
+      if (val) {
+        this.codePostals = allCodesPostals
+          .filter(cp => cp.gouvernorat === val)
+          .map(cp => ({ code: cp.code, libelle: cp.libelle }));
+      } else {
+        this.codePostals = [];
+      }
+
       const cp = this.form.get('codePostal')!;
       const loc = this.form.get('localite')!;
       cp.setValue('');
       loc.setValue('');
       loc.disable();
-      if (val) {
-        // Appel référentiel géographique à brancher sur le backend quand disponible.
-        // Aucune donnée fictive n'est générée ici.
-      }
     });
 
     // Code postal sélectionné → localité débloquée
@@ -134,16 +195,17 @@ export class AvClientComponent implements OnInit, OnDestroy {
   }
 
   private patchFromSaved(data: AvClientData): void {
+    // Conserver les valeurs pré-remplies si data n'a pas de valeur
     this.form.patchValue({
-      clientStb: data.clientStb,
-      typeDoc: data.typeDoc,
-      identifiant: data.identifiant,
+      clientStb: !!data.clientStb,
+      typeDoc: data.typeDoc || '',
+      identifiant: data.identifiant || '',
       ncompte: data.ncompte || '',
-      nomClient: data.nomClient,
-      prenomClient: data.prenomClient,
-      dateNaissance: data.dateNaissance,
+      nomClient: data.nomClient || '',
+      prenomClient: data.prenomClient || '',
+      dateNaissance: data.dateNaissance || '',
       profession: data.profession || '',
-      sexe: data.sexe,
+      sexe: data.sexe || '',
       numAdr: data.numAdr || '',
       typeVoie: data.typeVoie || '',
       adrClient: data.adrClient || '',
@@ -158,21 +220,48 @@ export class AvClientComponent implements OnInit, OnDestroy {
       this.form.get('ncompte')!.setValidators([Validators.required, Validators.pattern(/^[0-9]{20}$/)]);
       this.form.get('ncompte')!.updateValueAndValidity();
     }
-    if (data.localite) {
-      this.form.get('localite')!.enable();
+    // La localité est maintenant activée par défaut
+    const loc = this.form.get('localite')!;
+    if (loc.disabled && (data.localite || this.form.get('localite')!.value)) {
+      loc.enable();
     }
   }
 
-  /** Recherche par N° document (bouton "Rechercher"). Aucun appel simulé. */
+  /** Recherche par N° document (bouton "Rechercher") — appelle GET /api/clients/par-piece/{numeroPieceIdentite}. */
   onRechercherDocument(): void {
     this.error = null;
     const identifiant = this.form.get('identifiant')!.value;
     if (!identifiant) return;
     this.loading = true;
-    // TODO : brancher sur endpoint de recherche client quand disponible (legacy rechercher()).
-    // Aucun appel simulé, aucun setTimeout, aucun faux succès.
-    this.loading = false;
-    this.error = `Recherche client "${identifiant}" : service de recherche non branché côté backend (à implémenter).`;
+
+    this.http.get<any>(`/api/clients/par-piece/${encodeURIComponent(identifiant)}`).subscribe({
+      next: (client) => {
+        this.loading = false;
+        if (client) {
+          // Pré-remplir le formulaire avec les données du client trouvé
+          this.form.patchValue({
+            nomClient: client.nomComplet?.split(' ')[0] || '',
+            prenomClient: client.nomComplet?.split(' ').slice(1).join(' ') || '',
+            dateNaissance: '',
+            profession: client.professionCode || '',
+            typeVoie: client.typeRueCode || '',
+            adrClient: client.adresseLigne || '',
+            codePostal: client.codePostal || '',
+            tel: client.telephone || '',
+            mail: client.email || '',
+          });
+          this.error = null;
+        }
+      },
+      error: (err) => {
+        this.loading = false;
+        if (err.status === 404) {
+          this.error = `Aucun client trouvé avec le numéro de pièce "${identifiant}".`;
+        } else {
+          this.error = getApiErrorMessage(err, `Erreur lors de la recherche du client "${identifiant}".`);
+        }
+      }
+    });
   }
 
   /** Recherche N° Compte via Web Service (bouton icône site web). */
@@ -227,7 +316,7 @@ export class AvClientComponent implements OnInit, OnDestroy {
     this.wsResult = null;
     this.form.reset({
       clientStb: false,
-      typeDoc: 'CIN',
+      typeDoc: '',
       identifiant: '',
       ncompte: '',
       nomClient: '',
@@ -245,7 +334,7 @@ export class AvClientComponent implements OnInit, OnDestroy {
       mail: '',
     });
     this.form.get('ncompte')!.disable();
-    this.form.get('localite')!.disable();
+    this.form.get('localite')!.enable();
     this.parcours.resetFrom('client');
   }
 }

@@ -170,7 +170,7 @@
         <div class="prime-content">
 
           <ng-container
-            *ngIf="primeTotale !== null; else primeIndisponible"
+            *ngIf="primeTotale !== null; else primeProvisoireOuIndisponible"
           >
 
             <div class="prime-valeur">
@@ -185,26 +185,48 @@
 
           </ng-container>
 
+          <ng-template #primeProvisoireOuIndisponible>
 
-          <ng-template #primeIndisponible>
+            <ng-container *ngIf="primeProvisoire !== null; else primeIndisponible">
 
-            <div class="prime-unavailable">
+              <div class="prime-valeur">
+                {{ formaterPrime(primeProvisoire) }}
+                <span>TND</span>
+              </div>
 
-              <div class="unavailable-icon">!</div>
+              <div class="prime-status">
+                <span class="status-dot" style="background:#ffb400;"></span>
+                Prime provisoire (test)
+              </div>
 
-              <strong>Tarification indisponible</strong>
+              <div class="prime-note" style="margin-top:8px;font-size:0.85rem;color:#8a6d00;">
+                <strong>Calcul de test uniquement.</strong> Non pris en compte pour la validation.
+                La prime officielle sera affichée dès que le moteur tarifaire sera disponible.
+              </div>
 
-              <p>
-                Calcul tarifaire indisponible – grille officielle
-                en attente.
-              </p>
+            </ng-container>
 
-              <small>
-                Aucune prime nulle n'est affichée comme calculée.
-                Aucune simulation.
-              </small>
+            <ng-template #primeIndisponible>
 
-            </div>
+              <div class="prime-unavailable">
+
+                <div class="unavailable-icon">!</div>
+
+                <strong>Tarification indisponible</strong>
+
+                <p>
+                  Calcul tarifaire indisponible – grille officielle
+                  en attente.
+                </p>
+
+                <small>
+                  Aucune prime nulle n'est affichée comme calculée.
+                  Aucune simulation.
+                </small>
+
+              </div>
+
+            </ng-template>
 
           </ng-template>
 
@@ -482,8 +504,7 @@
             <strong>Encaissement non autorisé</strong>
 
             <p>
-              L'encaissement est réservé à la société
-              002707PPM000.
+              Aucune société de session pour l'encaissement.
               Société de session :
               {{ user?.societeId || '—' }}.
             </p>

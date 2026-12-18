@@ -137,6 +137,7 @@
               id="police"
               formControlName="police"
               required
+              [disabled]="!policesChargees"
             >
               <option value="">Sélectionner une police</option>
 
@@ -148,18 +149,39 @@
               </option>
 
               <option
-                *ngIf="polices.length === 0"
+                *ngIf="policesChargees && polices.length === 0"
                 disabled
               >
                 Aucun référentiel police disponible
+              </option>
+
+              <option
+                *ngIf="!policesChargees"
+                disabled
+              >
+                Chargement des polices...
               </option>
             </select>
 
             <small
               class="hint"
-              *ngIf="polices.length === 0"
+              *ngIf="policesChargees && polices.length === 0"
             >
               Aucun référentiel police disponible.
+            </small>
+
+            <small
+              class="hint error-hint"
+              *ngIf="policesErreur"
+            >
+              {{ policesErreur }}
+            </small>
+
+            <small
+              class="hint"
+              *ngIf="!policesChargees"
+            >
+              Chargement de la liste des polices depuis le référentiel...
             </small>
           </div>
 
@@ -173,8 +195,8 @@
               <input
                 id="identifiantClient"
                 formControlName="identifiantClient"
-                [disabled]="true"
                 placeholder="Identifiant du client"
+                readonly
               />
 
               <button
@@ -397,7 +419,7 @@
               id="dateFin"
               type="date"
               formControlName="dateFin"
-              [disabled]="true"
+              readonly
               placeholder="Calcul automatique"
             />
 

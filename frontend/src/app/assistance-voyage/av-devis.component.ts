@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } 
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 import { AvParcoursService, AvClientData, AvDevisData } from './av-parcours.service';
 import { AssistanceVoyageService } from './assistance-voyage.service';
 import { getApiErrorMessage } from '../core/services/api-error';
@@ -47,8 +48,10 @@ export class AvDevisComponent implements OnInit, OnDestroy {
     return d.toISOString().split('T')[0];
   }
 
-  /** Police : liste vide par défaut (référentiel backend non disponible — aucun tableau fictif). */
+  /** Polices : chargées depuis le référentiel backend (aucun libellé codé en dur). */
   polices: string[] = [];
+  policesChargees = false;
+  policesErreur: string | null = null;
 
   /** Utilisateur de session (source réelle agence/société — jamais codée en dur). */
   get user(): UtilisateurSession | null {
@@ -62,24 +65,47 @@ export class AvDevisComponent implements OnInit, OnDestroy {
     private router: Router,
     private parcours: AvParcoursService,
     private service: AssistanceVoyageService,
-    private auth: AuthService
+    private auth: AuthService,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
     this.initForm();
+    this.loadPolices();
     this.client = this.parcours.client;
-    // Restaure les données devis si déjà saisies (F5 ou retour depuis Tarif)
-    const saved = this.parcours.devis;
-    if (saved) {
-      this.patchFromSaved(saved);
-    }
-    // Si client connu, pré-remplir l'identifiant client (champ désactivé)
+
+    // Si client connu, pré‑remplir l'identifiant client (champ désactivé)
     if (this.client) {
       this.form.get('identifiantClient')!.setValue(this.client.identifiant);
       this.form.get('nomClient')!.setValue(this.client.nomClient);
       this.form.get('prenomClient')!.setValue(this.client.prenomClient);
       this.form.get('telephone')!.setValue(this.client.tel || '');
+      this.form.get('personneAPrevenir')!.setValue(`${this.client.nomClient} ${this.client.prenomClient}`);
     }
+
+    // Restaure les données devis si déjà saisies (F5 ou retour depuis Tarif)
+    const saved = this.parcours.devis;
+    if (saved) {
+      this.patchFromSaved(saved);
+    }
+
+    this.recalculerDateFin();
+  }
+
+  /** Charge la liste des polices depuis le référentiel backend. */
+  private loadPolices(): void {
+    this.policesErreur = null;
+    this.http.get<string[]>('/api/v1/referentiels/polices').subscribe({
+      next: (polices) => {
+        this.polices = polices || [];
+        this.policesChargees = true;
+      },
+      error: (err) => {
+        this.policesErreur = getApiErrorMessage(err, 'Impossible de charger les polices.');
+        this.policesChargees = true;
+        console.error('Erreur chargement polices:', err);
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -88,12 +114,12 @@ export class AvDevisComponent implements OnInit, OnDestroy {
 
   private initForm(): void {
     this.form = this.fb.group({
-      police: [''],
+      police: ['', [Validators.required]],
       identifiantClient: [{ value: '', disabled: true }],
       nomClient: [''],
       prenomClient: [''],
-      couverture: ['50000', [Validators.required]],
-      typeContrat: ['INDIVIDUEL', [Validators.required]],
+      couverture: ['', [Validators.required]],
+      typeContrat: ['', [Validators.required]],
       duree: ['', [Validators.required]],
       dateDebut: ['', [Validators.required]],
       dateFin: [{ value: '', disabled: true }],
@@ -134,8 +160,8 @@ export class AvDevisComponent implements OnInit, OnDestroy {
   private patchFromSaved(data: AvDevisData): void {
     this.form.patchValue({
       police: data.police || '',
-      couverture: data.couverture || '50000',
-      typeContrat: data.typeContrat || 'INDIVIDUEL',
+      couverture: data.couverture || '',
+      typeContrat: data.typeContrat || '',
       duree: data.duree ? String(data.duree) : '',
       dateDebut: data.dateDebut || '',
       dateFin: data.dateFin || '',
@@ -151,7 +177,7 @@ export class AvDevisComponent implements OnInit, OnDestroy {
     } else {
       np.enable();
     }
-    if (data.dateDebut) {
+    if (data.dateDebut || this.form.get('dateDebut')!.value) {
       const df = this.form.get('dateFin')!;
       df.enable();
       this.recalculerDateFin();
@@ -224,7 +250,7 @@ export class AvDevisComponent implements OnInit, OnDestroy {
         const e = err as { status?: number };
         if (e?.status === 501) {
           // Réserve R2 : moteur tarifaire AV indisponible (grille officielle non chargée).
-          // Aucune prime fictive n'est affichée ; l'enregistrement du devis reste disponible.
+          // Aucune prime fictive n’est affichée ; l’enregistrement du devis reste disponible.
           this.tarifMoteurIndispo = true;
           this.tarifMessage = null;
           this.parcours.setTarif({
@@ -285,8 +311,8 @@ export class AvDevisComponent implements OnInit, OnDestroy {
       identifiantClient: '',
       nomClient: '',
       prenomClient: '',
-      couverture: '50000',
-      typeContrat: 'INDIVIDUEL',
+      couverture: '',
+      typeContrat: '',
       duree: '',
       dateDebut: '',
       dateFin: '',

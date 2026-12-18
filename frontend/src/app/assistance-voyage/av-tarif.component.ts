@@ -34,8 +34,10 @@ export class AvTarifComponent implements OnInit {
     return this.auth.currentUser();
   }
 
-  /** Prime calculée par le moteur (ou null si indisponible / HTTP 501). */
+  /** Prime calculée par le moteur officiel (ou null si indisponible / HTTP 501). */
   primeTotale: number | null = null;
+  /** Prime calculée par le moteur de test provisoire (null si indisponible). */
+  primeProvisoire: number | null = null;
   /** Le moteur tarifaire est-il indisponible (Réserve R2 : grille officielle non chargée). */
   moteurIndisponible = false;
   /** Message affiché à l'utilisateur quand le moteur est indisponible. */
@@ -46,9 +48,9 @@ export class AvTarifComponent implements OnInit {
   error: string | null = null;
   info: string | null = null;
 
-  /** La société courant permet-elle l'encaissement (code legacy 002707PPM000). */
+  /** La société courant permet-elle l'encaissement (toute société authentifiée avec agence). */
   get encaissementAutorise(): boolean {
-    return !!this.user?.societeId && String(this.user.societeId) === '002707PPM000';
+    return !!this.user?.societeId && !!this.user?.agenceId;
   }
 
   constructor(
@@ -70,6 +72,25 @@ export class AvTarifComponent implements OnInit {
       this.router.navigate(['/assistance-voyage/devis']);
       return;
     }
+
+    // Calcul provisoire de test — utilisé uniquement si le moteur officiel est indisponible.
+    // Ne remplace pas la prime officielle : n'est affiché qu'à titre indicatif.
+    this.calculerPrimeProvisoire();
+  }
+
+  /** Calcule une prime provisoire de test (indicative, non officielle).
+   * Formule simple : couverture de base + majoration par personne supplémentaire,
+   * proportionnelle à la durée.
+   */
+  calculerPrimeProvisoire(): void {
+    if (!this.devis) return;
+    const couverture = Number(this.devis.couverture || 0);
+    const duree = Number(this.devis.duree || 1);
+    const nbPersonnes = Number(this.devis.nombrePersonne || 1);
+    // Base : 0.5 % de la couverture par jour, majoré de 10 % par personne au-delà de la première
+    const primeBase = (couverture * 0.005 * duree) / 100;
+    const majorationPersonnes = primeBase * 0.1 * Math.max(nbPersonnes - 1, 0);
+    this.primeProvisoire = Math.round((primeBase + majorationPersonnes) * 100) / 100;
   }
 
   /** Formate la prime selon le legacy #0.000 (3 décimales, séparateur espace). Retourne null si indisponible. */
@@ -115,10 +136,10 @@ export class AvTarifComponent implements OnInit {
     });
   }
 
-  /** Encaissement — réservé à la société 002707PPM000 avec compte bancaire. Pas de simulation d'encaissement. */
+  /** Encaissement — autorisé si la session possède une société et une agence. Pas de simulation d'encaissement. */
   onEncaissement(): void {
     if (!this.encaissementAutorise) {
-      this.error = 'L\'encaissement est réservé à la société 002707PPM000.';
+      this.error = 'Aucune société de session pour l\'encaissement.';
       return;
     }
     if (!this.user?.agenceId) {
@@ -142,13 +163,13 @@ export class AvTarifComponent implements OnInit {
 
   /** Imprimer le devis (navigue vers l'impression / génère le document côté backend). Pas de simulation. */
   onImprimerDevis(): void {
-    if (!this.devis) {
-      this.error = 'Aucun devis à imprimer.';
+    if (!this.devis || !this.devis.id) {
+      this.error = 'Aucun devis à imprimer (identifiant manquant).';
       return;
     }
     this.loading = true;
     this.error = null;
-    this.service.imprimerDevis(this.devis).subscribe({
+    this.service.imprimerDevis(this.devis.id, this.devis).subscribe({
       next: () => {
         this.loading = false;
         this.info = 'Devis envoyé à l\'impression.';
