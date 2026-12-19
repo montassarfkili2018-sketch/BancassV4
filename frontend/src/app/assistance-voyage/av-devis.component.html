@@ -143,9 +143,9 @@
 
               <option
                 *ngFor="let p of polices"
-                [value]="p"
+                [value]="p.nPolice"
               >
-                {{ p }}
+                {{ p.libelle }}
               </option>
 
               <option
@@ -176,6 +176,16 @@
             >
               {{ policesErreur }}
             </small>
+
+            <button
+              type="button"
+              class="module-button secondary"
+              *ngIf="policesErreur"
+              (click)="onRechargerPolices()"
+            >
+              <span class="button-icon">↻</span>
+              Réessayer
+            </button>
 
             <small
               class="hint"
@@ -550,8 +560,7 @@
         >
           <strong>Moteur tarifaire indisponible</strong>
           <p>
-            Calcul tarifaire indisponible – grille officielle en attente.
-            Aucune prime n'est affichée ni simulée.
+            {{ r2Message }}
             L'enregistrement du devis reste possible.
           </p>
         </div>

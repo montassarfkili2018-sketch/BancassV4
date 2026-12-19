@@ -2,6 +2,10 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { DevisAssistanceVoyage, ContratAssistanceVoyage } from '../types/bancassurance';
 
+/** T10 — message unifié Réserve R2 (moteur tarifaire AV indisponible),
+ * partagé par les pages Devis et Tarif : aucune prime n'est affichée ni simulée. */
+export const R2_MOTEUR_MESSAGE = 'Calcul tarifaire indisponible – grille officielle en attente (Réserve R2). Aucune prime n’est affichée ni simulée.';
+
 /**
  * Transporte les données du parcours Assistance Voyage entre les trois pages
  * (Client → Devis → Tarif) et préserve ces données lors d'un rafraîchissement F5.

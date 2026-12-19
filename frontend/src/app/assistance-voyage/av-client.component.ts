@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { forkJoin, Subscription } from 'rxjs';
 import { AvParcoursService, AvClientData } from './av-parcours.service';
 import { getApiErrorMessage } from '../core/services/api-error';
 import { AuthService } from '../core/services/auth.service';
@@ -21,7 +21,7 @@ import { HttpClient } from '@angular/common/http';
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './av-client.component.html',
-  styleUrls: ['./av-client.component.css'],
+  styleUrls: ['./av-client.component.scss'],
 })
 export class AvClientComponent implements OnInit, OnDestroy {
   form!: FormGroup;
@@ -44,51 +44,19 @@ export class AvClientComponent implements OnInit, OnDestroy {
     return d.toISOString().split('T')[0];
   }
 
-  // Listes géographiques / référentiels : non chargées côté backend pour l'instant.
-  // Aucune donnée fictive n'est injectée (consigne : pas de tableaux fictifs).
-  typeVoies: { code: string; libelle: string }[] = [
-    { code: 'RUE', libelle: 'Rue' },
-    { code: 'AVENUE', libelle: 'Avenue' },
-    { code: 'BOULEVARD', libelle: 'Boulevard' },
-    { code: 'IMPASSE', libelle: 'Impasse' },
-    { code: 'PLACE', libelle: 'Place' },
-  ];
-  gouvernorats: { code: string; libelle: string }[] = [
-    { code: 'TUNIS', libelle: 'Tunis' },
-    { code: 'ARIANA', libelle: 'Ariana' },
-    { code: 'BEN AROUS', libelle: 'Ben Arous' },
-    { code: 'MANOUBA', libelle: 'Manouba' },
-    { code: 'NABEUL', libelle: 'Nabeul' },
-    { code: 'ZAGHOUAN', libelle: 'Zaghouan' },
-    { code: 'BIZERTE', libelle: 'Bizerte' },
-    { code: 'BEJA', libelle: 'Béja' },
-    { code: 'JENDOUBA', libelle: 'Jendouba' },
-    { code: 'KEF', libelle: 'Le Kef' },
-    { code: 'SILIANA', libelle: 'Siliana' },
-    { code: 'SOUSSE', libelle: 'Sousse' },
-    { code: 'MONASTIR', libelle: 'Monastir' },
-    { code: 'MAHDIA', libelle: 'Mahdia' },
-    { code: 'KAIROUAN', libelle: 'Kairouan' },
-    { code: 'KASSERINE', libelle: 'Kasserine' },
-    { code: 'SIDI BOUZID', libelle: 'Sidi Bouzid' },
-    { code: 'SFAX', libelle: 'Sfax' },
-    { code: 'GAFSA', libelle: 'Gafsa' },
-    { code: 'TOZEUR', libelle: 'Tozeur' },
-    { code: 'KEBILI', libelle: 'Kébili' },
-    { code: 'GABES', libelle: 'Gabès' },
-    { code: 'MEDENINE', libelle: 'Medenine' },
-    { code: 'TATAOUINE', libelle: 'Tataouine' },
-  ];
-  codePostals: { code: string; libelle: string }[] = [
-    { code: '1000', libelle: '1000 - Tunis' },
-    { code: '1001', libelle: '1001 - Tunis' },
-    { code: '1002', libelle: '1002 - Tunis' },
-    { code: '2000', libelle: '2000 - Bizerte' },
-    { code: '3000', libelle: '3000 - Sfax' },
-    { code: '4000', libelle: '4000 - Sousse' },
-    { code: '5000', libelle: '5000 - Monastir' },
-    { code: '6000', libelle: '6000 - Gabès' },
-  ];
+  // T6 : référentiels chargés depuis le backend — aucun tableau codé en dur.
+  // GET /api/v1/referentiels/types-rue → TypeRueDto { id, code, libelle }
+  // GET /api/v1/referentiels/localites → LocaliteDto { id, codePostal, ville, region }
+  // Gap documenté : pas d'endpoint /gouvernorats ; le gouvernorat est dérivé des
+  // régions distinctes du référentiel localites (LocaliteDto.region).
+  typeVoies: { code: string; libelle: string }[] = [];
+  gouvernorats: { code: string; libelle: string }[] = [];
+  codePostals: { code: string; libelle: string }[] = [];
+  referentielsCharge = false;
+  referentielsErreur: string | null = null;
+
+  /** Référentiel localités brut (codePostal / ville / region) — filtre les codes postaux par gouvernorat. */
+  private allLocalites: { codePostal: string; ville: string; region: string }[] = [];
 
   private subs = new Subscription();
 
@@ -102,6 +70,7 @@ export class AvClientComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initForm();
+    this.loadReferentiels();
     // Restaure les données déjà saisies (F5 ou retour depuis Devis/Tarif)
     const saved = this.parcours.client;
     if (saved) {
@@ -155,22 +124,12 @@ export class AvClientComponent implements OnInit, OnDestroy {
 
     // Gouvernorat sélectionné → recharge code postal + localité (cascade)
     this.form.get('gouver')!.valueChanges.subscribe((val) => {
-      // Filtrage des codes postaux selon le gouvernorat sélectionné
-      const allCodesPostals = [
-        { code: '1000', libelle: '1000 - Tunis', gouvernorat: 'TUNIS' },
-        { code: '1001', libelle: '1001 - Tunis', gouvernorat: 'TUNIS' },
-        { code: '1002', libelle: '1002 - Tunis', gouvernorat: 'TUNIS' },
-        { code: '2000', libelle: '2000 - Bizerte', gouvernorat: 'BIZERTE' },
-        { code: '3000', libelle: '3000 - Sfax', gouvernorat: 'SFAX' },
-        { code: '4000', libelle: '4000 - Sousse', gouvernorat: 'SOUSSE' },
-        { code: '5000', libelle: '5000 - Monastir', gouvernorat: 'MONASTIR' },
-        { code: '6000', libelle: '6000 - Gabès', gouvernorat: 'GABES' },
-      ];
-
+      // T6 : filtrage des codes postaux depuis le référentiel localités du backend
+      // (plus de liste codée en dur) ; gouvernorat = région de LocaliteDto.
       if (val) {
-        this.codePostals = allCodesPostals
-          .filter(cp => cp.gouvernorat === val)
-          .map(cp => ({ code: cp.code, libelle: cp.libelle }));
+        this.codePostals = this.allLocalites
+          .filter((l) => l.region === val)
+          .map((l) => ({ code: l.codePostal, libelle: `${l.codePostal} - ${l.ville}` }));
       } else {
         this.codePostals = [];
       }
@@ -225,6 +184,47 @@ export class AvClientComponent implements OnInit, OnDestroy {
     if (loc.disabled && (data.localite || this.form.get('localite')!.value)) {
       loc.enable();
     }
+  }
+
+  /** T6 : charge les référentiels types de voie + localités depuis le backend.
+   * Gouvernorats = régions distinctes du référentiel localités (aucun endpoint
+   * /gouvernorats côté backend — gap documenté). */
+  private loadReferentiels(): void {
+    this.referentielsErreur = null;
+    forkJoin([
+      this.http.get<{ code: string; libelle: string }[]>('/api/v1/referentiels/types-rue'),
+      this.http.get<{ codePostal: string; ville: string; region: string }[]>('/api/v1/referentiels/localites'),
+    ]).subscribe({
+      next: ([typesRue, localites]) => {
+        this.typeVoies = (typesRue || [])
+          .filter((t): t is { code: string; libelle: string } => !!t && typeof t === 'object')
+          .map((t) => ({ code: String(t.code ?? ''), libelle: String(t.libelle ?? t.code ?? '') }))
+          .filter((t) => t.code !== '');
+        this.allLocalites = (localites || [])
+          .filter((l): l is { codePostal: string; ville: string; region: string } => !!l && typeof l === 'object')
+          .map((l) => ({ codePostal: String(l.codePostal ?? ''), ville: String(l.ville ?? ''), region: String(l.region ?? '') }));
+        const regions = new Map<string, string>();
+        for (const l of this.allLocalites) {
+          if (l.region && !regions.has(l.region)) {
+            regions.set(l.region, l.region);
+          }
+        }
+        this.gouvernorats = Array.from(regions.entries())
+          .sort((a, b) => a[0].localeCompare(b[0], 'fr'))
+          .map(([code, libelle]) => ({ code, libelle }));
+        this.referentielsCharge = true;
+      },
+      error: (err) => {
+        this.referentielsErreur = getApiErrorMessage(err, 'Impossible de charger les référentiels (types de voie / localités).');
+        this.referentielsCharge = true;
+        console.error('Erreur chargement référentiels:', err);
+      },
+    });
+  }
+
+  /** Re-tente le chargement des référentiels après une erreur. */
+  onRechargerReferentiels(): void {
+    this.loadReferentiels();
   }
 
   /** Recherche par N° document (bouton "Rechercher") — appelle GET /api/clients/par-piece/{numeroPieceIdentite}. */

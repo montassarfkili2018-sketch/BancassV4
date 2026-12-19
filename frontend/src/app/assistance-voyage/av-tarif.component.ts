@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { AvParcoursService, AvClientData, AvDevisData, AvTarifData } from './av-parcours.service';
+import { AvParcoursService, AvClientData, AvDevisData, AvTarifData, R2_MOTEUR_MESSAGE } from './av-parcours.service';
 import { AssistanceVoyageService } from './assistance-voyage.service';
 import { getApiErrorMessage } from '../core/services/api-error';
 import { AuthService, UtilisateurSession } from '../core/services/auth.service';
@@ -22,7 +22,7 @@ import { AuthService, UtilisateurSession } from '../core/services/auth.service';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './av-tarif.component.html',
-  styleUrls: ['./av-tarif.component.css'],
+  styleUrls: ['./av-tarif.component.scss'],
 })
 export class AvTarifComponent implements OnInit {
   /** Données du parcours (client + devis). Never fictives. */
@@ -36,8 +36,6 @@ export class AvTarifComponent implements OnInit {
 
   /** Prime calculée par le moteur officiel (ou null si indisponible / HTTP 501). */
   primeTotale: number | null = null;
-  /** Prime calculée par le moteur de test provisoire (null si indisponible). */
-  primeProvisoire: number | null = null;
   /** Le moteur tarifaire est-il indisponible (Réserve R2 : grille officielle non chargée). */
   moteurIndisponible = false;
   /** Message affiché à l'utilisateur quand le moteur est indisponible. */
@@ -48,10 +46,13 @@ export class AvTarifComponent implements OnInit {
   error: string | null = null;
   info: string | null = null;
 
-  /** La société courant permet-elle l'encaissement (toute société authentifiée avec agence). */
+  /** La société de session est-elle habilitée à l'encaissement (société 002707PPM000, avec agence). */
   get encaissementAutorise(): boolean {
-    return !!this.user?.societeId && !!this.user?.agenceId;
+    return this.user != null && String(this.user.societeId) === '002707PPM000' && !!this.user.agenceId;
   }
+
+  /** T10 : message unifié Réserve R2 (constante partagée, identique sur les pages Devis et Tarif). */
+  readonly r2Message = R2_MOTEUR_MESSAGE;
 
   constructor(
     private router: Router,
@@ -72,25 +73,6 @@ export class AvTarifComponent implements OnInit {
       this.router.navigate(['/assistance-voyage/devis']);
       return;
     }
-
-    // Calcul provisoire de test — utilisé uniquement si le moteur officiel est indisponible.
-    // Ne remplace pas la prime officielle : n'est affiché qu'à titre indicatif.
-    this.calculerPrimeProvisoire();
-  }
-
-  /** Calcule une prime provisoire de test (indicative, non officielle).
-   * Formule simple : couverture de base + majoration par personne supplémentaire,
-   * proportionnelle à la durée.
-   */
-  calculerPrimeProvisoire(): void {
-    if (!this.devis) return;
-    const couverture = Number(this.devis.couverture || 0);
-    const duree = Number(this.devis.duree || 1);
-    const nbPersonnes = Number(this.devis.nombrePersonne || 1);
-    // Base : 0.5 % de la couverture par jour, majoré de 10 % par personne au-delà de la première
-    const primeBase = (couverture * 0.005 * duree) / 100;
-    const majorationPersonnes = primeBase * 0.1 * Math.max(nbPersonnes - 1, 0);
-    this.primeProvisoire = Math.round((primeBase + majorationPersonnes) * 100) / 100;
   }
 
   /** Formate la prime selon le legacy #0.000 (3 décimales, séparateur espace). Retourne null si indisponible. */
@@ -107,10 +89,12 @@ export class AvTarifComponent implements OnInit {
     this.router.navigate(['/assistance-voyage/devis']);
   }
 
-  /** Valider la proposition (POST /contrat via saveContrat). Règles profil/société/compte. Pas de simulation. */
+  /** Valider la proposition (POST /contrat/from-devis/{id}) : crée le contrat depuis le devis
+   * source, sans reconstruire le payload (règles profil/société/compte appliquées côté backend).
+   * Pas de simulation. */
   onValiderProposition(): void {
-    if (!this.devis || !this.client) {
-      this.error = 'Données de parcours incomplètes pour valider la proposition.';
+    if (!this.devis?.id) {
+      this.error = 'Devis non enregistré : identifiant de devis manquant pour créer le contrat.';
       return;
     }
     if (this.primeTotale == null) {
@@ -123,11 +107,10 @@ export class AvTarifComponent implements OnInit {
     this.error = null;
     this.info = null;
 
-    const payload = this.buildContratPayload();
-    this.service.saveContrat(payload).subscribe({
-      next: () => {
+    this.service.createContratFromDevis(this.devis.id).subscribe({
+      next: (result) => {
         this.loading = false;
-        this.info = 'Proposition enregistrée (contrat créé).';
+        this.info = result?.message || 'Proposition enregistrée (contrat créé).';
       },
       error: (err) => {
         this.loading = false;
@@ -136,10 +119,10 @@ export class AvTarifComponent implements OnInit {
     });
   }
 
-  /** Encaissement — autorisé si la session possède une société et une agence. Pas de simulation d'encaissement. */
+  /** Encaissement — réservé à la société 002707PPM000 (avec agence de session). Pas de simulation. */
   onEncaissement(): void {
     if (!this.encaissementAutorise) {
-      this.error = 'Aucune société de session pour l\'encaissement.';
+      this.error = 'Encaissement réservé à la société 002707PPM000 (société de session absente ou non habilitée).';
       return;
     }
     if (!this.user?.agenceId) {
@@ -195,29 +178,5 @@ export class AvTarifComponent implements OnInit {
         this.error = getApiErrorMessage(err, 'Échec de l\'impression de la notice.');
       }
     });
-  }
-
-  private buildContratPayload(): any {
-    const d = this.devis!;
-    const c = this.client!;
-    const user = this.auth.currentUser();
-    return {
-      identifiantClient: c.identifiant,
-      nomClient: c.nomClient,
-      prenomClient: c.prenomClient,
-      police: d.police,
-      couverture: d.couverture,
-      typeContrat: d.typeContrat,
-      duree: d.duree,
-      dateDebut: d.dateDebut,
-      dateFin: d.dateFin,
-      nombrePersonne: d.nombrePersonne,
-      destination: d.destination,
-      personneAPrevenir: d.personneAPrevenir,
-      telephone: d.telephone,
-      primeTotale: this.primeTotale,
-      agenceId: user?.agenceId,
-      societeId: user?.societeId ?? undefined,
-    };
   }
 }

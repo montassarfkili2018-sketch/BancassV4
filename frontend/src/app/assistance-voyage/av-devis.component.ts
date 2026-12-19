@@ -4,10 +4,11 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { AvParcoursService, AvClientData, AvDevisData } from './av-parcours.service';
+import { AvParcoursService, AvClientData, AvDevisData, R2_MOTEUR_MESSAGE } from './av-parcours.service';
 import { AssistanceVoyageService } from './assistance-voyage.service';
 import { getApiErrorMessage } from '../core/services/api-error';
 import { AuthService, UtilisateurSession } from '../core/services/auth.service';
+import { DevisAssistanceVoyage } from '../types/bancassurance';
 
 /**
  * Page 2 du parcours Assistance Voyage — Devis / Adhésion.
@@ -18,12 +19,15 @@ import { AuthService, UtilisateurSession } from '../core/services/auth.service';
  * Données : lues/écrites via AvParcoursService (survit F5).
  * Aucun identifiant codé en dur ; aucune prime fictive.
  */
+/** Police telle que renvoyée par le référentiel backend (GET /referentiels/polices → PoliceDto). */
+interface PoliceRef { nPolice: string; libelle: string; }
+
 @Component({
   selector: 'app-av-devis',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './av-devis.component.html',
-  styleUrls: ['./av-devis.component.css'],
+  styleUrls: ['./av-devis.component.scss'],
 })
 export class AvDevisComponent implements OnInit, OnDestroy {
   form!: FormGroup;
@@ -34,13 +38,16 @@ export class AvDevisComponent implements OnInit, OnDestroy {
   tarifMessage: string | null = null;
   tarifError: string | null = null;
 
+  /** T10 : message unifié Réserve R2 (constante partagée, identique sur les pages Devis et Tarif). */
+  readonly r2Message = R2_MOTEUR_MESSAGE;
+
   /** Client de l'étape 1 (affichage lecture seule + identifiant client transmis). */
   client: AvClientData | null = null;
 
   /** Mots-clés legacy du formulaire devis. */
   couvertures = ['30000', '50000'] as const;
   typeContrats = ['INDIVIDUEL', 'FAMILLE'] as const;
-  durees = [7, 15, 30, 60, 90] as const;
+  durees = [8, 16, 32, 60, 90, 365] as const;
 
   /** Date du jour pour l'attribut min du champ date de début (pas de date dans le passé). */
   get minDate(): string {
@@ -49,7 +56,7 @@ export class AvDevisComponent implements OnInit, OnDestroy {
   }
 
   /** Polices : chargées depuis le référentiel backend (aucun libellé codé en dur). */
-  polices: string[] = [];
+  polices: PoliceRef[] = [];
   policesChargees = false;
   policesErreur: string | null = null;
 
@@ -92,12 +99,14 @@ export class AvDevisComponent implements OnInit, OnDestroy {
     this.recalculerDateFin();
   }
 
-  /** Charge la liste des polices depuis le référentiel backend. */
+  /** Charge la liste des polices depuis le référentiel backend (PoliceDto[] : nPolice/libelle). */
   private loadPolices(): void {
     this.policesErreur = null;
-    this.http.get<string[]>('/api/v1/referentiels/polices').subscribe({
+    this.http.get<PoliceRef[]>('/api/v1/referentiels/polices').subscribe({
       next: (polices) => {
-        this.polices = polices || [];
+        this.polices = (polices || [])
+          .filter((p): p is PoliceRef => !!p && typeof p === 'object')
+          .map((p) => ({ nPolice: String(p.nPolice ?? ''), libelle: String(p.libelle ?? p.nPolice ?? '') }));
         this.policesChargees = true;
       },
       error: (err) => {
@@ -106,6 +115,11 @@ export class AvDevisComponent implements OnInit, OnDestroy {
         console.error('Erreur chargement polices:', err);
       }
     });
+  }
+
+  /** T9 : re-tenter le chargement des polices après une erreur. */
+  onRechargerPolices(): void {
+    this.loadPolices();
   }
 
   ngOnDestroy(): void {
@@ -241,7 +255,7 @@ export class AvDevisComponent implements OnInit, OnDestroy {
           this.parcours.setTarif({
             primeCalculee: false,
             moteurIndisponible: true,
-            moteurMessage: 'Calcul tarifaire indisponible – grille officielle en attente (Réserve R2). Aucune prime n’est affichée ni simulée.',
+            moteurMessage: R2_MOTEUR_MESSAGE,
           });
         }
       },
@@ -256,7 +270,7 @@ export class AvDevisComponent implements OnInit, OnDestroy {
           this.parcours.setTarif({
             primeCalculee: false,
             moteurIndisponible: true,
-            moteurMessage: 'Calcul tarifaire indisponible – grille officielle en attente (Réserve R2). Aucune prime n’est affichée ni simulée.',
+            moteurMessage: R2_MOTEUR_MESSAGE,
           });
           return;
         }
@@ -267,7 +281,12 @@ export class AvDevisComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Enregistre le devis et passe à l'étape Tarif (étape 3). */
+  /** Enregistre le devis (POST /devis) puis passe à l'étape Tarif (étape 3).
+   * T3 : seul le backend attribue l'identifiant (AvDevisDto.id) consommé par la page
+   * Tarif (enregistrement de la proposition, impression). La navigation n'a lieu qu'en
+   * cas de succès ; en échec, l'utilisateur reste sur la page avec le message d'erreur.
+   * Aucune valeur inventée : les champs absents du formulaire (formule, sourceProduitLibelle)
+   * transitent volontairement vides — le DTO backend AV n'impose aucune validation référentielle. */
   onSuivantTarif(): void {
     this.submitted = true;
     this.error = null;
@@ -296,8 +315,72 @@ export class AvDevisComponent implements OnInit, OnDestroy {
       data.prenomClient = this.client.prenomClient;
     }
 
-    this.parcours.setDevis(data);
-    this.router.navigate(['/assistance-voyage/tarif']);
+    // Garde-fou : la fiche client (étape 1) fournit l'identifiant, le sexe et la date
+    // de naissance du souscripteur — sans elle, le devis ne peut pas être enregistré.
+    if (!this.client) {
+      this.error = 'Fiche client manquante : complétez l\'étape 1 avant d\'enregistrer le devis.';
+      return;
+    }
+    // Le module AV ne gère que CIN et passeport (typePiece du backend) — la carte de
+    // séjour n'est pas une pièce d'identité de voyage acceptée par le module.
+    const typePiece = this.client.typeDoc === 'CIN' ? 'CIN' : this.client.typeDoc === 'Passport' ? 'PASSEPORT' : null;
+    if (!typePiece) {
+      this.error = 'Pièce non couverte : le module Assistance Voyage n\'accepte que CIN ou passeport (carte de séjour non gérée).';
+      return;
+    }
+
+    const user = this.user;
+    const payload = {
+      typePiece,
+      identifiant: this.client.identifiant,
+      nomClient: raw.nomClient,
+      prenomClient: raw.prenomClient,
+      dateNaissance: this.client.dateNaissance || undefined,
+      sexe: this.client.sexe,
+      paysDestination: raw.destination,
+      // Le formulaire n'a pas de champ de formule (formule de contrat) : champ volontairement
+      // omis du payload, jamais inventé — le DTO backend AV (AvDevisCreateRequest) n'impose
+      // pas de formule référentielle (champ optionnel, donc absent de la requête).
+      dateDepart: raw.dateDebut,
+      dateRetour: raw.dateFin || '',
+      dureeJours: Number(raw.duree),
+      capitalAssurance: Number(raw.couverture),
+      // Prime réelle uniquement (moteur tarifaire) ; 0 = non calculée (Réserve R2), jamais simulée.
+      primeTotale: this.parcours.tarif?.primeTotale ?? 0,
+      etatSource: 'BROUILLON',
+      sourceProduitLibelle: '',
+      produitCode: 'ASSISTANCE_VOYAGE',
+      agenceId: user?.agenceId,
+      societeId: user?.societeId,
+      numeroPolice: raw.police || undefined,
+      nombrePersonnes: raw.nombrePersonne,
+      personneAPrevenir: raw.personneAPrevenir || undefined,
+      telephone: raw.telephone || undefined,
+    } as DevisAssistanceVoyage;
+
+    this.loading = true;
+    this.service.saveDevis(payload).subscribe({
+      next: (saved) => {
+        this.loading = false;
+        data.id = saved.id;
+        this.parcours.setDevis(data);
+        // Transmet à l'étape Tarif l'identifiant de devis + l'état tarifaire réel
+        // (prime confirmée, indisponibilité R2 ou erreur moteur) sans simulation.
+        const t = this.parcours.tarif;
+        this.parcours.setTarif({
+          primeCalculee: t?.primeCalculee ?? false,
+          ...(t?.primeTotale != null ? { primeTotale: t.primeTotale } : {}),
+          ...(t?.moteurIndisponible ? { moteurIndisponible: true, moteurMessage: t.moteurMessage } : {}),
+          devisId: saved.id,
+          numeroPolice: raw.police || undefined,
+        });
+        this.router.navigate(['/assistance-voyage/tarif']);
+      },
+      error: (err) => {
+        this.loading = false;
+        this.error = getApiErrorMessage(err, 'Échec de l\'enregistrement du devis.');
+      },
+    });
   }
 
   onReset(): void {

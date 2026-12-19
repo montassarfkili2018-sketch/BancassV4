@@ -170,7 +170,7 @@
         <div class="prime-content">
 
           <ng-container
-            *ngIf="primeTotale !== null; else primeProvisoireOuIndisponible"
+            *ngIf="primeTotale !== null; else primeIndisponible"
           >
 
             <div class="prime-valeur">
@@ -185,28 +185,7 @@
 
           </ng-container>
 
-          <ng-template #primeProvisoireOuIndisponible>
-
-            <ng-container *ngIf="primeProvisoire !== null; else primeIndisponible">
-
-              <div class="prime-valeur">
-                {{ formaterPrime(primeProvisoire) }}
-                <span>TND</span>
-              </div>
-
-              <div class="prime-status">
-                <span class="status-dot" style="background:#ffb400;"></span>
-                Prime provisoire (test)
-              </div>
-
-              <div class="prime-note" style="margin-top:8px;font-size:0.85rem;color:#8a6d00;">
-                <strong>Calcul de test uniquement.</strong> Non pris en compte pour la validation.
-                La prime officielle sera affichée dès que le moteur tarifaire sera disponible.
-              </div>
-
-            </ng-container>
-
-            <ng-template #primeIndisponible>
+          <ng-template #primeIndisponible>
 
               <div class="prime-unavailable">
 
@@ -214,10 +193,7 @@
 
                 <strong>Tarification indisponible</strong>
 
-                <p>
-                  Calcul tarifaire indisponible – grille officielle
-                  en attente.
-                </p>
+                <p>{{ r2Message }}</p>
 
                 <small>
                   Aucune prime nulle n'est affichée comme calculée.
@@ -227,8 +203,6 @@
               </div>
 
             </ng-template>
-
-          </ng-template>
 
         </div>
 
@@ -483,8 +457,7 @@
             <strong>Moteur tarifaire indisponible</strong>
 
             <p>
-              Calcul tarifaire indisponible (Réserve R2 :
-              grille officielle non chargée).
+              {{ r2Message }}
               La proposition ne peut pas être validée tant
               que le moteur tarifaire n'est pas disponible.
             </p>

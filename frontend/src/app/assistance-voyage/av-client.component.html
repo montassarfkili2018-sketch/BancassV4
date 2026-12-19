@@ -217,6 +217,20 @@
 
         <div class="section-content">
 
+          <!-- T6 : référentiels chargés depuis le backend (types de voie / localités / régions) -->
+          @if (referentielsErreur) {
+            <div class="notice error full-width" role="alert">
+              <p>{{ referentielsErreur }}</p>
+              <button
+                type="button"
+                class="module-button secondary"
+                (click)="onRechargerReferentiels()"
+              >
+                <span class="button-icon">↻</span> Réessayer
+              </button>
+            </div>
+          }
+
           <div class="field">
             <label for="numAdr">N° Adresse</label>
             <input
