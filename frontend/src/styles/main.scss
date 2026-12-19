@@ -1,3 +1,23 @@
-// Point d'entrée ITCSS — socle en cours de construction
-// Complété progressivement avec les modules migrés (MRH, AVJ, AV, ...)
+// Point d'entrée ITCSS — socle complet (12 fichiers)
+// Ordre ITCSS strict : settings → tools → generic → elements → objects → components → trumps
+
+// Layer 00 — Settings : tokens, design tokens (couleurs, espacements, typo, etc.)
 @use '00-settings/tokens';
+
+// Layer 01 — Tools : fonctions, mixins, helpers
+@use '01-tools/functions';
+
+// Layer 02 — Generic : reset, normalize, base HTML
+@use '02-generic/reset';
+
+// Layer 03 — Elements : styles des éléments HTML nus (h1, p, a, input, button, table, etc.)
+@use '03-elements/elements';
+
+// Layer 04 — Objects : patterns de layout réutilisables (cards, grids, forms, etc.)
+@use '04-objects/objects';
+
+// Layer 05 — Components : composants UI spécifiques aux modules (AV, MRH, etc.)
+@use '05-components/components';
+
+// Layer 06 — Trumps : utilitaires, overrides, highest specificity (autorisé !important ici)
+@use '06-trumps/trumps';

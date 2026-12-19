@@ -1,0 +1,489 @@
+// =============================================================================
+// 05-COMPONENTS — Module-specific component styles
+// =============================================================================
+
+@use '../01-tools/functions' as f;
+
+// -----------------------------------------------------------------------------
+// Button Variants
+// -----------------------------------------------------------------------------
+.module-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.module-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+// Primary — brand action
+.module-button.primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+.module-button.primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  filter: none;
+}
+
+// Secondary — alternative action
+.module-button.secondary {
+  background: var(--color-bg-card);
+  border-color: var(--color-neutral-300);
+  color: var(--color-primary);
+}
+
+.module-button.secondary:hover:not(:disabled) {
+  background: var(--color-brand-50);
+  border-color: var(--color-brand-300);
+}
+
+// Ghost — subtle action
+.module-button.ghost {
+  background: var(--color-bg-section);
+  border-color: var(--color-neutral-300);
+  color: var(--color-text-secondary);
+}
+
+.module-button.ghost:hover:not(:disabled) {
+  background: var(--color-neutral-200);
+  border-color: var(--color-neutral-400);
+}
+
+// Danger — destructive action
+.module-button.danger {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-text-on-primary);
+}
+
+.module-button.danger:hover:not(:disabled) {
+  background: color-darken(var(--color-danger), 10%);
+  border-color: color-darken(var(--color-danger), 10%);
+}
+
+// Outline — bordered alternative
+.module-button.outline {
+  background: transparent;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.module-button.outline:hover:not(:disabled) {
+  background: var(--color-brand-50);
+  border-color: var(--color-primary-hover);
+  color: var(--color-primary-hover);
+}
+
+// Icon positioning
+.button-icon {
+  margin-right: var(--space-1);
+  font-size: var(--font-size-lg);
+}
+
+.button-arrow {
+  margin-left: var(--space-2);
+  font-size: var(--font-size-lg);
+}
+
+// Button sizes
+.module-button.sm {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-xs);
+}
+
+.module-button.lg {
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  font-size: var(--font-size-base);
+}
+
+// -----------------------------------------------------------------------------
+// Notice / Alert Variants
+// -----------------------------------------------------------------------------
+.notice {
+  @include f.notice(info);
+  margin-bottom: var(--space-3);
+}
+
+.notice.success {
+  @include f.notice(success);
+}
+
+.notice.error,
+.notice.danger {
+  @include f.notice(error);
+}
+
+.notice.warning {
+  @include f.notice(warning);
+}
+
+// -----------------------------------------------------------------------------
+// Status Pill Variants
+// -----------------------------------------------------------------------------
+.status-pill {
+  @include f.status-pill(default);
+}
+
+.status-pill.pending {
+  @include f.status-pill(pending);
+}
+
+.status-pill.rejected,
+.status-pill.inactive {
+  @include f.status-pill(rejected);
+}
+
+.status-pill.active {
+  @include f.status-pill(active);
+}
+
+// -----------------------------------------------------------------------------
+// Form Field Variants
+// -----------------------------------------------------------------------------
+.field input.ng-invalid.ng-touched,
+.field select.ng-invalid.ng-touched {
+  border-color: var(--color-border-error);
+}
+
+.field input.ng-invalid.ng-touched:focus,
+.field select.ng-invalid.ng-touched:focus {
+  box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.1);
+}
+
+// Calculated label badge
+.calculated-label {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--color-brand-100);
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+}
+
+// -----------------------------------------------------------------------------
+// Module Indicator Variants
+// -----------------------------------------------------------------------------
+.module-indicator {
+  // Base styles in objects layer
+}
+
+.av-step-indicator {
+  // Alias for .module-indicator in AV module
+  @extend .module-indicator;
+}
+
+.step-number {
+  @extend .indicator-icon;
+  width: 36px;
+  height: 36px;
+}
+
+.av-module-indicator {
+  @extend .module-indicator;
+}
+
+.indicator-icon {
+  @extend .indicator-icon;
+}
+
+// -----------------------------------------------------------------------------
+// Progress Stepper Variants
+// -----------------------------------------------------------------------------
+.progress-container {
+  // Base styles in objects layer
+}
+
+.progress-step {
+  // Base styles in objects layer
+}
+
+.progress-step.completed {
+  // Base styles in objects layer
+}
+
+.progress-step.current {
+  // Base styles in objects layer
+}
+
+.progress-number {
+  // Base styles in objects layer
+}
+
+.progress-line {
+  // Base styles in objects layer
+}
+
+.progress-line.active {
+  // Base styles in objects layer
+}
+
+// -----------------------------------------------------------------------------
+// Client Banner Variants
+// -----------------------------------------------------------------------------
+.client-banner {
+  // Base styles in objects layer
+}
+
+.client-banner-icon {
+  // Base styles in objects layer
+}
+
+.client-banner-content {
+  // Base styles in objects layer
+}
+
+.banner-separator {
+  color: var(--color-neutral-500);
+  margin: 0 var(--space-1);
+}
+
+// -----------------------------------------------------------------------------
+// Tarif Grid Layout
+// -----------------------------------------------------------------------------
+.tarif-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+  align-items: stretch;
+}
+
+@media (min-width: 900px) {
+  .tarif-grid {
+    grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.5fr);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Recap Card Variants
+// -----------------------------------------------------------------------------
+.recap-card {
+  // Base styles in objects layer
+}
+
+.recap-heading {
+  // Base styles in objects layer
+}
+
+.recap-icon {
+  // Base styles in objects layer
+}
+
+.recap-section {
+  // Base styles in objects layer
+}
+
+.recap-section-title {
+  // Base styles in objects layer
+}
+
+.recap-row {
+  // Base styles in objects layer
+}
+
+// -----------------------------------------------------------------------------
+// Prime Card Variants
+// -----------------------------------------------------------------------------
+.prime-card {
+  // Base styles in objects layer
+}
+
+.prime-card-header {
+  // Base styles in objects layer
+}
+
+.prime-icon {
+  // Base styles in objects layer
+}
+
+.prime-content {
+  // Base styles in objects layer
+}
+
+.prime-value {
+  // Base styles in objects layer
+}
+
+.prime-status {
+  // Base styles in objects layer
+}
+
+.status-dot {
+  // Base styles in objects layer
+}
+
+// -----------------------------------------------------------------------------
+// Unavailable Prime Variants
+// -----------------------------------------------------------------------------
+.prime-unavailable {
+  // Base styles in objects layer
+}
+
+.unavailable-icon {
+  // Base styles in objects layer
+}
+
+.prime-note {
+  // Base styles in objects layer
+}
+
+// -----------------------------------------------------------------------------
+// Actions Card
+// -----------------------------------------------------------------------------
+.actions-card {
+  width: 100%;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
+}
+
+.actions-card > .card-heading {
+  margin-bottom: var(--space-5);
+}
+
+// -----------------------------------------------------------------------------
+// Action Button Variants
+// -----------------------------------------------------------------------------
+.action-button {
+  // Base styles in objects layer
+}
+
+.action-button.primary {
+  // Base styles in objects layer
+}
+
+.action-icon {
+  // Base styles in objects layer
+}
+
+.action-content {
+  // Base styles in objects layer
+}
+
+// -----------------------------------------------------------------------------
+// Legend Variants
+// -----------------------------------------------------------------------------
+.legend {
+  // Base styles in objects layer
+}
+
+.legend.warning {
+  // Base styles in objects layer
+}
+
+.legend.info {
+  // Base styles in objects layer
+}
+
+.legend-icon {
+  // Base styles in objects layer
+}
+
+// -----------------------------------------------------------------------------
+// STB Field / Checkbox Wrapper
+// -----------------------------------------------------------------------------
+.stb-field {
+  // Base styles in objects layer
+}
+
+.checkbox-wrapper {
+  // Base styles in objects layer
+}
+
+// -----------------------------------------------------------------------------
+// Input Action Variants
+// -----------------------------------------------------------------------------
+.input-action {
+  // Base styles in objects layer
+}
+
+// -----------------------------------------------------------------------------
+// Module-specific: Assistance Voyage Page
+// -----------------------------------------------------------------------------
+.av-client-page,
+.av-devis-page,
+.av-tarif-page {
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--color-text-primary);
+}
+
+.av-client-page *,
+.av-devis-page *,
+.av-tarif-page * {
+  box-sizing: border-box;
+}
+
+// -----------------------------------------------------------------------------
+// AV Footer
+// -----------------------------------------------------------------------------
+.av-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.av-footer small {
+  font-size: var(--font-size-xs);
+}
+
+@media (max-width: 640px) {
+  .av-footer {
+    flex-direction: column;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Reset Button
+// -----------------------------------------------------------------------------
+.reset-button {
+  min-width: 115px;
+}
+
+.primary-button {
+  min-width: 145px;
+}
+
+// -----------------------------------------------------------------------------
+// WS Icon (websocket indicator)
+// -----------------------------------------------------------------------------
+.ws-icon {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-extrabold);
+}
+
+// -----------------------------------------------------------------------------
+// Actions Info
+// -----------------------------------------------------------------------------
+.actions-info {
+  margin-right: auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
