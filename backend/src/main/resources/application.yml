@@ -5,11 +5,10 @@ spring:
   application:
     name: bancassurance-v3
   profiles:
-    # BancassV4 : Oracle par défaut. Surchargeable via SPRING_PROFILES_ACTIVE
-    # (ex : h2 pour un démarrage local sans base). Les connexions Oracle
-    # passent par les variables ORACLE_HOST/ORACLE_PORT/ORACLE_SERVICE/
-    # ORACLE_USER/ORACLE_PASSWORD — aucun secret dans les fichiers du projet.
-    active: ${SPRING_PROFILES_ACTIVE:oracle}
+    # BancassV4 : H2 par défaut (base locale). Surchargeable via
+    # SPRING_PROFILES_ACTIVE=oracle pour la prod/recette Oracle.
+    # Si aucun profil n'est actif, h2 est utilisé automatiquement.
+    default: h2
   jpa:
     open-in-view: false
     show-sql: false
