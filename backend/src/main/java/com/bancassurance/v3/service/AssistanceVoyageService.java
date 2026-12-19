@@ -13,6 +13,8 @@ import com.bancassurance.v3.dto.AvDtos.AvTarifRequest;
 import com.bancassurance.v3.entity.ContratAssistanceVoyage;
 import com.bancassurance.v3.entity.DevisAssistanceVoyage;
 import com.bancassurance.v3.entity.Encaissement;
+
+import java.math.BigDecimal;
 import com.bancassurance.v3.exception.DevisDejaConvertiException;
 import com.bancassurance.v3.exception.DevisNotFoundException;
 import com.bancassurance.v3.repository.ContratAssistanceVoyageRepository;
@@ -304,33 +306,33 @@ public class AssistanceVoyageService {
     private AvContratDto toContratDto(ContratAssistanceVoyage c) {
         return AvContratDto.from(
             new AvContratNativeProjection(
-                c.getSourceId().intValue(),
+                c.getSourceId() != null ? BigDecimal.valueOf(c.getSourceId()) : null,
                 c.getNumeroPolice(),
-                c.getDevisSourceId() != null ? c.getDevisSourceId().intValue() : null,
+                c.getDevisSourceId() != null ? BigDecimal.valueOf(c.getDevisSourceId()) : null,
                 c.getNumeroContrat(),
                 c.getDateSouscription(),
                 c.getDateDepart(),
                 c.getDateRetour(),
                 c.getPrimeTotale(),
-                c.getSourceClientId() != null ? c.getSourceClientId().intValue() : null,
-                c.getClientId() != null ? c.getClientId().intValue() : null,
+                c.getSourceClientId() != null ? BigDecimal.valueOf(c.getSourceClientId()) : null,
+                c.getClientId() != null ? BigDecimal.valueOf(c.getClientId()) : null,
                 c.getEtatSource(),
                 c.getObservation(),
-                c.getSourceAgenceId() != null ? c.getSourceAgenceId().intValue() : null,
-                c.getAgenceId() != null ? c.getAgenceId().intValue() : null,
-                c.getSourceSocieteId() != null ? c.getSourceSocieteId().intValue() : null,
+                c.getSourceAgenceId() != null ? BigDecimal.valueOf(c.getSourceAgenceId()) : null,
+                c.getAgenceId() != null ? BigDecimal.valueOf(c.getAgenceId()) : null,
+                c.getSourceSocieteId() != null ? BigDecimal.valueOf(c.getSourceSocieteId()) : null,
                 c.getSourceSocieteCode(),
-                c.getSocieteId() != null ? c.getSocieteId().intValue() : null,
-                c.getSourceProduitId() != null ? c.getSourceProduitId().intValue() : null,
+                c.getSocieteId() != null ? BigDecimal.valueOf(c.getSocieteId()) : null,
+                c.getSourceProduitId() != null ? BigDecimal.valueOf(c.getSourceProduitId()) : null,
                 c.getSourceProduitLibelle(),
                 c.getProduitCode(),
                 c.getCreatedAt(),
                 c.getUpdatedAt(),
                 c.getTypeVoyage(),
                 c.getPaysDestinationCodes(),
-                c.getNombreVoyageurs() != null ? c.getNombreVoyageurs().intValue() : null,
+                c.getNombreVoyageurs() != null ? BigDecimal.valueOf(c.getNombreVoyageurs()) : null,
                 c.getZoneCouverture(),
-                c.getNombrePersonnes() != null ? c.getNombrePersonnes().intValue() : null,
+                c.getNombrePersonnes() != null ? BigDecimal.valueOf(c.getNombrePersonnes()) : null,
                 c.getPersonneAPrevenir(),
                 c.getTelephone(),
                 null,

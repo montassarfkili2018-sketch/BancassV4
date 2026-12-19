@@ -4,36 +4,42 @@ import jakarta.persistence.*;
 import lombok.Data;
 import java.math.BigDecimal;
 
+/**
+ * Entité alignée sur le schéma legacy PRODUIT (schema-legacy-h2.sql) :
+ * - Table PRODUIT (pas PRODUITS)
+ * - PK ID_PRODUIT via séquence ID_PRODUIT (pas MAX+1, pas legacy_numero)
+ * - Colonnes legacy : CODE_PRODUIT, FRAIS_AQUISITION, FRAIS_GESTION,
+ *   LIBELLE_PRODUIT, TAUXBAS, TAUXANX, MNTFRC
+ */
 @Data
 @Entity
-@Table(name = "PRODUITS")
+@Table(name = "PRODUIT")
 public class Produit {
+
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_produits")
-    @SequenceGenerator(name = "seq_produits", sequenceName = "SEQ_PRODUITS", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_produit")
+    @SequenceGenerator(name = "id_produit", sequenceName = "ID_PRODUIT", allocationSize = 1)
+    @Column(name = "ID_PRODUIT")
     private Long id;
 
-    @Column(name = "CODE", nullable = false, unique = true)
-    private String code;
+    @Column(name = "CODE_PRODUIT", nullable = false, unique = true, length = 4000)
+    private String codeProduit;
 
-    @Column(name = "LIBELLE", nullable = false)
-    private String libelle;
+    @Column(name = "FRAIS_AQUISITION", precision = 19, scale = 4)
+    private BigDecimal fraisAcquisition;
 
-    @Column(name = "CATEGORIE", nullable = false)
-    private String categorie;
+    @Column(name = "FRAIS_GESTION", precision = 19, scale = 4)
+    private BigDecimal fraisGestion;
 
-    @Column(name = "TAUX_TAXE", nullable = false, precision = 8, scale = 4)
-    private BigDecimal tauxTaxe;
+    @Column(name = "LIBELLE_PRODUIT", nullable = false, length = 4000)
+    private String libelleProduit;
 
-    @Column(name = "FRAIS_DOSSIER", nullable = false, precision = 12, scale = 3)
-    private BigDecimal fraisDossier;
+    @Column(name = "TAUXBAS", precision = 19, scale = 4)
+    private BigDecimal tauxBas;
 
-    @Column(name = "CAPITAL_MIN", nullable = false, precision = 15, scale = 3)
-    private BigDecimal capitalMin;
+    @Column(name = "TAUXANX", precision = 19, scale = 4)
+    private BigDecimal tauxAnx;
 
-    @Column(name = "CAPITAL_MAX", nullable = false, precision = 15, scale = 3)
-    private BigDecimal capitalMax;
-
-    @Column(name = "ACTIF", nullable = false)
-    private Integer actif = 1;
+    @Column(name = "MNTFRC", precision = 19, scale = 4)
+    private BigDecimal mntFrc;
 }

@@ -143,11 +143,11 @@ public final class AvDtos {
                 p.dateSouscription(),
                 p.dateDepart(),
                 p.dateRetour(),
-                p.dureeJointe(),
+                p.dureeJointe() != null ? p.dureeJointe().intValue() : null,
                 toDecimal(p.capitalJoint()),
                 toDecimal(p.primeTotale()),
                 p.zoneCouverture(),
-                p.nombrePersonnes(),
+                p.nombrePersonnes() != null ? p.nombrePersonnes().intValue() : null,
                 p.personneAPrevenir(),
                 p.telephone(),
                 toLong(p.sourceClientId()),
@@ -165,10 +165,6 @@ public final class AvDtos {
                 p.createdAt(),
                 p.updatedAt()
             );
-        }
-
-        private static Long toLong(Integer i) {
-            return i != null ? i.longValue() : null;
         }
     }
 
@@ -195,45 +191,49 @@ public final class AvDtos {
      * (entité contrat + duree_jointe + capital_joint via LEFT JOIN devis).
      * Le constructeur reçoit les colonnes dans l'ordre exact de la requête SELECT.
      * <p>
-     * SQLite ramène {@code Integer} pour les colonnes INTEGER — tous les champs
-     * numériques sont typés {@code Integer} ici, la conversion {@code Long} se fait
-     * dans {@link AvContratDto#from(AvContratNativeProjection)}.
+     * Les types reflètent ce que renvoie réellement le driver JDBC (profils
+     * {@code h2} en mode Oracle et {@code oracle}) : les colonnes {@code NUMBER}
+     * (IDs, {@code nombre_voyageurs}, {@code nombre_personnes}, {@code duree_jours})
+     * reviennent en {@link BigDecimal} — jamais Long/Integer — et les colonnes
+     * {@code VARCHAR2} (dont {@code prime_totale} et {@code capital_assistance})
+     * en {@link String}. Les conversions BigDecimal→Long / BigDecimal→Integer /
+     * String→BigDecimal se font dans {@link AvContratDto#from(AvContratNativeProjection)}.
      */
     public record AvContratNativeProjection(
-        Integer sourceId,
+        BigDecimal sourceId,
         String numeroPolice,
-        Integer devisSourceId,
+        BigDecimal devisSourceId,
         String numeroContrat,
         String dateSouscription,
         String dateDepart,
         String dateRetour,
         String primeTotale,
-        Integer sourceClientId,
-        Integer clientId,
+        BigDecimal sourceClientId,
+        BigDecimal clientId,
         String etatSource,
         String observation,
-        Integer sourceAgenceId,
-        Integer agenceId,
-        Integer sourceSocieteId,
+        BigDecimal sourceAgenceId,
+        BigDecimal agenceId,
+        BigDecimal sourceSocieteId,
         String sourceSocieteCode,
-        Integer societeId,
-        Integer sourceProduitId,
+        BigDecimal societeId,
+        BigDecimal sourceProduitId,
         String sourceProduitLibelle,
         String produitCode,
         String createdAt,
         String updatedAt,
         String typeVoyage,
         String paysDestinationCodes,
-        Integer nombreVoyageurs,
+        BigDecimal nombreVoyageurs,
         String zoneCouverture,
-        Integer nombrePersonnes,
+        BigDecimal nombrePersonnes,
         String personneAPrevenir,
         String telephone,
-        Integer dureeJointe,
+        BigDecimal dureeJointe,
         String capitalJoint
     ) {}
 
-    /** Conversion TEXT SQLite → nombre (null si absent ou non numérique). */
+    /** Conversion TEXT → nombre (null si absent ou non numérique). */
     static BigDecimal toDecimal(String value) {
         if (value == null || value.isBlank()) {
             return null;
@@ -243,6 +243,11 @@ public final class AvDtos {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    /** Conversion nombre JDBC (BigDecimal, colonnes NUMBER) → Long (null si absent). */
+    static Long toLong(BigDecimal value) {
+        return value != null ? value.longValue() : null;
     }
 
     /** Requête de tarification d'un devis Assistance Voyage ({@code POST /devis/tarifier}). */
