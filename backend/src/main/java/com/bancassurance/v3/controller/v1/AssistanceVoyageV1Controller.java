@@ -1,7 +1,5 @@
 package com.bancassurance.v3.controller.v1;
 
-import com.bancassurance.v3.dto.EncaissementDtos.EncaissementDto;
-import com.bancassurance.v3.dto.EncaissementDtos.EncaissementRequest;
 import com.bancassurance.v3.dto.AvDtos.AvContratCreateRequest;
 import com.bancassurance.v3.dto.AvDtos.AvContratDto;
 import com.bancassurance.v3.dto.AvDtos.AvContratPage;
@@ -205,58 +203,5 @@ public class AssistanceVoyageV1Controller {
             @AuthenticationPrincipal UserPrincipal principal) {
         AvContratDto dto = service.creerContratFromDevis(id, principal);
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
-    }
-
-    // ------------------------------------------------------------ ENCAISSSEMENTS
-
-    /**
-     * Enregistre un encaissement Assistance Voyage.
-     *
-     * @param request corps de l'encaissement (numeroQuittance, montant, typeOperation, modePaiement,
-     *                referenceBancaire, dateValeur, statut, agenceId, operateurId)
-     * @return l'encaissement créé (HTTP 201)
-     * @throws ResponseStatusException HTTP 501 si grille tarifaire absente (R-06)
-     */
-    @PostMapping("/encaissement")
-    @PreAuthorize("hasAuthority('SOUSCRIPTION_CREATE')")
-    public ResponseEntity<EncaissementDto> enregistrerEncaissement(
-            @Valid @RequestBody EncaissementRequest request,
-            @AuthenticationPrincipal UserPrincipal principal) {
-        EncaissementDto dto = service.enregistrerEncaissement(request, principal);
-        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
-    }
-
-    // ------------------------------------------------------------ IMPRESSION
-
-    /**
-     * Génère et télécharge le devis Assistance Voyage au format PDF.
-     *
-     * @param devisId sourceId du devis
-     * @return le PDF du devis (HTTP 200 avec content-type application/pdf)
-     * @throws DevisNotFoundException si devis introuvable (HTTP 404)
-     */
-    @PostMapping("/devis/{devisId}/imprimer")
-    @PreAuthorize("hasAuthority('CONSULTATION_CONTRATS')")
-    public ResponseEntity<byte[]> imprimerDevis(
-            @PathVariable @Positive Long devisId,
-            @AuthenticationPrincipal UserPrincipal principal) {
-        byte[] pdf = service.imprimerDevis(devisId, principal);
-        return new ResponseEntity<>(pdf, org.springframework.http.HttpStatus.OK);
-    }
-
-    /**
-     * Génère et télécharge la notice tarifaire Assistance Voyage au format PDF.
-     *
-     * @param contratId sourceId du contrat
-     * @return le PDF de la notice tarifaire (HTTP 200 avec content-type application/pdf)
-     * @throws ResponseStatusException si contrat introuvable ou grille absente
-     */
-    @PostMapping("/notice/{contratId}/imprimer")
-    @PreAuthorize("hasAuthority('CONSULTATION_CONTRATS')")
-    public ResponseEntity<byte[]> imprimerNotice(
-            @PathVariable @Positive Long contratId,
-            @AuthenticationPrincipal UserPrincipal principal) {
-        byte[] pdf = service.imprimerNotice(contratId, principal);
-        return new ResponseEntity<>(pdf, org.springframework.http.HttpStatus.OK);
     }
 }

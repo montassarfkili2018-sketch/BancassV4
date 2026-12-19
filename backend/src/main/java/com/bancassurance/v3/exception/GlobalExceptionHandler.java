@@ -15,6 +15,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -46,6 +47,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleNotFound(EntityNotFoundException ex, HttpServletRequest req) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), req.getRequestURI(), List.of());
+    }
+
+    /**
+     * URL inconnue (ex. endpoint retiré d'un module, le {@code imprimer} AV) :
+     * Spring lève {@link NoResourceFoundException} — renvoyer 404 (pas 500)
+     * pour que le frontend affiche un message honnête « endpoint absent ».
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleNoResourceFound(NoResourceFoundException ex, HttpServletRequest req) {
+        return build(HttpStatus.NOT_FOUND, "Endpoint introuvable : " + req.getRequestURI(), req.getRequestURI(), List.of());
     }
 
     @ExceptionHandler(AccessDeniedException.class)

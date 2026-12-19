@@ -137,8 +137,11 @@ if [ -n "$token" ]; then
   code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${token}" "${BASE}/api/v1/assistance-voyage/contrat/page?page=1&size=20")
   check "GET /api/v1/assistance-voyage/contrat/page" "200" "${code}"
 
+  # L'endpoint d'impression PDF a été retiré du module AV (hors périmètre —
+  # il reviendra dans le module Documents/PDF). L'endpoint absent renvoie 404
+  # (pas 500) : le frontend affiche un message honnête "endpoint absent".
   code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${token}" -X POST "${BASE}/api/v1/assistance-voyage/devis/1/imprimer")
-  check "POST /api/v1/assistance-voyage/devis/1/imprimer" "200" "${code}"
+  check "POST /api/v1/assistance-voyage/devis/1/imprimer (endpoint retiré, 404 attendu)" "404" "${code}"
 
   # Étape 1 du parcours Assistance Voyage : recherche client par pièce d'identité
   # (200 = client trouvé, 404 = pas de client avec cet identifiant : les deux
