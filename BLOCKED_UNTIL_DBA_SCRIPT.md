@@ -60,6 +60,27 @@ Seuls les travaux suivants peuvent avancer **maintenant**, sans violer le gel :
 
 ---
 
+## 🔴 Violations Legacy-First figées — Assistance Voyage (en attente dégel DBA §10)
+
+Les entités ci-dessous violent le Legacy-First (nouvelle table + MAX+1 + legacy_numero,
+interdits par la décision stratégique du 2026-12-17). Elles sont GELÉES : aucun code de
+module ne les touche tant que le script DBA n'est pas livré.
+
+| Entité | Table actuelle (non-legacy) | Cible Legacy-First | Statut |
+|--------|----------------------------|---------------------|--------|
+| DevisAssistanceVoyage | DEVIS_ASSISTANCE_VOYAGE | PROPOSITION | ⏳ GELÉ |
+| ContratAssistanceVoyage | CONTRATS_ASSISTANCE_VOYAGE | ADHESION | ⏳ GELÉ |
+
+Ces deux entités font partie du module AV validé 34/34 mais doivent être refacto Legacy-First
+(→ PROPOSITION / ADHESION, PK par SEQUENCE Oracle, pas de legacy_numero) après recette DBA §10,
+dans l'ordre du PLAN DE DÉBLOCAGE (étape 3 : AV Legacy-First).
+
+**Hors périmètre AV (retiré du contrôleur, commit `refactor(av)`) : les endpoints
+`POST /encaissement` (module **Finance**) et `POST /devis/{id}/imprimer` +
+`POST /notice/{id}/imprimer` (module **Documents/PDF**) ne sont PAS du périmètre
+Assistance Voyage — à implémenter dans ces modules respectifs. Le contrôleur AV
+expose exactement 9 endpoints (cf AVJ_06_ANALYSE_API.md).
+
 ## 📋 PLAN DE DÉBLOCAGE (après recette DBA + SQL 1 + SQL 2)
 
 1. **MRH Legacy-First** (≈ 3 j) : `MrhDevis` → `PROPOSITION`,
