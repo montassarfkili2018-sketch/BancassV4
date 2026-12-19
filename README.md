@@ -4,19 +4,16 @@ Projet bancaire de gestion des produits d'assurance, dérivé de BancassV3,
 ciblant une base de données **Oracle** (base LEGACY existante). Backend
 **Spring Boot 3.4.2** (Java 21) + Frontend **Angular 19**.
 
-> ## ⚠️ ATTENTION — ÉTAT PRÉ-PIVOT
+> ## ⚠️ ATTENTION — DÉVELOPPEMENT 100 % H2 LOCAL (Plan Dégelé)
 >
-> **Les 138 tests passent, MAIS ils testent les tables pré-pivot
-> (`DEVIS_MRH`, `CONTRATS_MRH`, etc.) qui N'EXISTENT PAS en legacy.**
-> Le vert des tests ne vaut PAS preuve de fonctionnement sur le modèle
-> legacy réel. Ce « faux vert » sera résorbé par le refactoring Legacy-First
-> (MRH → AVJ → AV).
+> **L'attente Oracle DBA est définitivement ANNULÉE.** Tout le projet est aligné
+> sur **H2 (`MODE=Oracle` + `schema-legacy-h2.sql`)** pour l'intégralité du
+> développement local et des tests de bout en bout.
 >
-> **TOUT développement de nouveau module est BLOQUÉ** en attendant la
-> recette Oracle (§10 : script DBA + 2 SQL de tarification). Voir
-> [`BLOCKED_UNTIL_DBA_SCRIPT.md`](./BLOCKED_UNTIL_DBA_SCRIPT.md) — STOP
-> file, et [`backend/documentation/technical/MAIL_DBA_RECETTE_ORACLE.md`](./backend/documentation/technical/MAIL_DBA_RECETTE_ORACLE.md)
-> — brouillon du mail à envoyer au DBA.
+> **La stratégie Legacy-First s'applique à 100 % sur la base H2 local**
+> (tables `PROPOSITION`, `ADHESION`, `ASSURE`, `DETAIL_MRH`, `GARANTIE_MRH`,
+> `TARIF_AVJ`, `TARIF_ASSIST`, etc.). Aucune bascule Oracle n'est requise pour
+> valider les modules.
 
 > **Stratégie Legacy-First (décision 2026-12-17) : le backend V4 pointe
 > directement sur les tables LEGACY Oracle existantes (PROPOSITION, ADHESION,
