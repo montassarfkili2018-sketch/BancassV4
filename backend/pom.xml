@@ -130,6 +130,16 @@
                         <include>**/*IT.java</include>
                     </includes>
                     <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+                    <!-- PHASE D : secret JWT de TEST uniquement (48 octets, littéral test-only,
+                         jamais à réutiliser en production). Injecté en propriété système
+                         de la JVM Surefire : priorité supérieure à application.yml et à la
+                         variable d'environnement JWT_SECRET, ce qui rend les tests
+                         déterministes et indépendants du secret éventuel de l'opérateur.
+                         Rend le démarrage des @SpringBootTest possibles sans JWT_SECRET
+                         dans l'environnement (JwtService exige désormais un secret). -->
+                    <systemPropertyVariables>
+                        <bancassurance.jwt.secret>BANCASSV4-TEST-JWT-SECRET-NOT-FOR-PRODUCTION-000</bancassurance.jwt.secret>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>

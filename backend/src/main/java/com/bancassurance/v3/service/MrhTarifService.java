@@ -29,8 +29,6 @@ import java.util.Optional;
  * <code>SELECT code_gar, pack1..pack5 FROM TAUXGAR_MRH</code>),
  * le format exact des colonnes {@code pack1..pack5} et la contradiction
  * {@code PAC} vs {@code SER} (D-06) n'ont pas pu être vérifiés.
- * Le service accepte les 6 valeurs V015 (ETU, PNO, PAC, SEC, SEP, SER) et traite
- * PAC et SER comme des packs distincts, conformément à V015.
  *
  * <p>TODO D-06 : Valider le mapping exact PACK1..PACK5 → codes packs legacy.
  * <p>TODO D-07 : Valider la formule de calcul exacte (prime_base + Σ(valeur_batie × taux/100) + frais).
@@ -54,7 +52,7 @@ public class MrhTarifService {
     /**
      * Calcule la prime TTC d'un devis MRH (table PROPOSITION).
      *
-     * @param packCode code du pack (ETU, PNO, PAC, SEC, SEP, SER), jamais null ni vide
+     * @param packCode code du pack (PAC par défaut ; le mapping PACK1..PACK5 ↔ codes legacy est à arbitrer au script DBA), jamais null ni vide
      * @param request  requête de création de devis (jamais null)
      * @return prime TTC arrondie au millième (Règle Round3)
      * @throws MrhTarifNonDisponibleException HTTP 501 si aucune grille active

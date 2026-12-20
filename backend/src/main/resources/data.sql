@@ -1,5 +1,11 @@
 -- Seed data for Bancassurance V4 (Legacy-First H2 profile)
--- Note: Password for 'admin' is '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG' (BCrypt for "password")
+-- Comptes de démonstration H2 uniquement (admin, agent.sfax, client.tunis) :
+-- le mot de passe et le hash BCrypt correspondant sont documentés dans la
+-- documentation du projet (documentation/technical), jamais repris ici ni dans
+-- les rapports de test — un mot de passe de seed ne doit pas apparaître en
+-- clair dans le source. Ce fichier n'est exécuté QUE sous le profil h2
+-- (sql.init.mode: always de la section h2) ; il n'est PAS chargé sur Oracle
+-- (profil oracle sans sql.init) ni sur sqlite (mode never).
 -- This file must match schema-legacy-h2.sql exactly (table names, column names, sequences)
 -- Insert order is topological (referenced tables first) because H2 validates FKs.
 
@@ -501,22 +507,26 @@ VALUES (ID_DETAIL_AVJ.NEXTVAL, '30', 8000.0, 2, 1, 'APPARTEMENT', '12 mois', 0.0
     (SELECT ID_QUALITE FROM QUALITE WHERE QUALITE = 'Propriétaire' FETCH FIRST 1 ROW ONLY));
 
 -- GARANTIE_AVJ — garanties des contrats AVJ
+-- D5 : aucune proposition/adhésion AVJ n'existe dans le seed ; les références
+-- MRH (POL-MRH-001/002, PROP-MRH-001/002) sont des associations croisées de
+-- modules incorrectes → FK NULL (colonnes nullable, schema-legacy-h2.sql).
 INSERT INTO GARANTIE_AVJ (ID_GAR_AVJ, COD_GAR, PRM_GAR, LIB_GAR, PLAFOND, FRANCHISE, ID_ADHESION, ID_PROPOSITION)
 VALUES (GARANTIE_AVJ.NEXTVAL, 'ETUDE', 250.0, 'Études supérieures', 50000.0, 0.0,
-    (SELECT ID_ADHESION FROM ADHESION WHERE NADHESION = 'POL-MRH-001' FETCH FIRST 1 ROW ONLY),
-    (SELECT ID_PROPOSITION FROM PROPOSITION WHERE NPROPOSITION = 'PROP-MRH-001' FETCH FIRST 1 ROW ONLY));
+    NULL,
+    NULL);
 
 INSERT INTO GARANTIE_AVJ (ID_GAR_AVJ, COD_GAR, PRM_GAR, LIB_GAR, PLAFOND, FRANCHISE, ID_ADHESION, ID_PROPOSITION)
 VALUES (GARANTIE_AVJ.NEXTVAL, 'LOGEM', 90.0, 'Logement étudiant', 30000.0, 0.0,
-    (SELECT ID_ADHESION FROM ADHESION WHERE NADHESION = 'POL-MRH-002' FETCH FIRST 1 ROW ONLY),
-    (SELECT ID_PROPOSITION FROM PROPOSITION WHERE NPROPOSITION = 'PROP-MRH-002' FETCH FIRST 1 ROW ONLY));
+    NULL,
+    NULL);
 
 -- DETAILS_EV_GARANTIE_AVJ — liaison garanties par événement AVJ
+-- D5 : même isolation que GARANTIE_AVJ — aucune association AVJ→MRH dans le seed.
 INSERT INTO DETAILS_EV_GARANTIE_AVJ (ID_DETAIL_EV_GAR, CODE_GAR, ID_PROPOSITION, ID_ADHESION, PRM_GAR, LIB_GAR, PLAFOND, FRANCHISE)
-VALUES (DETAILS_EV_GARANTIE_AVJ.NEXTVAL, 'ETUDE', (SELECT ID_PROPOSITION FROM PROPOSITION WHERE NPROPOSITION = 'PROP-MRH-001' FETCH FIRST 1 ROW ONLY), (SELECT ID_ADHESION FROM ADHESION WHERE NADHESION = 'POL-MRH-001' FETCH FIRST 1 ROW ONLY), 250.0, 'Études supérieures', 50000.0, 0.0);
+VALUES (DETAILS_EV_GARANTIE_AVJ.NEXTVAL, 'ETUDE', NULL, NULL, 250.0, 'Études supérieures', 50000.0, 0.0);
 
 INSERT INTO DETAILS_EV_GARANTIE_AVJ (ID_DETAIL_EV_GAR, CODE_GAR, ID_PROPOSITION, ID_ADHESION, PRM_GAR, LIB_GAR, PLAFOND, FRANCHISE)
-VALUES (DETAILS_EV_GARANTIE_AVJ.NEXTVAL, 'LOGEM', (SELECT ID_PROPOSITION FROM PROPOSITION WHERE NPROPOSITION = 'PROP-MRH-002' FETCH FIRST 1 ROW ONLY), (SELECT ID_ADHESION FROM ADHESION WHERE NADHESION = 'POL-MRH-002' FETCH FIRST 1 ROW ONLY), 90.0, 'Logement étudiant', 30000.0, 0.0);
+VALUES (DETAILS_EV_GARANTIE_AVJ.NEXTVAL, 'LOGEM', NULL, NULL, 90.0, 'Logement étudiant', 30000.0, 0.0);
 
 -- ============================================================================
 -- 5. DONNÉES DE TEST SUPPLÉMENTAIRES (realistes, identifiants uniques non

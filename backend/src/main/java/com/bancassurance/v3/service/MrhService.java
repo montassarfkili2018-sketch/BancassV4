@@ -294,20 +294,15 @@ public class MrhService {
 
     /**
      * Déduit le packCode depuis idPack.
-     * TODO: Mapper idPack vers code pack legacy (ETU, PNO, PAC, SEC, SEP, SER)
-     * quand la table PACK sera disponible en legacy.
+     * La table PACK legacy n'existe pas. Tous les variants MRH partagent le même pack
+     * (la distinction de pack est portée par les colonnes PACK1..PACK5 de la grille
+     * TAUXGAR_MRH ; la table legacy TARIF_MRH n'a pas de colonne pack_code, pas
+     * d'entité PACK non plus).
+     * Le code par défaut "PAC" est conservé — arbitrage définitif au script DBA
+     * (cf. MRH_SCHEMA_MAPPING.md, D-MRH-1 / D-MRH-6).
      */
     private String derivePackCode(Long idPack) {
-        // Mapping provisoire en attendant la table PACK legacy
         if (idPack == null) return "PAC";
-        return switch (idPack.intValue()) {
-            case 1 -> "ETU";
-            case 2 -> "PNO";
-            case 3 -> "PAC";
-            case 4 -> "SEC";
-            case 5 -> "SEP";
-            case 6 -> "SER";
-            default -> "PAC";
-        };
+        return "PAC";
     }
 }
