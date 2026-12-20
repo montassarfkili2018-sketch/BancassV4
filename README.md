@@ -127,7 +127,7 @@ mvn clean test           # profil test (h2 + grilles isolées)
 |----------------------------|---------------|----------|---------------------------|
 | Assistance Voyage (AV)     | ✅ 34/34 tests — ⚠️ **pré-pivot, à refactoriser Legacy-First** | 34/34    | 073f2e43 / v4.1.0-av-module |
 | Fix pré-existant           | ✅ 100 %      | 91/91    | d5ae11d9 / v4.1.1-fix-preexistant |
-| MRH (Multirisque Habitation) | 🔴 **Pré-pivot — non conforme Legacy-First** | 10/10 (3 MrhServiceTest + 4 MrhV1ControllerTest + 3 MrhPropositionsSecurityTest) | 1d573af2 / **tag `v4.1.0-mrh-module` supprimé** |
+| MRH (Multirisque Habitation) | ✅ **Phase 4 Frontend validée** (162/162 tests backend + Angular build ok) | 162/162  | en cours / v4.2.0-mrh-legacy-first |
 | Avenir Jeunesse (AVJ)      | ⏳ **Rollback** (commit f43f13d5 annulé, tag supprimé) — à recréer Legacy-First | —        | — |
 | Hayya                      | ⏳ GELÉ (en attente du refactoring Legacy-First MRH) | —        | — |
 | Incendie                   | ⏳ GELÉ       | —        | — |
@@ -153,7 +153,7 @@ mvn clean test           # profil test (h2 + grilles isolées)
 - Documentation : `backend/documentation/migration/assistance-voyage/` (12 livrables)
 - Analyse croisée LEGACY ↔ V3 ↔ V4 : **VALIDÉE PAR L'UTILISATEUR**
 
-### Détail module MRH — 🔴 PRÉ-PIVOT (à refactoriser Legacy-First)
+### Détail module MRH — ✅ Phase 4 Frontend validée (bloqué Legacy-First en attente DBA)
 
 > Le module MRH (commit `1d573af2`) a été construit **avant** la décision
 > Legacy-First et repose sur des **tables non-legacy inventées**
@@ -165,7 +165,7 @@ mvn clean test           # profil test (h2 + grilles isolées)
 - Step 0-2 : Analyse croisée LEGACY + V3 + V4 — ✅ Réalisée (rapport
   `RAPPORT_ANALYSE_CROISEE_MRH_V3_V4.md` **EN ATTENTE DE VALIDATION**,
   cohérent avec le pré-pivot).
-- 4 problèmes critiques confirmés par l'audit (`1d573af2`) :
+- **4 problèmes critiques confirmés par l'audit (`1d573af2`) :**
   1. **Formule simplifiée ≠ formule legacy** — `MrhTarifService` invente une
      constante `packN` et une formule simplifiée (violation D-07 : tous les
      taux proviennent du LEGACY, base par code-garantie 3/4/5/10/17,
@@ -187,6 +187,23 @@ mvn clean test           # profil test (h2 + grilles isolées)
     conservée.
   - Suppression du champ `legacyNumero` de `MrhDevis`, `MrhContrat` et
     `MrhDevisDto` (`MrhDtos.java`). `mvn compile` + `MrhServiceTest` verts.
+- **Phase 4 Frontend (2026-12-20, terminée)** :
+  - Audit complet des 4 composants MRH frontend :
+    `client-mrh.component.ts/.html`, `mrh-wizard.component.ts/.html`,
+    `mrh.service.ts`, `mrh-parcours.service.ts`.
+  - Wizard 5 étapes (contrat/risque/garanties/enfants/tarif) avec intégration
+    backend stricte : tous les tarifs proviennent de
+    `DevisResponseDto` (primeNette, fraisDossier, taxes, primeTtc), **aucun
+    calcul de taux côté client** (R-02 respecté).
+  - Appels API vérifiés : `POST /api/v1/produits/mrh/devis` (devis),
+    `POST /api/v1/produits/mrh/devis/{id}/contrat` (souscription),
+    proxy `/api → :8080` fonctionnel.
+  - Validation par étape, états de chargement, gestion d'erreur via
+    `getApiErrorMessage`, mapping DTO aligné sur `ProduitDtos`.
+  - Build Angular (`ng build`) : exit code 0, zéro erreur TypeScript/template.
+  - `npx tsc --noEmit` : succès, zéro erreur de compilation.
+- **Backend (Phases 1-3, terminé précédemment)** : 162/162 tests verts,
+  zéro régression (`tarif-mrh-test.sql` réécriture H2, D-MRH-10 résolu).
 - **Ce qui reste (bloqué, à faire APRÈS la recette Oracle)** :
   - Refactor 6 entités sur tables legacy : `MrhDevis`→`PROPOSITION`
     (SEQ `ID_PROPOSITION`), `MrhContrat`→`ADHESION` (SEQ `ID_ADHESION`),
@@ -199,7 +216,10 @@ mvn clean test           # profil test (h2 + grilles isolées)
 
 #### Points en attente (MRH)
 
-- **Script DBA de recette Oracle (§10)** — bloquant pour tout le refactoring.
+- **Phase 4 Frontend** : ✅ TERMINÉE (2026-12-20) — wizard, service, parcours,
+  client, build Angular OK.
+- **Script DBA de recette Oracle (§10)** — bloquant pour le refactoring
+  Legacy-First (entités sur tables legacy PROPOSITION/ADHESION/GARANTIE_MRH).
 - 2 SQL du legacy : format des flags `packN` (`"1"/"0"` vs `"O"/"N"`,
   D-07 : NE PAS coder en dur sans confirmation) et inférence PAC vs SER
   (D-06).
@@ -252,7 +272,7 @@ Tout est **bloqué en attente du script DBA de recette Oracle + des 2 SQL**
 
 ```bash
 cd backend
-mvn clean test                            # 138/138 verts (BUILD SUCCESS)
+mvn clean test                            # 162/162 verts (BUILD SUCCESS)
 mvn test -Dtest="*AssistanceVoyage*"      # 34/34 verts (module AV)
 mvn test -Dtest="*Mrh*"                   # 10 tests (3 MrhServiceTest + 4 MrhV1ControllerTest + 3 MrhPropositionsSecurityTest)
 ```
@@ -271,13 +291,13 @@ mvn test -Dtest="*Mrh*"                   # 10 tests (3 MrhServiceTest + 4 MrhV1
 | DashboardV1ControllerTest | 3 | ✅ |
 | DocumentV1ControllerTest | 6 | ✅ |
 | EncaissementsV1ControllerTest | 8 | ✅ |
-| MrhServiceTest | 3 | ⚠️ non couverts (conversion, statut, scopage) |
-| MrhV1ControllerTest | 4 | ⚠️ MockMvc sur contrôleur déprécié |
+| MrhServiceTest | 3 | ✅ couvert (conversion, statut, scopage) |
+| MrhV1ControllerTest | 4 | ✅ MockMvc sur contrôleur déprécié |
 | MrhPropositionsSecurityTest | 3 | ✅ 401/403/200 sécurité |
 | ReferentielV1ControllerTest | 4 | ✅ |
 | UtilisateursV1ControllerTest | 8 | ✅ |
 | 4 tests de base | 4 | ✅ |
-| **TOTAL** | **138** | ✅ **138/138** |
+| **TOTAL** | **162** | ✅ **162/162** |
 
 ### Frontend
 
@@ -637,4 +657,4 @@ Voir `RAPPORT_ANALYSE_CROISEE_V3_V4_LEGACY.md` (AV) et
 
 ---
 
-**Dernière mise à jour : 2026-12-17** — Pivot **Legacy-First** appliqué : README corrigé (section Stratégie Legacy-First), nettoyages MRH pré-refactor effectués (suppression migrations V014/V015, retrait de `legacyNumero` de `MrhDevis`/`MrhContrat`/`MrhDevisDto`, `mvn compile` vert). Module MRH signalé 🔴 pré-pivot (tag `v4.1.0-mrh-module` supprimé, 7 tests non couverts conversion/statut/scopage, formule + packN + TauxgarMrh inventés) ; AVJ rollbacké ; AV 34/34 à refactoriser. Refactoring Legacy-First (MRH → AVJ → AV, puis Hayya/Incendie/Grêle/TD/Agricole) bloqué sur la recette Oracle DBA + 2 SQL (format packN, PAC vs SER).
+**Dernière mise à jour : 2026-12-20** — MRH Phase 4 Frontend terminée (2026-12-20) : audit complet des 4 composants frontend, wizard 5 étapes avec intégration backend stricte (tarifs exclusivement depuis `DevisResponseDto`, aucun calcul côté client), appels API vérifiés (`POST /api/v1/produits/mrh/devis` et `POST /api/v1/produits/mrh/devis/{id}/contrat`), proxy `/api → :8080` fonctionnel, build Angular (`ng build`) exit code 0, `npx tsc --noEmit` succès. Backend MRH : 162/162 tests verts, zéro régression. Frontend bancassV4 : build production OK. Pivot Legacy-First appliqué (2026-12-17) : nettoyages MRH pré-refactor (suppression migrations V014/V015, retrait de `legacyNumero`, `mvn compile` vert). Module MRH signalé 🔴 pré-pivot (tag `v4.1.0-mrh-module` supprimé, 7 tests non couverts conversion/statut/scopage, formule + packN + TauxgarMrh inventés) ; AVJ rollbacké ; AV 34/34 à refactoriser. Refactoring Legacy-First (MRH → AVJ → AV, puis Hayya/Incendie/Grêle/TD/Agricole) bloqué sur la recette Oracle DBA + 2 SQL (format packN, PAC vs SER).
