@@ -6,8 +6,7 @@ import java.math.BigDecimal;
 /**
  * Garantie Avenir Jeunesse — mappé sur la table legacy GARANTIE_AVJ.
  * Pas de nouvelle table, pas de MAX+1 : PK par SEQUENCE GARANTIE_AVJ.
- * Colonnes legacy uniquement (COD_GAR, LIBELLE, PLAFOND, FRANCHISE, TYPE_GARANTIE,
- * TAUX_COTISATION, CAPITAL, ORDRE, ACTIF).
+ * Colonnes legacy uniquement (COD_GAR, PRM_GAR, LIB_GAR, PLAFOND, FRANCHISE, ID_ADHESION, ID_PROPOSITION).
  */
 @Entity
 @Table(name = "GARANTIE_AVJ")
@@ -16,14 +15,17 @@ public class GarantieAvj {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "garantie_avj_seq")
     @SequenceGenerator(name = "garantie_avj_seq", sequenceName = "GARANTIE_AVJ", allocationSize = 1)
-    @Column(name = "ID_GARANTIE_AVJ")
+    @Column(name = "ID_GAR_AVJ")
     private Long idGarantieAvj;
 
     @Column(name = "COD_GAR")
     private String codGar;
 
-    @Column(name = "LIBELLE")
-    private String libelle;
+    @Column(name = "PRM_GAR")
+    private BigDecimal prmGar;
+
+    @Column(name = "LIB_GAR")
+    private String libGar;
 
     @Column(name = "PLAFOND")
     private BigDecimal plafond;
@@ -31,38 +33,26 @@ public class GarantieAvj {
     @Column(name = "FRANCHISE")
     private BigDecimal franchise;
 
-    @Column(name = "TYPE_GARANTIE")
-    private String typeGarantie;
+    @Column(name = "ID_ADHESION")
+    private Long idAdhesion;
 
-    @Column(name = "TAUX_COTISATION")
-    private BigDecimal tauxCotisation;
-
-    @Column(name = "CAPITAL")
-    private BigDecimal capital;
-
-    @Column(name = "ORDRE")
-    private Integer ordre;
-
-    @Column(name = "ACTIF")
-    private String actif;
+    @Column(name = "ID_PROPOSITION")
+    private Long idProposition;
 
     // Constructors
 
     public GarantieAvj() {
     }
 
-    public GarantieAvj(String codGar, String libelle, BigDecimal plafond, BigDecimal franchise,
-                       String typeGarantie, BigDecimal tauxCotisation, BigDecimal capital,
-                       Integer ordre, String actif) {
+    public GarantieAvj(String codGar, BigDecimal prmGar, String libGar, BigDecimal plafond, BigDecimal franchise,
+                       Long idAdhesion, Long idProposition) {
         this.codGar = codGar;
-        this.libelle = libelle;
+        this.prmGar = prmGar;
+        this.libGar = libGar;
         this.plafond = plafond;
         this.franchise = franchise;
-        this.typeGarantie = typeGarantie;
-        this.tauxCotisation = tauxCotisation;
-        this.capital = capital;
-        this.ordre = ordre;
-        this.actif = actif;
+        this.idAdhesion = idAdhesion;
+        this.idProposition = idProposition;
     }
 
     // Getters / Setters
@@ -83,12 +73,20 @@ public class GarantieAvj {
         this.codGar = codGar;
     }
 
-    public String getLibelle() {
-        return libelle;
+    public BigDecimal getPrmGar() {
+        return prmGar;
     }
 
-    public void setLibelle(String libelle) {
-        this.libelle = libelle;
+    public void setPrmGar(BigDecimal prmGar) {
+        this.prmGar = prmGar;
+    }
+
+    public String getLibGar() {
+        return libGar;
+    }
+
+    public void setLibGar(String libGar) {
+        this.libGar = libGar;
     }
 
     public BigDecimal getPlafond() {
@@ -107,43 +105,19 @@ public class GarantieAvj {
         this.franchise = franchise;
     }
 
-    public String getTypeGarantie() {
-        return typeGarantie;
+    public Long getIdAdhesion() {
+        return idAdhesion;
     }
 
-    public void setTypeGarantie(String typeGarantie) {
-        this.typeGarantie = typeGarantie;
+    public void setIdAdhesion(Long idAdhesion) {
+        this.idAdhesion = idAdhesion;
     }
 
-    public BigDecimal getTauxCotisation() {
-        return tauxCotisation;
+    public Long getIdProposition() {
+        return idProposition;
     }
 
-    public void setTauxCotisation(BigDecimal tauxCotisation) {
-        this.tauxCotisation = tauxCotisation;
-    }
-
-    public BigDecimal getCapital() {
-        return capital;
-    }
-
-    public void setCapital(BigDecimal capital) {
-        this.capital = capital;
-    }
-
-    public Integer getOrdre() {
-        return ordre;
-    }
-
-    public void setOrdre(Integer ordre) {
-        this.ordre = ordre;
-    }
-
-    public String getActif() {
-        return actif;
-    }
-
-    public void setActif(String actif) {
-        this.actif = actif;
+    public void setIdProposition(Long idProposition) {
+        this.idProposition = idProposition;
     }
 }

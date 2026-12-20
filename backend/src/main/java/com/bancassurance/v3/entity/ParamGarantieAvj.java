@@ -5,69 +5,48 @@ import java.math.BigDecimal;
 
 /**
  * Paramètre Garantie Avenir Jeunesse — mappé sur la table legacy PARAM_GARANTIE_AVJ.
- * Pas de nouvelle table, pas de MAX+1 : PK par SEQUENCE ID_PARAM_GARANTIE_AVJ.
- * Colonnes legacy uniquement (COD_GAR, ID_QUALITE, ID_RISK_AVJ, TAUX, PLAFOND, FRANCHISE, CAPITAL, ACTIF).
+ * Pas de nouvelle table, pas de MAX+1 : PK par COD_GAR (VARCHAR PRIMARY KEY).
+ * Colonnes legacy uniquement (COD_GAR, LIB_GAR, TYPE_GAR, TAUX_BASE, PLAFOND_BASE, FRANCHISE_BASE).
  */
 @Entity
 @Table(name = "PARAM_GARANTIE_AVJ")
 public class ParamGarantieAvj {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "param_garantie_avj_seq")
-    @SequenceGenerator(name = "param_garantie_avj_seq", sequenceName = "ID_PARAM_GARANTIE_AVJ", allocationSize = 1)
-    @Column(name = "ID_PARAM_GARANTIE_AVJ")
-    private Long idParamGarantieAvj;
-
     @Column(name = "COD_GAR")
     private String codGar;
 
-    @Column(name = "ID_QUALITE")
-    private Long idQualite;
+    @Column(name = "LIB_GAR")
+    private String libGar;
 
-    @Column(name = "ID_RISK_AVJ")
-    private Long idRiskAvj;
+    @Column(name = "TYPE_GAR")
+    private String typeGar;
 
-    @Column(name = "TAUX")
-    private BigDecimal taux;
+    @Column(name = "TAUX_BASE")
+    private BigDecimal tauxBase;
 
-    @Column(name = "PLAFOND")
-    private BigDecimal plafond;
+    @Column(name = "PLAFOND_BASE")
+    private BigDecimal plafondBase;
 
-    @Column(name = "FRANCHISE")
-    private BigDecimal franchise;
-
-    @Column(name = "CAPITAL")
-    private BigDecimal capital;
-
-    @Column(name = "ACTIF")
-    private String actif;
+    @Column(name = "FRANCHISE_BASE")
+    private BigDecimal franchiseBase;
 
     // Constructors
 
     public ParamGarantieAvj() {
     }
 
-    public ParamGarantieAvj(String codGar, Long idQualite, Long idRiskAvj, BigDecimal taux,
-                            BigDecimal plafond, BigDecimal franchise, BigDecimal capital, String actif) {
+    public ParamGarantieAvj(String codGar, String libGar, String typeGar, BigDecimal tauxBase,
+                            BigDecimal plafondBase, BigDecimal franchiseBase) {
         this.codGar = codGar;
-        this.idQualite = idQualite;
-        this.idRiskAvj = idRiskAvj;
-        this.taux = taux;
-        this.plafond = plafond;
-        this.franchise = franchise;
-        this.capital = capital;
-        this.actif = actif;
+        this.libGar = libGar;
+        this.typeGar = typeGar;
+        this.tauxBase = tauxBase;
+        this.plafondBase = plafondBase;
+        this.franchiseBase = franchiseBase;
     }
 
     // Getters / Setters
-
-    public Long getIdParamGarantieAvj() {
-        return idParamGarantieAvj;
-    }
-
-    public void setIdParamGarantieAvj(Long idParamGarantieAvj) {
-        this.idParamGarantieAvj = idParamGarantieAvj;
-    }
 
     public String getCodGar() {
         return codGar;
@@ -77,59 +56,43 @@ public class ParamGarantieAvj {
         this.codGar = codGar;
     }
 
-    public Long getIdQualite() {
-        return idQualite;
+    public String getLibGar() {
+        return libGar;
     }
 
-    public void setIdQualite(Long idQualite) {
-        this.idQualite = idQualite;
+    public void setLibGar(String libGar) {
+        this.libGar = libGar;
     }
 
-    public Long getIdRiskAvj() {
-        return idRiskAvj;
+    public String getTypeGar() {
+        return typeGar;
     }
 
-    public void setIdRiskAvj(Long idRiskAvj) {
-        this.idRiskAvj = idRiskAvj;
+    public void setTypeGar(String typeGar) {
+        this.typeGar = typeGar;
     }
 
-    public BigDecimal getTaux() {
-        return taux;
+    public BigDecimal getTauxBase() {
+        return tauxBase;
     }
 
-    public void setTaux(BigDecimal taux) {
-        this.taux = taux;
+    public void setTauxBase(BigDecimal tauxBase) {
+        this.tauxBase = tauxBase;
     }
 
-    public BigDecimal getPlafond() {
-        return plafond;
+    public BigDecimal getPlafondBase() {
+        return plafondBase;
     }
 
-    public void setPlafond(BigDecimal plafond) {
-        this.plafond = plafond;
+    public void setPlafondBase(BigDecimal plafondBase) {
+        this.plafondBase = plafondBase;
     }
 
-    public BigDecimal getFranchise() {
-        return franchise;
+    public BigDecimal getFranchiseBase() {
+        return franchiseBase;
     }
 
-    public void setFranchise(BigDecimal franchise) {
-        this.franchise = franchise;
-    }
-
-    public BigDecimal getCapital() {
-        return capital;
-    }
-
-    public void setCapital(BigDecimal capital) {
-        this.capital = capital;
-    }
-
-    public String getActif() {
-        return actif;
-    }
-
-    public void setActif(String actif) {
-        this.actif = actif;
+    public void setFranchiseBase(BigDecimal franchiseBase) {
+        this.franchiseBase = franchiseBase;
     }
 }

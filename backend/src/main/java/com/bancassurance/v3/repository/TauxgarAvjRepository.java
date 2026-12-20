@@ -10,15 +10,12 @@ import java.util.Optional;
 
 /**
  * Repository des taux garantie Avenir Jeunesse — mappé sur la table legacy TAUXGAR_AVJ.
- * PK par SEQUENCE ID_TAUXGAR_AVJ (pas de MAX+1).
+ * PK par CODE_GAR (VARCHAR PRIMARY KEY).
  */
 @Repository
-public interface TauxgarAvjRepository extends JpaRepository<TauxgarAvj, Long> {
+public interface TauxgarAvjRepository extends JpaRepository<TauxgarAvj, String> {
 
-    /** Taux par garantie, qualité, risque. */
-    @Query("SELECT t FROM TauxgarAvj t WHERE t.codGar = :codGar AND t.idQualite = :idQualite AND t.idRiskAvj = :idRiskAvj AND t.actif = 'O'")
-    Optional<TauxgarAvj> findByCodGarAndIdQualiteAndIdRiskAvjAndActif(
-            @Param("codGar") String codGar,
-            @Param("idQualite") Long idQualite,
-            @Param("idRiskAvj") Long idRiskAvj);
+    /** Taux par code de garantie. */
+    @Query("SELECT t FROM TauxgarAvj t WHERE t.codGar = :codGar")
+    Optional<TauxgarAvj> findByCodGar(@Param("codGar") String codGar);
 }

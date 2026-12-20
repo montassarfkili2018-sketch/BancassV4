@@ -11,16 +11,15 @@ import java.util.Optional;
 
 /**
  * Repository des garanties Avenir Jeunesse — mappé sur la table legacy GARANTIE_AVJ.
- * PK par SEQUENCE ID_GARANTIE_AVJ (pas de MAX+1).
+ * PK par SEQUENCE ID_GAR_AVJ (pas de MAX+1).
  */
 @Repository
 public interface GarantieAvjRepository extends JpaRepository<GarantieAvj, Long> {
 
-    /** Garanties actives par code. */
-    @Query("SELECT g FROM GarantieAvj g WHERE g.codGar = :codGar AND g.actif = 'O'")
-    Optional<GarantieAvj> findByCodGarAndActif(@Param("codGar") String codGar);
+    /** Garanties par code. */
+    @Query("SELECT g FROM GarantieAvj g WHERE g.codGar = :codGar")
+    Optional<GarantieAvj> findByCodGar(@Param("codGar") String codGar);
 
-    /** Liste des garanties actives ordonnées. */
-    @Query("SELECT g FROM GarantieAvj g WHERE g.actif = 'O' ORDER BY g.ordre ASC")
-    List<GarantieAvj> findAllActivesOrderByOrdre();
+    /** Liste des garanties. */
+    List<GarantieAvj> findAll();
 }

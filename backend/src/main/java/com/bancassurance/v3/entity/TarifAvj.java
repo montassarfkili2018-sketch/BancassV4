@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 /**
  * Tarif Avenir Jeunesse — mappé sur la table legacy TARIF_AVJ.
  * Pas de nouvelle table, pas de MAX+1 : PK par SEQUENCE TARIF_AVJ.
- * Colonnes legacy uniquement (COD_TARIF, LIBELLE, TAUX, FRAIS, ACTIF).
+ * Colonnes legacy uniquement (ID_TARIF_AVJ, TAUX_BASE, FRAIS_GESTION, MAJORATION_JEUNE, REDUCTION_FAMILLE).
  */
 @Entity
 @Table(name = "TARIF_AVJ")
@@ -18,32 +18,28 @@ public class TarifAvj {
     @Column(name = "ID_TARIF_AVJ")
     private Long idTarifAvj;
 
-    @Column(name = "COD_TARIF")
-    private String codTarif;
+    @Column(name = "TAUX_BASE")
+    private BigDecimal tauxBase;
 
-    @Column(name = "LIBELLE")
-    private String libelle;
+    @Column(name = "FRAIS_GESTION")
+    private BigDecimal fraisGestion;
 
-    @Column(name = "TAUX")
-    private BigDecimal taux;
+    @Column(name = "MAJORATION_JEUNE")
+    private BigDecimal majorationJeune;
 
-    @Column(name = "FRAIS")
-    private BigDecimal frais;
-
-    @Column(name = "ACTIF")
-    private String actif;
+    @Column(name = "REDUCTION_FAMILLE")
+    private BigDecimal reductionFamille;
 
     // Constructors
 
     public TarifAvj() {
     }
 
-    public TarifAvj(String codTarif, String libelle, BigDecimal taux, BigDecimal frais, String actif) {
-        this.codTarif = codTarif;
-        this.libelle = libelle;
-        this.taux = taux;
-        this.frais = frais;
-        this.actif = actif;
+    public TarifAvj(BigDecimal tauxBase, BigDecimal fraisGestion, BigDecimal majorationJeune, BigDecimal reductionFamille) {
+        this.tauxBase = tauxBase;
+        this.fraisGestion = fraisGestion;
+        this.majorationJeune = majorationJeune;
+        this.reductionFamille = reductionFamille;
     }
 
     // Getters / Setters
@@ -56,43 +52,35 @@ public class TarifAvj {
         this.idTarifAvj = idTarifAvj;
     }
 
-    public String getCodTarif() {
-        return codTarif;
+    public BigDecimal getTauxBase() {
+        return tauxBase;
     }
 
-    public void setCodTarif(String codTarif) {
-        this.codTarif = codTarif;
+    public void setTauxBase(BigDecimal tauxBase) {
+        this.tauxBase = tauxBase;
     }
 
-    public String getLibelle() {
-        return libelle;
+    public BigDecimal getFraisGestion() {
+        return fraisGestion;
     }
 
-    public void setLibelle(String libelle) {
-        this.libelle = libelle;
+    public void setFraisGestion(BigDecimal fraisGestion) {
+        this.fraisGestion = fraisGestion;
     }
 
-    public BigDecimal getTaux() {
-        return taux;
+    public BigDecimal getMajorationJeune() {
+        return majorationJeune;
     }
 
-    public void setTaux(BigDecimal taux) {
-        this.taux = taux;
+    public void setMajorationJeune(BigDecimal majorationJeune) {
+        this.majorationJeune = majorationJeune;
     }
 
-    public BigDecimal getFrais() {
-        return frais;
+    public BigDecimal getReductionFamille() {
+        return reductionFamille;
     }
 
-    public void setFrais(BigDecimal frais) {
-        this.frais = frais;
-    }
-
-    public String getActif() {
-        return actif;
-    }
-
-    public void setActif(String actif) {
-        this.actif = actif;
+    public void setReductionFamille(BigDecimal reductionFamille) {
+        this.reductionFamille = reductionFamille;
     }
 }

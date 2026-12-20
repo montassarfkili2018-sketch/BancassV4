@@ -9,31 +9,31 @@ import java.time.LocalDateTime;
 
 @Data
 @Entity
-@Table(name = "CONTRATS")
+@Table(name = "ADHESION")
 public class Contrat implements Serializable {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "SEQ_CONTRATS")
-    @SequenceGenerator(name = "SEQ_CONTRATS", sequenceName = "SEQ_CONTRATS", allocationSize = 1)
-    @Column(name = "ID")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "seq_adhesion")
+    @SequenceGenerator(name = "seq_adhesion", sequenceName = "ID_ADHESION", allocationSize = 1)
+    @Column(name = "ID_ADHESION")
     private Long id;
 
     @Version
     @Column(name = "VERSION", nullable = false)
     private Long version = 0L;
 
-    @Column(name = "NUMERO_POLICE", nullable = false, unique = true)
+    @Column(name = "N_POLICE", nullable = false, unique = true)
     private String numeroPolice;
 
-    @Column(name = "NUMERO_POLICE", insertable = false, updatable = false)
+    @Column(name = "N_POLICE", insertable = false, updatable = false)
     private String nPolice;
 
-    @Column(name = "PRODUIT_CODE", nullable = false)
+    @Column(name = "CODE_P", nullable = false)
     private String produitCode;
 
-    @Column(name = "DEVIS_ID")
+    @Column(name = "NUM_PROPOSITION")
     private Long devisId;
 
-    @Column(name = "CLIENT_ID")
+    @Column(name = "ID_CLIENT")
     private Long clientId;
 
     @Column(name = "SOUSCRIPTEUR_NOM", nullable = false)
@@ -51,16 +51,16 @@ public class Contrat implements Serializable {
     @Column(name = "RIB_BANCAIRE", nullable = false)
     private String ribBancaire;
 
-    @Column(name = "DATE_EFFET", nullable = false)
+    @Column(name = "DAT_DEBUT", nullable = false)
     private LocalDate dateEffet;
 
-    @Column(name = "DATE_ECHEANCE", nullable = false)
+    @Column(name = "DAT_FIN", nullable = false)
     private LocalDate dateEcheance;
 
-    @Column(name = "CAPITAL_ASSURE", nullable = false, precision = 15, scale = 3)
+    @Column(name = "CAPITAL", nullable = false, precision = 15, scale = 3)
     private BigDecimal capitalAssure;
 
-    @Column(name = "PRIME_NETTE", nullable = false, precision = 15, scale = 3)
+    @Column(name = "MT_PRIME", nullable = false, precision = 15, scale = 3)
     private BigDecimal primeNette;
 
     @Column(name = "TAXES", nullable = false, precision = 15, scale = 3)
@@ -75,7 +75,7 @@ public class Contrat implements Serializable {
     @Column(name = "MONTANT_ENCAISSE", nullable = false, precision = 15, scale = 3)
     private BigDecimal montantEncaisse = BigDecimal.ZERO;
 
-    @Column(name = "STATUT", nullable = false)
+    @Column(name = "ETAT", nullable = false)
     private String statut;
 
     @Lob
@@ -88,7 +88,7 @@ public class Contrat implements Serializable {
     @Column(name = "SOCIETE_ID", nullable = false)
     private Long societeId;
 
-    @Column(name = "CREE_PAR_USER_ID", nullable = false)
+    @Column(name = "ID_UTILISATEURS", nullable = false)
     private Long creeParUserId;
 
     @Column(name = "MOTIF_ANNULATION")
@@ -97,6 +97,6 @@ public class Contrat implements Serializable {
     @Column(name = "DATE_ANNULATION")
     private LocalDate dateAnnulation;
 
-    @Column(name = "CREATED_AT", nullable = false)
+    @Column(name = "DATE_CREATION", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 }

@@ -6,24 +6,16 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
  * Repository des paramètres garantie Avenir Jeunesse — mappé sur la table legacy PARAM_GARANTIE_AVJ.
- * PK par SEQUENCE ID_PARAM_GARANTIE_AVJ (pas de MAX+1).
+ * PK par CODE_GAR (VARCHAR PRIMARY KEY).
  */
 @Repository
-public interface ParamGarantieAvjRepository extends JpaRepository<ParamGarantieAvj, Long> {
+public interface ParamGarantieAvjRepository extends JpaRepository<ParamGarantieAvj, String> {
 
-    /** Paramètres par garantie, qualité, risque. */
-    @Query("SELECT p FROM ParamGarantieAvj p WHERE p.codGar = :codGar AND p.idQualite = :idQualite AND p.idRiskAvj = :idRiskAvj AND p.actif = 'O'")
-    Optional<ParamGarantieAvj> findByCodGarAndIdQualiteAndIdRiskAvjAndActif(
-            @Param("codGar") String codGar,
-            @Param("idQualite") Long idQualite,
-            @Param("idRiskAvj") Long idRiskAvj);
-
-    /** Liste des paramètres actifs pour une garantie. */
-    @Query("SELECT p FROM ParamGarantieAvj p WHERE p.codGar = :codGar AND p.actif = 'O'")
-    List<ParamGarantieAvj> findByCodGarAndActif(@Param("codGar") String codGar);
+    /** Paramètres par code de garantie. */
+    @Query("SELECT p FROM ParamGarantieAvj p WHERE p.codGar = :codGar")
+    Optional<ParamGarantieAvj> findByCodGar(@Param("codGar") String codGar);
 }

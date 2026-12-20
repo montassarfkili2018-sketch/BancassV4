@@ -125,19 +125,15 @@ mvn clean test           # profil test (h2 + grilles isolées)
 
 | Module                     | Statut        | Tests    | Commit / Tag              |
 |----------------------------|---------------|----------|---------------------------|
-| Assistance Voyage (AV)     | ✅ 100 % (tests) — ⚠️ **à refactoriser Legacy-First** | 34/34    | 073f2e43 / v4.1.0-av-module |
+| Assistance Voyage (AV)     | ✅ 34/34 tests — ⚠️ **pré-pivot, à refactoriser Legacy-First** | 34/34    | 073f2e43 / v4.1.0-av-module |
 | Fix pré-existant           | ✅ 100 %      | 91/91    | d5ae11d9 / v4.1.1-fix-preexistant |
-| MRH (Multirisque Habitation) | 🔴 **Pré-pivot — non conforme Legacy-First** | 3/3 service + 4 MockMvc (7 total, non couverts : conversion, statut, scopage) | 1d573af2 / **tag `v4.1.0-mrh-module` supprimé** |
+| MRH (Multirisque Habitation) | 🔴 **Pré-pivot — non conforme Legacy-First** | 10/10 (3 MrhServiceTest + 4 MrhV1ControllerTest + 3 MrhPropositionsSecurityTest) | 1d573af2 / **tag `v4.1.0-mrh-module` supprimé** |
 | Avenir Jeunesse (AVJ)      | ⏳ **Rollback** (commit f43f13d5 annulé, tag supprimé) — à recréer Legacy-First | —        | — |
 | Hayya                      | ⏳ GELÉ (en attente du refactoring Legacy-First MRH) | —        | — |
 | Incendie                   | ⏳ GELÉ       | —        | — |
 | Grêle                      | ⏳ GELÉ       | —        | — |
 | TD                         | ⏳ GELÉ       | —        | — |
 | Agricole                   | ⏳ GELÉ       | —        | — |
-| Finance / Encaissements    | ⏳ À venir    | —        | — |
-| Prélèvements               | ⏳ À venir    | —        | — |
-| Documents / PDF            | ⏳ À venir    | —        | — |
-| Reporting                  | ⏳ À venir    | —        | — |
 | Finance / Encaissements    | ⏳ À venir    | —        | — |
 | Prélèvements               | ⏳ À venir    | —        | — |
 | Documents / PDF            | ⏳ À venir    | —        | — |

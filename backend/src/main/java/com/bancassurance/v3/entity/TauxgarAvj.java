@@ -5,56 +5,43 @@ import java.math.BigDecimal;
 
 /**
  * Taux Garantie Avenir Jeunesse — mappé sur la table legacy TAUXGAR_AVJ.
- * Pas de nouvelle table, pas de MAX+1 : PK par SEQUENCE TAUXGAR_AVJ.
- * Colonnes legacy uniquement (COD_GAR, ID_QUALITE, ID_RISK_AVJ, TAUX, ACTIF).
+ * Pas de nouvelle table, pas de MAX+1 : PK par CODE_GAR (VARCHAR PRIMARY KEY).
+ * Colonnes legacy uniquement (CODE_GAR, LIB_GAR, TYPE_GAR, PACK1-5, TAUXGARPAC1-5).
  */
 @Entity
 @Table(name = "TAUXGAR_AVJ")
 public class TauxgarAvj {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "tauxgar_avj_seq")
-    @SequenceGenerator(name = "tauxgar_avj_seq", sequenceName = "TAUXGAR_AVJ", allocationSize = 1)
-    @Column(name = "ID_TAUXGAR_AVJ")
-    private Long idTauxgarAvj;
-
     @Column(name = "COD_GAR")
     private String codGar;
 
-    @Column(name = "ID_QUALITE")
-    private Long idQualite;
+    @Column(name = "LIB_GAR")
+    private String libGar;
 
-    @Column(name = "ID_RISK_AVJ")
-    private Long idRiskAvj;
+    @Column(name = "TYPE_GAR")
+    private String typeGar;
 
-    @Column(name = "TAUX")
-    private BigDecimal taux;
+    @Column(name = "PACK1-5")
+    private String pack1_5;
 
-    @Column(name = "ACTIF")
-    private String actif;
+    @Column(name = "TAUXGARPAC1-5")
+    private BigDecimal tauxgarPac1_5;
 
     // Constructors
 
     public TauxgarAvj() {
     }
 
-    public TauxgarAvj(String codGar, Long idQualite, Long idRiskAvj, BigDecimal taux, String actif) {
+    public TauxgarAvj(String codGar, String libGar, String typeGar, String pack1_5, BigDecimal tauxgarPac1_5) {
         this.codGar = codGar;
-        this.idQualite = idQualite;
-        this.idRiskAvj = idRiskAvj;
-        this.taux = taux;
-        this.actif = actif;
+        this.libGar = libGar;
+        this.typeGar = typeGar;
+        this.pack1_5 = pack1_5;
+        this.tauxgarPac1_5 = tauxgarPac1_5;
     }
 
     // Getters / Setters
-
-    public Long getIdTauxgarAvj() {
-        return idTauxgarAvj;
-    }
-
-    public void setIdTauxgarAvj(Long idTauxgarAvj) {
-        this.idTauxgarAvj = idTauxgarAvj;
-    }
 
     public String getCodGar() {
         return codGar;
@@ -64,35 +51,35 @@ public class TauxgarAvj {
         this.codGar = codGar;
     }
 
-    public Long getIdQualite() {
-        return idQualite;
+    public String getLibGar() {
+        return libGar;
     }
 
-    public void setIdQualite(Long idQualite) {
-        this.idQualite = idQualite;
+    public void setLibGar(String libGar) {
+        this.libGar = libGar;
     }
 
-    public Long getIdRiskAvj() {
-        return idRiskAvj;
+    public String getTypeGar() {
+        return typeGar;
     }
 
-    public void setIdRiskAvj(Long idRiskAvj) {
-        this.idRiskAvj = idRiskAvj;
+    public void setTypeGar(String typeGar) {
+        this.typeGar = typeGar;
     }
 
-    public BigDecimal getTaux() {
-        return taux;
+    public String getPack1_5() {
+        return pack1_5;
     }
 
-    public void setTaux(BigDecimal taux) {
-        this.taux = taux;
+    public void setPack1_5(String pack1_5) {
+        this.pack1_5 = pack1_5;
     }
 
-    public String getActif() {
-        return actif;
+    public BigDecimal getTauxgarPac1_5() {
+        return tauxgarPac1_5;
     }
 
-    public void setActif(String actif) {
-        this.actif = actif;
+    public void setTauxgarPac1_5(BigDecimal tauxgarPac1_5) {
+        this.tauxgarPac1_5 = tauxgarPac1_5;
     }
 }

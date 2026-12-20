@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 /**
  * Détails Événements Garantie Avenir Jeunesse — mappé sur la table legacy DETAILS_EV_GARANTIE_AVJ.
  * Pas de nouvelle table, pas de MAX+1 : PK par SEQUENCE DETAILS_EV_GARANTIE_AVJ.
- * Colonnes legacy uniquement (COD_GAR, ID_QUALITE, ID_RISK_AVJ, TYPE_EV, TAUX, PLAFOND, FRANCHISE, CAPITAL, ACTIF).
+ * Colonnes legacy uniquement (CODE_GAR, ID_PROPOSITION, ID_ADHESION, PRM_GAR, LIB_GAR, PLAFOND, FRANCHISE).
  */
 @Entity
 @Table(name = "DETAILS_EV_GARANTIE_AVJ")
@@ -15,23 +15,23 @@ public class DetailsEvGarantieAvj {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "details_ev_garantie_avj_seq")
     @SequenceGenerator(name = "details_ev_garantie_avj_seq", sequenceName = "DETAILS_EV_GARANTIE_AVJ", allocationSize = 1)
-    @Column(name = "ID_DETAILS_EV_GARANTIE_AVJ")
+    @Column(name = "ID_DETAIL_EV_GAR")
     private Long idDetailsEvGarantieAvj;
 
-    @Column(name = "COD_GAR")
+    @Column(name = "CODE_GAR")
     private String codGar;
 
-    @Column(name = "ID_QUALITE")
-    private Long idQualite;
+    @Column(name = "ID_PROPOSITION")
+    private Long idProposition;
 
-    @Column(name = "ID_RISK_AVJ")
-    private Long idRiskAvj;
+    @Column(name = "ID_ADHESION")
+    private Long idAdhesion;
 
-    @Column(name = "TYPE_EV")
-    private String typeEv;
+    @Column(name = "PRM_GAR")
+    private BigDecimal prmGar;
 
-    @Column(name = "TAUX")
-    private BigDecimal taux;
+    @Column(name = "LIB_GAR")
+    private String libGar;
 
     @Column(name = "PLAFOND")
     private BigDecimal plafond;
@@ -39,29 +39,20 @@ public class DetailsEvGarantieAvj {
     @Column(name = "FRANCHISE")
     private BigDecimal franchise;
 
-    @Column(name = "CAPITAL")
-    private BigDecimal capital;
-
-    @Column(name = "ACTIF")
-    private String actif;
-
     // Constructors
 
     public DetailsEvGarantieAvj() {
     }
 
-    public DetailsEvGarantieAvj(String codGar, Long idQualite, Long idRiskAvj, String typeEv,
-                                BigDecimal taux, BigDecimal plafond, BigDecimal franchise,
-                                BigDecimal capital, String actif) {
+    public DetailsEvGarantieAvj(String codGar, Long idProposition, Long idAdhesion, BigDecimal prmGar,
+                                String libGar, BigDecimal plafond, BigDecimal franchise) {
         this.codGar = codGar;
-        this.idQualite = idQualite;
-        this.idRiskAvj = idRiskAvj;
-        this.typeEv = typeEv;
-        this.taux = taux;
+        this.idProposition = idProposition;
+        this.idAdhesion = idAdhesion;
+        this.prmGar = prmGar;
+        this.libGar = libGar;
         this.plafond = plafond;
         this.franchise = franchise;
-        this.capital = capital;
-        this.actif = actif;
     }
 
     // Getters / Setters
@@ -82,36 +73,36 @@ public class DetailsEvGarantieAvj {
         this.codGar = codGar;
     }
 
-    public Long getIdQualite() {
-        return idQualite;
+    public Long getIdProposition() {
+        return idProposition;
     }
 
-    public void setIdQualite(Long idQualite) {
-        this.idQualite = idQualite;
+    public void setIdProposition(Long idProposition) {
+        this.idProposition = idProposition;
     }
 
-    public Long getIdRiskAvj() {
-        return idRiskAvj;
+    public Long getIdAdhesion() {
+        return idAdhesion;
     }
 
-    public void setIdRiskAvj(Long idRiskAvj) {
-        this.idRiskAvj = idRiskAvj;
+    public void setIdAdhesion(Long idAdhesion) {
+        this.idAdhesion = idAdhesion;
     }
 
-    public String getTypeEv() {
-        return typeEv;
+    public BigDecimal getPrmGar() {
+        return prmGar;
     }
 
-    public void setTypeEv(String typeEv) {
-        this.typeEv = typeEv;
+    public void setPrmGar(BigDecimal prmGar) {
+        this.prmGar = prmGar;
     }
 
-    public BigDecimal getTaux() {
-        return taux;
+    public String getLibGar() {
+        return libGar;
     }
 
-    public void setTaux(BigDecimal taux) {
-        this.taux = taux;
+    public void setLibGar(String libGar) {
+        this.libGar = libGar;
     }
 
     public BigDecimal getPlafond() {
@@ -128,21 +119,5 @@ public class DetailsEvGarantieAvj {
 
     public void setFranchise(BigDecimal franchise) {
         this.franchise = franchise;
-    }
-
-    public BigDecimal getCapital() {
-        return capital;
-    }
-
-    public void setCapital(BigDecimal capital) {
-        this.capital = capital;
-    }
-
-    public String getActif() {
-        return actif;
-    }
-
-    public void setActif(String actif) {
-        this.actif = actif;
     }
 }

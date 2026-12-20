@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: bancassurance-v3
+    name: bancassurance-v4
   profiles:
     # BancassV4 : H2 par défaut (base locale). Surchargeable via
     # SPRING_PROFILES_ACTIVE=oracle pour la prod/recette Oracle.
@@ -17,9 +17,9 @@ spring:
         format_sql: true
 
 bancassurance:
-  version: "3.9.4"
+  version: "4.0.0"
   jwt:
-    secret: "${JWT_SECRET:change-me-in-production-min-256-bits-secret-key}"
+    secret: "${JWT_SECRET:}"
     expiration-ms: 43200000
   cors:
     allowed-origins: "http://localhost:4200,http://localhost:4201"
@@ -47,7 +47,9 @@ spring:
   sql:
     init:
       mode: always
-      schema-locations: classpath:schema-legacy-h2.sql
+      schema-locations:
+        - classpath:schema-oracle-h2.sql
+        - classpath:schema-legacy-h2.sql
       data-locations: classpath:data.sql
 
 ---

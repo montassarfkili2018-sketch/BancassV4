@@ -215,41 +215,35 @@ public final class AvjDtos {
             return new GarantieAvjDto(
                 g.getIdGarantieAvj(),
                 g.getCodGar(),
-                g.getLibelle(),
+                g.getLibGar(),
                 g.getPlafond(),
                 g.getFranchise(),
-                g.getTypeGarantie(),
-                g.getTauxCotisation(),
-                g.getCapital(),
-                g.getOrdre(),
-                g.getActif()
+                null,
+                null,
+                null,
+                null,
+                null
             );
         }
     }
 
     /** Miroir de l'entité {@link ParamGarantieAvj} (table PARAM_GARANTIE_AVJ) pour la sortie JSON. */
     public record ParamGarantieAvjDto(
-        Long idParamGarantieAvj,
         String codGar,
-        Long idQualite,
-        Long idRiskAvj,
-        BigDecimal taux,
-        BigDecimal plafond,
-        BigDecimal franchise,
-        BigDecimal capital,
-        String actif
+        String libGar,
+        String typeGar,
+        BigDecimal tauxBase,
+        BigDecimal plafondBase,
+        BigDecimal franchiseBase
     ) {
         public static ParamGarantieAvjDto from(ParamGarantieAvj p) {
             return new ParamGarantieAvjDto(
-                p.getIdParamGarantieAvj(),
                 p.getCodGar(),
-                p.getIdQualite(),
-                p.getIdRiskAvj(),
-                p.getTaux(),
-                p.getPlafond(),
-                p.getFranchise(),
-                p.getCapital(),
-                p.getActif()
+                p.getLibGar(),
+                p.getTypeGar(),
+                p.getTauxBase(),
+                p.getPlafondBase(),
+                p.getFranchiseBase()
             );
         }
     }
@@ -258,48 +252,42 @@ public final class AvjDtos {
     public record DetailsEvGarantieAvjDto(
         Long idDetailsEvGarantieAvj,
         String codGar,
-        Long idQualite,
-        Long idRiskAvj,
-        String typeEv,
-        BigDecimal taux,
+        Long idProposition,
+        Long idAdhesion,
+        BigDecimal prmGar,
+        String libGar,
         BigDecimal plafond,
-        BigDecimal franchise,
-        BigDecimal capital,
-        String actif
+        BigDecimal franchise
     ) {
         public static DetailsEvGarantieAvjDto from(DetailsEvGarantieAvj d) {
             return new DetailsEvGarantieAvjDto(
                 d.getIdDetailsEvGarantieAvj(),
                 d.getCodGar(),
-                d.getIdQualite(),
-                d.getIdRiskAvj(),
-                d.getTypeEv(),
-                d.getTaux(),
+                d.getIdProposition(),
+                d.getIdAdhesion(),
+                d.getPrmGar(),
+                d.getLibGar(),
                 d.getPlafond(),
-                d.getFranchise(),
-                d.getCapital(),
-                d.getActif()
+                d.getFranchise()
             );
         }
     }
 
     /** Miroir de l'entité {@link TauxgarAvj} (table TAUXGAR_AVJ) pour la sortie JSON. */
     public record TauxgarAvjDto(
-        Long idTauxgarAvj,
         String codGar,
-        Long idQualite,
-        Long idRiskAvj,
-        BigDecimal taux,
-        String actif
+        String libGar,
+        String typeGar,
+        String pack1_5,
+        BigDecimal tauxgarPac1_5
     ) {
         public static TauxgarAvjDto from(TauxgarAvj t) {
             return new TauxgarAvjDto(
-                t.getIdTauxgarAvj(),
                 t.getCodGar(),
-                t.getIdQualite(),
-                t.getIdRiskAvj(),
-                t.getTaux(),
-                t.getActif()
+                t.getLibGar(),
+                t.getTypeGar(),
+                t.getPack1_5(),
+                t.getTauxgarPac1_5()
             );
         }
     }
@@ -307,20 +295,18 @@ public final class AvjDtos {
     /** Miroir de l'entité {@link TarifAvj} (table TARIF_AVJ) pour la sortie JSON. */
     public record TarifAvjDto(
         Long idTarifAvj,
-        String codTarif,
-        String libelle,
-        BigDecimal taux,
-        BigDecimal frais,
-        String actif
+        BigDecimal tauxBase,
+        BigDecimal fraisGestion,
+        BigDecimal majorationJeune,
+        BigDecimal reductionFamille
     ) {
         public static TarifAvjDto from(TarifAvj t) {
             return new TarifAvjDto(
                 t.getIdTarifAvj(),
-                t.getCodTarif(),
-                t.getLibelle(),
-                t.getTaux(),
-                t.getFrais(),
-                t.getActif()
+                t.getTauxBase(),
+                t.getFraisGestion(),
+                t.getMajorationJeune(),
+                t.getReductionFamille()
             );
         }
     }
