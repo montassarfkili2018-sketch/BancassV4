@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BANCASSV4 — Tests &amp; recette</title>
+<link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body data-page="tests">
+
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-mark">B4</div>
+    <div class="brand-title">
+      <strong>BANCASSV4 — Tests &amp; recette</strong>
+      <div class="small">Couverture des tests frontend, backend et campagnes de recette</div>
+    </div>
+  </div>
+  <button class="theme-toggle" id="theme-toggle" aria-pressed="false" title="Changer de thème">
+    <span id="theme-icon">🌙</span> Thème
+  </button>
+  <nav class="nav">
+    <a href="index.html">Accueil</a>
+    <a href="suivi-modules.html">Modules</a>
+    <a href="suivi-technique.html">Technique</a>
+    <a href="suivi-tests-recette.html">Tests &amp; recette</a>
+    <a href="suivi-anomalies-risques.html">Anomalies &amp; risques</a>
+    <a href="historique-avancement.html">Historique</a>
+  </nav>
+</header>
+
+<main>
+  <section class="section">
+    <h1>Tests et recette</h1>
+    <p class="small">État des suites de tests et des campagnes de recette par module. Aucune dépendance serveur : toutes les données sont statiques.</p>
+
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <span class="kpi-label">Tests frontend</span>
+        <strong class="kpi-value" id="fe-total"></strong>
+        <span class="kpi-delta kpi-delta--up" id="fe-echecs"></span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Tests backend</span>
+        <strong class="kpi-value" id="be-total"></strong>
+        <span class="kpi-delta kpi-delta--up" id="be-echecs"></span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Anomalies ouvertes</span>
+        <strong class="kpi-value" id="anom-ouvertes"></strong>
+        <span class="kpi-delta kpi-delta--up" id="anom-delta"></span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Suites frontend</span>
+        <strong class="kpi-value">3</strong>
+        <span class="kpi-delta kpi-delta--up">Toutes vertes</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2 style="margin-top:0">Détail des suites de tests</h2>
+      <h3 style="font-size:15px;margin-top:18px">Frontend (Jest)</h3>
+      <table class="stat-table">
+        <thead>
+          <tr><th>Suite</th><th>Tests</th><th>Réussis</th><th>Échecs</th><th>Statut</th></tr>
+        </thead>
+        <tbody id="fe-suites-body"></tbody>
+      </table>
+      <p class="small">Dernière mise à jour frontend : <strong id="date-fe">24 décembre 2026</strong></p>
+
+      <h3 style="font-size:15px;margin-top:24px">Backend (JUnit / Spring Boot Test)</h3>
+      <table class="stat-table">
+        <thead>
+          <tr><th>Suite</th><th>Tests</th><th>Réussis</th><th>Échecs</th><th>Statut</th></tr>
+        </thead>
+        <tbody id="be-suites-body"></tbody>
+      </table>
+      <p class="small">Dernière mise à jour backend : <strong id="date-be">21 décembre 2026</strong></p>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2 style="margin-top:0">Campagnes de recette par module</h2>
+      <table class="stat-table">
+        <thead>
+          <tr><th>Module</th><th>Phase</th><th>Statut</th><th>Parcours</th><th>Tests</th><th>Date</th></tr>
+        </thead>
+        <tbody id="recette-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  BANCASSV4 — Pilotage global du projet &nbsp;·&nbsp; Tests &amp; recette &nbsp;·&nbsp; <span data-date-maj>24 décembre 2026</span>
+</footer>
+
+<script src="assets/js/project-data.js"></script>
+<script src="assets/js/dashboard.js"></script>
+</body>
+</html>

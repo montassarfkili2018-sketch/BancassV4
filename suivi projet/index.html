@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BANCASSV4 — Pilotage global du projet</title>
+<link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body data-page="index">
+
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-mark">B4</div>
+    <div class="brand-title">
+      <strong>BANCASSV4 — Pilotage global</strong>
+      <div class="small">Migration bancassurance &nbsp;·&nbsp; Angular 19 · Spring Boot 3.4.2 · Java 21</div>
+    </div>
+  </div>
+  <button class="theme-toggle" id="theme-toggle" aria-pressed="false" title="Changer de thème">
+    <span id="theme-icon">🌙</span> Thème
+  </button>
+  <nav class="nav">
+    <a href="index.html">Accueil</a>
+    <a href="suivi-modules.html">Modules</a>
+    <a href="suivi-technique.html">Technique</a>
+    <a href="suivi-tests-recette.html">Tests &amp; recette</a>
+    <a href="suivi-anomalies-risques.html">Anomalies &amp; risques</a>
+    <a href="historique-avancement.html">Historique</a>
+  </nav>
+</header>
+
+<main>
+  <section class="section">
+    <h1>Tableau de bord — BANCASSV4</h1>
+    <p class="small">Vue synthétique de l'état d'avancement du projet. <strong>Toutes les données sont statiques : ce dashboard fonctionne hors ligne, sans serveur.</strong></p>
+    <div class="small">Dernière mise à jour : <strong id="date-maj">28 décembre 2026</strong></div>
+
+    <div class="kpi-row" id="kpi-container"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <span>Note de mise à jour — 27 décembre 2026 (GLOBAL-04-02, audit comparatif Legacy/V4 · GLOBAL-02-R4, consolidation documentaire)</span>
+      <div class="bar"></div>
+    </div>
+    <div class="card">
+      <p><strong>MAJ du 27 décembre 2026 — GLOBAL-04-02 (audit comparatif Legacy/V4 : Contrats / Quittances / Encaissements — lecture seule, aucun code applicatif modifié).</strong> Verdict : <strong>AUDIT COMPARATIF COMPLET — MIGRATION PARTIELLE</strong>. 11 livrables documentés dans <code>documentation/technical/global-migration/GLOBAL-04-02/</code> : 5 flux métier partiellement migrés ; 16 risques <code>G04_02-R-01…R-16</code> ; 15 décisions <code>G04_02-D-01…D-15</code> en attente ; absences V4 : PDF quittance, fractionnement ET, contrôle overpayment, infrastructure bancaire ; 5 endpoints mock-only. <strong>Aucune implémentation engagée — décision utilisateur en attente.</strong> Sans incidence sur le tableau de bord : compteurs tests inchangés (frontend 101/101, backend 273/273), pourcentages modules inchangés, Contrats/Quittances/Encaissements <strong>NON</strong> marqués validés, calendrier GLOBAL-03 Agricole inchangé.</p>
+      <p><strong>MAJ du 27 décembre 2026 — GLOBAL-02-R4 (consolidation documentaire, lecture seule — aucun code applicatif modifié).</strong> Verdict global : <strong>CONSOLIDATION RÉUSSID — PARCOURS H2 VALIDÉS SOUS RÉSERVES — HORS TARIFICATION OFFICIELLE ET HORS RECETTE ORACLE PHYSIQUE</strong>. Réconciliation des registres décisions / anomalies ; <strong>D-13 RÉSOLUE SOUS RÉSERVES</strong> via lot dédié D-13-R1 (blocage [42122] résolu, correctif <code>@Column(name="ID_PROPOSITION")</code> sur Devis.java, suite complète <strong>273/273</strong>, réserve Oracle permanente conservée). <strong>Hayya non déclaré terminé</strong> (D-05 et D-06 restantes ouvertes, jalons adaptateurs au 2026-12-28). Verdicts modules alignés : AVJ / MRH / Hayya <em>VALIDÉ H2 (sous réserves)</em>, Incendie <em>PARTIELLEMENT VALIDÉ</em> (réserves A1 + grille tarifaire officielle + Oracle ; 501 légitime, règle R-06). Lot recommandé pour GLOBAL-03 : Option A (grilles tarifaires officielles, Agricole d'abord) — NON démarré, en attente grilles officielles + autorisation explicite.</p>
+      <p class="small">Les cellules statiques de cette page (tests « 87 / 87 » et « 169 / 169 ») sont des valeurs historiques au 24/12/2026, volontairement non réécrites ; les valeurs à jour se trouvent dans <code>project-data.js</code> (pages Modules / Technique / Tests &amp; recette / Anomalies / Historique).</p>
+      <p><strong>MAJ du 28 décembre 2026 — FMG-14-03 (réévaluation et sélection d'un nouveau candidat frontend — lecture seule, aucun code applicatif ni BDD modifié).</strong> Verdict : <strong>AUCUN LOT PRÊT POUR MIGRATION FRONTEND</strong> — E-048 seul candidat partiel (frontend bordereaux opérationnel, backend endpoints absents, réserve R4 PDF par période non couverte). 12 livrables documentés dans <code>documentation/technical/FRONTEND-MIGRATION-GLOBAL/FMG-14-03/</code> (L01–L12) + <code>RAPPORT_MAJ_FMG-14-03.md</code> (§19). Aucune migration effective démarrée. Sans incidence : aucun code ni BDD modifié, aucun commit, compteurs tests RAPPORTÉS inchangés (273/273, 101/101, 169/169, 87/87, 266/266, 162/162), pourcentages modules inchangés, calendrier GLOBAL-03 inchangé. Réf. RAPPORT_MAJ_FMG-14-03.</p>
+      <p><strong>MAJ du 28 décembre 2026 — FMG-14-02 (audit technique TLS / Assistance Voyage canal TLS — faisabilité E-011/E-012, lecture seule, aucun code applicatif ni BDD modifié).</strong> Verdict : <strong>NON FAISABLE en l'état</strong> — E-011 partiellement couvert (recherche client via <code>ClientService</code>), E-012 BLOQUÉ (aucun backend contrôleur TLS V1 : aucun <code>TlsV1Controller</code>, aucun endpoint <code>/api/v1/*tls*</code>, aucun DTO/service/test/mock TLS ; seul canal backend : <code>POST /api/v1/assistance-voyage/devis/tarifier</code>). Aucune source officielle de tarifs TLS identifiée (pas de grille <code>TARIF_ASSIST</code> libellée TLS, pas de produit TLS dans <code>PRODUITS</code> ; calcul legacy faisant appel à <code>Police.mtAcc/fga</code> NON VÉRIFIÉ). Scénario privilégié : H5 statut quo ; la recommandation FMG-14-01 reste conditionnée à la création/activation d'un backend contrôleur TLS V1. 11 livrables FMG_14_02_01 → FMG_14_02_11 + <code>RAPPORT_MAJ_FMG-14-02</code> dans <code>documentation/technical/FRONTEND-MIGRATION-GLOBAL/FMG-14-02/</code>. Aucun module TLS marqué migré/ready ; compteurs tests inchangés (frontend 101/101, backend 273/273), pourcentages modules inchangés, calendrier GLOBAL-03 Agricole inchangé. Réf. RAPPORT_MAJ_FMG-14-02.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <span>Modules fonctionnels</span>
+      <div class="bar"></div>
+      <em>Aperçu — détail sur la page Modules</em>
+    </div>
+    <div class="card">
+      <table class="stat-table">
+        <thead>
+          <tr>
+            <th>Module</th>
+            <th>Responsable</th>
+            <th>Avancement</th>
+            <th>Statut</th>
+            <th>Verdict</th>
+            <th>Tests</th>
+            <th>Anomalies ouvertes</th>
+          </tr>
+        </thead>
+        <tbody id="modules-table-body"></tbody>
+      </table>
+    </div>
+    <p class="small"><a href="suivi-modules.html">Voir le détail de tous les modules →</a></p>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <span>État technique</span>
+      <div class="bar"></div>
+      <em>Stack frontend, backend, infrastructure</em>
+    </div>
+    <div class="card">
+      <table class="stat-table">
+        <thead>
+          <tr><th>Domaine</th><th>Valeur</th><th>Statut</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Frontend</strong></td><td>Angular 19 Standalone · TypeScript · RxJS</td><td><span class="badge badge--termine">Terminé</span></td></tr>
+          <tr><td><strong>Backend</strong></td><td>Spring Boot 3.4.2 · Java 21 · H2 / Oracle</td><td><span class="badge badge--encours">En cours</span></td></tr>
+          <tr><td><strong>Tests frontend</strong></td><td>Jest 29 + ts-jest — 87 / 87 réussis</td><td><span class="badge badge--termine">Terminé</span></td></tr>
+          <tr><td><strong>Tests backend</strong></td><td>JUnit / Spring Boot Test — 169 / 169 réussis</td><td><span class="badge badge--termine">Terminé</span></td></tr>
+          <tr><td><strong>ng build</strong></td><td>Succès, 0 erreur TypeScript</td><td><span class="badge badge--termine">Terminé</span></td></tr>
+          <tr><td><strong>Mock API</strong></td><td>MockRegistry centralisé (MODE MOCK / MODE REAL)</td><td><span class="badge badge--termine">Terminé</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small"><a href="suivi-technique.html">Voir le détail technique →</a></p>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <span>Anomalies &amp; risques</span>
+      <div class="bar"></div>
+      <em>Suivi ouvert</em>
+    </div>
+    <div class="card">
+      <p><strong>Anomalies ouvertes : <span id="anom-ouvertes">10</span></strong> &nbsp;|&nbsp; <strong>Critiques : <span id="anom-critiques">0</span></strong> &nbsp;|&nbsp; <strong>Majeures : <span id="anom-majeures">0</span></strong> &nbsp;|&nbsp; <strong>Mineures : <span id="anom-mineures">10</span></strong></p>
+      <p class="small">D-11 (filtres liste devis) et D-12 (MOCK vs DTO) résolues (lot HAYYA-02). D-13 RÉSOLUE SOUS RÉSERVES (lot D-13-R1 : correctif <code>@Column(name="ID_PROPOSITION")</code>, suite 273/273, réserve Oracle permanente). D-01 à D-10 conservés ouverts, mineurs — dont D-05 et D-06 (Hayya) ; le reste en attente Oracle (MRH).</p>
+      <p class="small"><a href="suivi-anomalies-risques.html">Voir le détail des anomalies et risques →</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <span>Dernières étapes</span>
+      <div class="bar"></div>
+      <em>Historique récent</em>
+    </div>
+    <div class="card">
+      <div id="histo-recent" class="histo-list"></div>
+    </div>
+    <p class="small"><a href="historique-avancement.html">Voir l'historique complet →</a></p>
+  </section>
+
+  <section class="section">
+    <div class="card">
+      <h3>À propos de ce dashboard</h3>
+      <p>Ce dossier (<em>Suivi projet</em>) est un livrable de pilotage autonome, destiné à être consulté localement ou envoyé par mail. Il ne modifie aucun code source, aucune base de données ni aucune configuration du projet BANCASSV4.</p>
+      <p><strong>Fichiers du dossier :</strong></p>
+      <ul>
+        <li><code>index.html</code> — Tableau de bord principal (ce fichier)</li>
+        <li><code>suivi-modules.html</code> — Suivi détaillé des modules fonctionnels</li>
+        <li><code>suivi-technique.html</code> — Stack technique et endpoints mockés / réels</li>
+        <li><code>suivi-tests-recette.html</code> — Tests, recette et couvertures</li>
+        <li><code>suivi-anomalies-risques.html</code> — Anomalies ouvertes et risques identifiés</li>
+        <li><code>historique-avancement.html</code> — Historique daté des jalons</li>
+        <li><code>README.md</code> — Notice d'utilisation du dossier</li>
+        <li><code>assets/css/dashboard.css</code> — Feuille de styles</li>
+        <li><code>assets/js/project-data.js</code> — Données centralisées du projet</li>
+        <li><code>assets/js/dashboard.js</code> — Logique d'affichage</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer" id="footer-date">
+  BANCASSV4 — Pilotage global du projet &nbsp;·&nbsp; Généré le 27 décembre 2026 &nbsp;·&nbsp; Document interne, sans dépendance serveur.
+</footer>
+
+<script src="assets/js/project-data.js"></script>
+<script src="assets/js/dashboard.js"></script>
+</body>
+</html>

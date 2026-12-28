@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Livrable Final — SUIVI-01 / GLOBAL-01-R1 BancassV4</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1f2937;
+    --muted: #4b5563;
+    --line: #e5e7eb;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --p1: #b91c1c;
+    --p2: #ca8a04;
+    --bg-alt: #f9fafb;
+    --border: #d1d5db;
+    --chip-ok: #16a34a;
+    --chip-warn: #d97706;
+    --chip-alert: #dc2626;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f172a;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #334155;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --bg-alt: #1e293b;
+      --border: #475569;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f172a;
+    --fg: #f1f5f9;
+    --muted: #94a3b8;
+    --line: #334155;
+    --accent: #60a5fa;
+    --accent-hover: #3b82f6;
+    --bg-alt: #1e293b;
+    --border: #475569;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.6; padding: 24px; }
+  h1 { font-size: 26px; margin-bottom: 6px; color: var(--accent); }
+  h2 { font-size: 18px; margin: 24px 0 10px; color: var(--fg); border-bottom: 2px solid var(--line); padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: var(--muted); }
+  p { margin: 8px 0; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .container { max-width: 1000px; margin: 0 auto; }
+  .meta { background: var(--bg-alt); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 16px 0; }
+  .meta table { width: 100%; border-collapse: collapse; }
+  .meta td { padding: 4px 8px; vertical-align: top; font-size: 13px; }
+  .meta td.k { width: 30%; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+  th { background: var(--bg-alt); color: var(--fg); text-align: left; padding: 8px 10px; border: 1px solid var(--line); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  td { padding: 8px 10px; border: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) { background: var(--bg-alt); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .badge--termine { background: #dcfce7; color: #166534; }
+  .badge--encours { background: #fef3c7; color: #92400e; }
+  .badge--demarrer { background: #e5e7eb; color: #374151; }
+  .badge--bloque { background: #fee2e2; color: #991b1b; }
+  .badge--neutral { background: #e5e7eb; color: #374151; }
+  ul, ol { margin: 8px 0 8px 22px; }
+  li { margin: 4px 0; }
+  .verdict { background: var(--bg-alt); border-left: 4px solid var(--accent); padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .verdict h2 { margin-top: 0; border: none; }
+  .interdit { color: var(--p1); font-weight: 600; }
+  .footnote { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 20px; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; background: var(--bg-alt); padding: 2px 6px; border-radius: 4px; }
+  pre { padding: 10px; overflow-x: auto; }
+  .export-toolbar { display: flex; justify-content: flex-end; margin: 8px 0 4px; }
+  .export-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #ffffff; border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font); }
+  .export-btn:hover { background: var(--accent-hover); }
+  .export-btn svg { flex: none; }
+  .export-hint { font-size: 11.5px; color: var(--muted); margin-left: 10px; align-self: center; }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #ffffff !important; color: #000000 !important; padding: 0; }
+    .container { max-width: none; }
+    a { color: inherit; text-decoration: none; }
+    h2 { border-bottom-color: #9ca3af !important; }
+    table, .meta, .verdict { break-inside: avoid; }
+    tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Livrable Final — Mission SUIVI-01 / Mandat GLOBAL-01-R1</h1>
+  <p class="muted">BancassV4 — Migration Legacy JSF/EJB/Oracle → Angular 19 Standalone + Spring Boot 3.4.2 + Java 21</p>
+
+  <div class="export-toolbar no-print">
+    <button class="export-btn" onclick="window.print(); return false;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Exporter en PDF
+    </button>
+    <span class="export-hint">Ouvre la boîte d'impression du navigateur → "Enregistrer au format PDF"</span>
+  </div>
+
+  <div class="meta">
+    <table>
+      <tr><td class="k">Mission</td><td>SUIVI-01 — Construction du plan d'action global (GLOBAL-01-R1)</td></tr>
+      <tr><td class="k">Référentiel</td><td>Dossier <code>Suivi projet/</code> (dashboard statique, hors ligne)</td></tr>
+      <tr><td class="k">Fichier de données modifié</td><td><code>assets/js/project-data.js</code> (ajout du bloc <code>planAction</code>)</td></tr>
+      <tr><td class="k">Fichiers Angular / Java / SQL / config modifiés</td><td>Aucun (interdit par le mandat)</td></tr>
+      <tr><td class="k">Fichier dashboard rendering modifié</td><td>Aucun (<code>dashboard.js</code> inchangé)</td></tr>
+      <tr><td class="k">Nouveaux fichiers créés</td><td><code>roadmap.html</code> (ce livrable, sur demande explicite de l'utilisateur)</td></tr>
+      <tr><td class="k">Date du livrable</td><td>2026-12-24</td></tr>
+    </table>
+  </div>
+
+  <h2>1. Fichiers examinés (Étape A — audit préalable)</h2>
+  <table>
+    <thead><tr><th>Fichier</th><th>Rôle</th><th>Constat clé</th></tr></thead>
+    <tbody>
+      <tr><td><code>Suivi projet/README.md</code></td><td>Notice d'utilisation du dashboard</td><td>Dossier autonome, hors ligne, mise à jour uniquement via <code>project-data.js</code></td></tr>
+      <tr><td><code>Suivi projet/assets/js/project-data.js</code></td><td>Source de vérité unique du dashboard</td><td>Bloc <code>planAction</code> ajouté (8 chantiers PA-01 à PA-08) — syntaxe JS validée</td></tr>
+      <tr><td><code>Suivi projet/assets/js/dashboard.js</code></td><td>Moteur de rendu des 6 pages HTML</td><td>Aucun rendu <code>planAction</code> existant ; inchangé (pas d'anomalie de rendu)</td></tr>
+      <tr><td><code>Suivi projet/index.html</code> et 5 pages de suivi</td><td>6 pages statiques hors ligne</td><td>Lisent <code>project-data.js</code> + <code>dashboard.js</code> ; fonctionnelles</td></tr>
+      <tr><td><code>documentation/ETAT_INITIAL_BANCASSV4.md</code></td><td>LOT 00 — État initial</td><td>ng build OK, mvn test 4/4, anomalies O-1/O-2/O-3, risques R-01…R-09, socle validé sous réserves</td></tr>
+      <tr><td><code>documentation/LOT_01_MAPPING_CLIENT_RAPPORT.md</code></td><td>LOT 01 — Mapping Client</td><td>Client.java corrigé, test ClientJpaMappingH2IT (6 tests), mvn clean test 10/10 verts ; Oracle non validé</td></tr>
+      <tr><td><code>documentation/LOT_02_CONTRAT_API_RAPPORT.md</code></td><td>LOT 02 — Contrat API</td><td>~70 appels Angular <code>/api/v1/*</code> vs ~37 routes Spring <code>/api/*</code> ; ~35 absents ; préfixe cible <code>/api/v1/</code></td></tr>
+      <tr><td><code>documentation/technical/global-migration/GLOBAL01_RAPPORT_FINAL.md</code></td><td>GLOBAL-01 rapport final</td><td>10 livrables, 15 modules, 17 contrôleurs <code>/api/v1/</code>, ~55 XHTML vs ~18 Angular, 0 validée bout-en-bout</td></tr>
+      <tr><td><code>documentation/technical/global-migration/GLOBAL01R1_CONTROLE_COHERENCE_GENERALE.md</code></td><td>GLOBAL-01-R1 contrôle cohérence</td><td>9 points de contrôle ; incohérences de décompte (40 vs 41 fonctionnalités, 17 vs 18 contrôleurs, 55 vs 18 écrans) ; 14 entités sans équivalent</td></tr>
+      <tr><td><code>documentation/technical/global-migration/GLOBAL01R1_RECONCILIATION_FONCTIONNALITES.md</code></td><td>GLOBAL-01-R1 réconciliation</td><td>Matrice F-01 à F-40, 5 fonctionnalités P1, 3 P2, 14 entités sans équivalent V4</td></tr>
+      <tr><td><code>documentation/documentation/mock-api/MOCK_API_DIVERGENCES.md</code></td><td>Divergences Mock/API</td><td>8 divergences D-01…D-08 (collision de numérotation avec anomalies D-01…D-10 du dashboard)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Incohérences constatées (Étape A — 8 incohérences, non modifiées sauf anomalie 1 corrigée)</h2>
+  <table>
+    <thead><tr><th>#</th><th>Incohérence</th><th>Décision</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>tests.anomalies.ouvertes</code> à 1 vs 10 entrées <code>anomalies[]</code> (D-01…D-10)</td><td>Corrigé à 10 pour cohérence</td></tr>
+      <tr><td>2</td><td><code>tests.backend.total = 169</code> non prouvé par les rapports lus (LOT 00 : 4/4, LOT 01 : 10/10)</td><td>Non modifié — conservée l'état constaté</td></tr>
+      <tr><td>3</td><td>Modules MRH et Incendie TERMINE 100% alors qu'anomalies "Ouvertes" en attente Oracle</td><td>Non modifié — conserver historique et réserves</td></tr>
+      <tr><td>4</td><td>Incendie : tests = 51 vs mémoire 24/24 + 12/12 + 7/7 = 43</td><td>Non modifié</td></tr>
+      <tr><td>5</td><td>Dashboard technique affiche "mvn test (suite 169/169)" incohérent avec les rapports d'audit</td><td>Non modifié</td></tr>
+      <tr><td>6</td><td>Frontend tests : total 87 mais détail des suites = 40 + 8 + 1 = 49 → 38 tests non comptabilisés</td><td>Non modifié</td></tr>
+      <tr><td>7</td><td>Collision de numérotation D-01… entre <code>anomalies[]</code> du dashboard et divergences MOCK_API</td><td>Documentée, non modifiée</td></tr>
+      <tr><td>8</td><td>D-01 à D-04 et D-06 à D-10 ont exactement le même intitulé "Attente validation Oracle"</td><td>Documenté, non modifié</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Plan d'action global intégré dans project-data.js (8 chantiers PA-01 à PA-08)</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Chantier</th><th>Priorité</th><th>Statut avant</th><th>Statut après</th><th>Preuve</th><th>Prochaine action</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>PA-01</strong></td><td>Stabilisation et validation MOCK / API</td><td><span class="badge badge--bloque">P1</span></td><td>— (nouveau)</td><td><span class="badge badge--demarrer">A_VALIDER</span></td><td>Bloc <code>planAction</code> dans <code>project-data.js</code> ; 87/87 et 169/169 à prouver par exécutions réelles</td><td>Relire les sorties d'exécution réelles avant toute déclaration de statut</td>
+      </tr>
+      <tr>
+        <td><strong>PA-02</strong></td><td>Consolidation fonctionnelle Incendie</td><td><span class="badge badge--bloque">P1</span></td><td>TERMINE 100% / verdict 501</td><td><span class="badge badge--encours">EN_COURS</span></td><td>Verdict 501 documenté comme légitime (grille absente, règle R-03)</td><td>Obtenir une grille de tarification Incendie officielle ou documenter le 501 comme attendu</td>
+      </tr>
+      <tr>
+        <td><strong>PA-03</strong></td><td>Consolidation modules AV, Hayya, Grêle, Agricole, TD</td><td><span class="badge badge--encours">P2</span></td><td>Hayya 70% / EN_COURS</td><td><span class="badge badge--demarrer">A_DEMARRER</span></td><td>Anomalie D-05 (hayya.service.ts:21) identifiée ; 14 entités sans équivalent V4 listées</td><td>Traiter D-05 puis démarrer les adaptateurs Hayya</td>
+      </tr>
+      <tr>
+        <td><strong>PA-04</strong></td><td>Finalisation Finance et opérations</td><td><span class="badge badge--encours">P2</span></td><td>— (nouveau)</td><td><span class="badge badge--demarrer">A_DEMARRER</span></td><td>3 endpoints absents identifiés (D-02 : encaissement, imprimerDevis, imprimerNotice)</td><td>Décider par endpoint : implémenter ou réserver</td>
+      </tr>
+      <tr>
+        <td><strong>PA-05</strong></td><td>Documents, impressions, intégrations externes</td><td><span class="badge badge--encours">P2</span></td><td>Connecteurs 10% / A_DEMARRER</td><td><span class="badge badge--demarrer">A_DEMARRER</span></td><td>Inventaire connecteurs terminé (2026-12-10) ; connecteurs jamais mockés en mode API</td><td>Qualifier les connecteurs (disponibles vs à réserver)</td>
+      </tr>
+      <tr>
+        <td><strong>PA-06</strong></td><td>Administration, référentiels, sécurité</td><td><span class="badge badge--encours">P2</span></td><td>Référentiels 40% / Auth 60% / EN_COURS</td><td><span class="badge badge--encours">EN_COURS</span></td><td>Jalons référentiels 2027-01-10, permissions 2027-01-05 (jalons, pas promesses)</td><td>Exécuter les suites de tests référentiels et auth avant de déclarer l'avancement</td>
+      </tr>
+      <tr>
+        <td><strong>PA-07</strong></td><td>Validation globale et non-régression</td><td><span class="badge badge--bloque">P1</span></td><td>— (nouveau)</td><td><span class="badge badge--demarrer">A_DEMARRER</span></td><td>0 validation bout-en-bout (GLOBAL01) ; incohérences de décompte à aligner</td><td>Lancer la campagne de non-régression complète et corriger les décomptes</td>
+      </tr>
+      <tr>
+        <td><strong>PA-08</strong></td><td>Préparation validation Oracle physique</td><td><span class="badge badge--bloque">P1</span></td><td>— (nouveau)</td><td><span class="badge badge--demarrer">A_DEMARRER</span></td><td>D-01…D-10 en attente Oracle ; O-1/O-2 non validés sur Oracle réel</td><td>Planifier l'accès Oracle ; rien ne doit être déclaré validé sans exécution Oracle réelle</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4. Contrôles HTML</h2>
+  <p>Toutes les pages HTML du dashboard (<code>index.html</code>, <code>suivi-modules.html</code>, <code>suivi-technique.html</code>, <code>suivi-tests-recette.html</code>, <code>suivi-anomalies-risques.html</code>, <code>historique-avancement.html</code>) restent fonctionnelles hors ligne. Aucun fichier HTML, CSS ou JS de rendu n'a été modifié — seul le bloc de données <code>planAction</code> a été ajouté dans <code>project-data.js</code>, ce qui ne casse aucun rendu existant.</p>
+  <p>Syntaxe JavaScript de <code>project-data.js</code> validée via <code>node -e</code> avec le module <code>vm</code> : <strong>Syntax: VALID</strong>, 10 clés dans <code>BANCASS_PROJECT</code>, <code>planAction.count = 8</code>, <code>anomalies[]</code> = 10 entrées cohérentes avec <code>tests.anomalies.ouvertes = 10</code>.</p>
+
+  <h2>5. Limites et informations à confirmer</h2>
+  <ul>
+    <li><strong>Aucun résultat ni date de fin n'a été inventé.</strong> Les statuts reflètent l'état constaté dans les rapports lus.</li>
+    <li><strong>Aucun fichier Angular, Java, SQL ou configuration n'a été modifié.</strong> Interdit par le mandat.</li>
+    <li><strong>Aucun lancement de GLOBAL-02 et aucune autre mission métier n'a été démarrée.</strong></li>
+    <li><strong>Le <code>planAction</code> est présent dans les données mais n'est pas encore rendu par <code>dashboard.js</code>.</strong> L'interdiction de modifier dashboard.js s'applique "uniquement si anomalie de rendu réelle" ; l'ajout d'une page/section plan n'est pas une anomalie de rendu. Si le plan doit être visible dans le dashboard, il faut ajouter une fonction <code>renderPlanAction</code> et une page correspondante — ceci est en dehors de l'interdiction stricte mais constitue une évolution de rendu à confirmer.</li>
+    <li><strong>H2 MODE=Oracle ne vaut pas validation Oracle physique.</strong> Les 501 restants en l'absence de grille officielle de tarification ne doivent pas être transformés en validation fonctionnelle.</li>
+    <li><strong>D-01…D-10 et O-1/O-2 restent en attente d'Oracle physique.</strong></li>
+    <li><strong>Collision de numérotation D-xx</strong> entre anomalies dashboard et divergences MOCK_API à lever lors d'une prochaine passe.</li>
+  </ul>
+
+  <h2 class="verdict">6. Verdict final</h2>
+  <div class="verdict">
+    <h2>PLAN D'ACTION MIS À JOUR — SOUS RÉSERVES</h2>
+    <p>Le plan d'action global (8 chantiers PA-01 à PA-08) a été intégré dans <code>assets/js/project-data.js</code> avec tous les champs requis (ID, intitulé, objectif, priorité, statut, dépendances, actions, critères de réussite, preuves attendues, risques, prochaine action), sans date de fin fictive et sans inventer de résultat. Le fichier <code>readmap.html</code> (ce livrable) constitue le rapport d'étape envoyable par mail.</p>
+    <p><strong>Réserves :</strong> statistiques de tests (87/87, 169/169) non prouvées par les rapports d'audit lus ; verdict 501 d'Incendie et de MRH à ne pas transformer en validation fonctionnelle ; D-01…D-10 et O-1/O-2 en attente d'Oracle physique ; planAction dans les données mais non encore rendu par dashboard.js.</p>
+  </div>
+
+  <h2>7. Note de mise à jour — 25 décembre 2026 (lot HAYYA-02 livré)</h2>
+  <div class="verdict">
+    <h2>MAJ POST-LIVRAISON — LOT HAYYA-02 (P0-1 + P1-1 + P2-1)</h2>
+    <p>Le lot HAYYA-02 a été <strong>implémenté et livré le 25 décembre 2026</strong> : P0-1 (MOCK alignés sur les DTO backend réels, plus aucune annonce de persistance factice), P2-1 (capture de route MockRegistry corrigée : list/détail, méthode HTTP respectée, endpoints non déclarés non interceptés), P1-1 (filtres <code>agenceId</code> / <code>q</code> / <code>statut</code> effectifs en flux REAL, JPQL null-safe, pagination et permissions préservées).</p>
+    <p><strong>Incohérence PA-01 tranchée par des exécutions réelles :</strong> l'écart « total 87 mais détail des suites = 40 + 8 + 1 = 49 » est résolu — frontend <strong>101/101</strong> exécutés (46 mock-registry.spec + 9 interceptor + 46 mock-registry.unit ; <strong>55 cas logiques uniques</strong>, redondance de 46 cas documentée) et backend <strong>273/273</strong> surefire (266 historique + 7 nouveaux). Les valeurs 87/87 et 169/169 restent des <strong>faits historiques</strong>, non converties en nouveaux résultats. PA-01 reste A_VALIDER.</p>
+    <p><strong>PA-03 : A_DEMARRER → EN_COURS.</strong> D-11 (filtres REAL) et D-12 (MOCK ≠ DTO + persistance factice) traitées dans ce lot et résolues. <strong>Nouvelle réserve : D-13 (Majeure, Ouverte)</strong> — blocage <em>préexistant</em> du mapping clé primaire Devis/PROPOSITION (colonne <code>ID</code> absente, H2 [42122]) : tout CRUD devis échoue en profil H2 réel (preuve live 2026-12-25 : POST /devis 500, GET /devis 500, contrepartie GET /contrats 200). Correctif (entité Legacy) <strong>exclu du lot</strong>, à traiter dans un lot dédié et autorisé.</p>
+    <p><strong>Réserves :</strong> tarification 501 conservé (hors périmètre) ; D-05 / D-06 inchangées (Ouverte) ; D-13 [42122] ouverte. <strong>Hayya n'est PAS déclaré terminé</strong> à l'issue de ce lot.</p>
+    <p>Ce livrable du 24 décembre 2026 est conservé tel quel ; cette note (datée du 25 décembre 2026) ne le réécrit pas et ne modifie aucun moteur de rendu. Seule <code>project-data.js</code> porte les données à jour (bloc <code>planAction</code> enrichi de <code>noteMaj</code>, anomalies D-11/D-12/D-13, historique, compteurs).</p>
+  </div>
+
+  <p class="footnote">Ce livrable a été produit dans le cadre de la mission SUIVI-01 / GLOBAL-01-R1. Il ne modifie aucun code source (Angular, Java, SQL, configuration), aucune base de données, et ne lance aucune autre mission. Il est destiné à être lu et, sur demande, envoyé par mail.</p>
+
+<h2>8. Note de mise à jour — 28 décembre 2026 (FMG-14-02 : audit TLS / faisabilité E-011/E-012)</h2>
+<div class="verdict">
+  <h2>MAJ DU DASHBOARD — FMG-14-02 (audit TLS canal Assistance Voyage, lecture seule, aucun code applicatif ni BDD modifié)</h2>
+  <p><strong>Verdict : NON FAISABLE en l'état</strong> — E-011 partiellement couvert (recherche client via <code>ClientService</code>), <strong>E-012 BLOQUÉ</strong> (aucun backend contrôleur TLS V1 : aucun <code>TlsV1Controller</code>, aucun endpoint <code>/api/v1/*tls*</code>, aucun DTO/service/test/mock TLS ; seul canal backend <code>POST /api/v1/assistance-voyage/devis/tarifier</code>). Aucune source officielle de tarifs TLS identifiée — calcul legacy faisant appel à <code>Police.mtAcc/fga</code> NON VÉRIFIÉ. Scénario privilégié <strong>H5 statut quo</strong> ; la recommandation FMG-14-01 reste conditionnée à la création/activation d'un backend contrôleur TLS V1.</p>
+  <p><strong>11 livrables</strong> FMG_14_02_01 → FMG_14_02_11 + <code>RAPPORT_MAJ_FMG-14-02</code> dans <code>documentation/technical/FRONTEND-MIGRATION-GLOBAL/FMG-14-02/</code>. <strong>Aucun module TLS marqué migré/ready</strong> ; compteurs tests inchangés (frontend 101/101, backend 273/273), pourcentages modules inchangés, calendrier GLOBAL-03 Agricole inchangé. Le tableau ci-dessus (plan d'action 24 décembre) et le tableau « Incohérences » sont conservés tels quels. Réf. RAPPORT_MAJ_FMG-14-02.</p>
+</div>
+</div>
+
+<h2>9. Note de mise à jour — 28 décembre 2026 (FMG-14-03 : réévaluation et sélection d'un nouveau candidat frontend)</h2>
+<div class="verdict">
+  <h2>MAJ DU DASHBOARD — FMG-14-03 (réévaluation et sélection d'un nouveau candidat frontend, lecture seule, aucun code applicatif ni BDD modifié)</h2>
+  <p><strong>Verdict : AUCUN LOT PRÊT POUR MIGRATION FRONTEND</strong> — E-048 seul candidat partiel (frontend bordereaux opérationnel, backend endpoints absents, réserve R4 PDF par période non couverte). Aucune migration effective démarrée.</p>
+  <p><strong>12 livrables</strong> L01–L12 documentés dans <code>documentation/technical/FRONTEND-MIGRATION-GLOBAL/FMG-14-03/</code> + <code>RAPPORT_MAJ_FMG-14-03.md</code> (§19 compte rendu). Score E-048 : 31/100 (Backend 5, BDD 10, Règles métier 4, Angular 6, Sécurité 4, Tests 2). Lot A : 0/100. TLS : 0/100. Score technique 33/100. Sans incidence : aucun code ni BDD modifié, aucun commit, compteurs tests inchangés (frontend 101/101, backend 273/273), pourcentages modules inchangés, calendrier GLOBAL-03 inchangé. Réf. RAPPORT_MAJ_FMG-14-03.</p>
+</div>
+
+</body>
+</html>

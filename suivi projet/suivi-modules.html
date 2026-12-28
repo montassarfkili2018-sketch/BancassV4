@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BANCASSV4 — Suivi des modules</title>
+<link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body data-page="modules">
+
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-mark">B4</div>
+    <div class="brand-title">
+      <strong>BANCASSV4 — Suivi des modules</strong>
+      <div class="small">État d'avancement par module fonctionnel</div>
+    </div>
+  </div>
+  <button class="theme-toggle" id="theme-toggle" aria-pressed="false" title="Changer de thème">
+    <span id="theme-icon">🌙</span> Thème
+  </button>
+  <nav class="nav">
+    <a href="index.html">Accueil</a>
+    <a href="suivi-modules.html">Modules</a>
+    <a href="suivi-technique.html">Technique</a>
+    <a href="suivi-tests-recette.html">Tests &amp; recette</a>
+    <a href="suivi-anomalies-risques.html">Anomalies &amp; risques</a>
+    <a href="historique-avancement.html">Historique</a>
+  </nav>
+</header>
+
+<main>
+  <section class="section">
+    <h1>Modules fonctionnels</h1>
+    <p class="small">Suivi détaillé de chaque module du projet BANCASSV4. Les statuts et verdicts proviennent des données centrales du projet.</p>
+
+    <div class="card">
+      <table class="stat-table">
+        <thead>
+          <tr>
+            <th>Module</th>
+            <th>Dernière MAJ</th>
+            <th>Statut</th>
+            <th>Avancement</th>
+            <th>Barre</th>
+            <th>Verdict</th>
+            <th>Tests</th>
+            <th>Anomalies ouvertes</th>
+            <th>Détail</th>
+          </tr>
+        </thead>
+        <tbody id="modules-table-body"></tbody>
+      </table>
+    </div>
+
+    <section class="section" style="margin-top: 24px;">
+      <h2>Détail par module</h2>
+      <p class="small">Cliquez sur un module ci-dessous pour voir ses jalons et son commentaire.</p>
+      <div id="module-list" class="card"></div>
+      <div id="module-details"></div>
+    </section>
+  </section>
+</main>
+
+<footer class="footer">
+  BANCASSV4 — Pilotage global du projet &nbsp;·&nbsp; Suivi des modules &nbsp;·&nbsp; <span data-date-maj>24 décembre 2026</span>
+</footer>
+
+<script src="assets/js/project-data.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script>
+(function () {
+  // Liste cliquable des modules (ouvre le détail via hash)
+  const list = document.getElementById("module-list");
+  const DATA = window.BANCASS_PROJECT;
+  if (list && DATA) {
+    list.innerHTML = '<h3 style="margin-top:0">Sélectionner un module</h3><ul style="list-style:none;padding:0;margin:0">' +
+      DATA.modules.map(function (m) {
+        return '<li style="padding:8px 0;border-bottom:1px solid var(--line)">' +
+          '<a href="#module-' + m.id + '" style="color:var(--accent);font-weight:700;text-decoration:none">' +
+          escapeHtml(m.nom) + ' <span class="badge ' + badgeClass(m.statut) + '" style="margin-left:8px">' + escapeHtml(m.statut) + '</span>' +
+          '</a> <span class="small">(' + (m.avancement || 0) + '% · ' + escapeHtml(m.verdict) + ')</span>' +
+          '</li>';
+      }).join("") + '</ul>';
+  }
+
+  // Re-rendre les détails de module au changement de hash
+  window.addEventListener("hashchange", function () {
+    if (window.BANCASS_DASHBOARD) window.BANCASS_DASHBOARD.renderModuleDetails();
+  });
+  if (window.BANCASS_DASHBOARD) window.BANCASS_DASHBOARD.renderModuleDetails();
+
+  function escapeHtml (str) {
+    if (str == null) return "";
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+  function badgeClass (statut) {
+    switch (String(statut).toUpperCase()) {
+      case "TERMINE": return "badge--termine";
+      case "EN_COURS": return "badge--encours";
+      case "A_DEMARRER": return "badge--demarrer";
+      case "BLOQUE": return "badge--bloque";
+      default: return "badge--neutral";
+    }
+  }
+})();
+</script>
+</body>
+</html>
